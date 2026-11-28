@@ -1,4 +1,4 @@
-"""Consent decisions, one row per decision. No audio or camera input is implemented."""
+"""Consent decisions, one row per decision. Camera and microphone input runs only in the browser."""
 
 import uuid
 from datetime import datetime

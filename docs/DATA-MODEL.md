@@ -93,7 +93,7 @@ setting `allow_draft_content` is on (dev and demo). All 471 cards are `draft` to
 | `schedule_template` | C | Final-1 (normalises the schedule now held in `lesson_timetable.state`) | id, student_id, weekday, start_time, minutes, subject |
 | `schedule_slot` | C | Final-1 | slot_id, student_id, date, starts_at, ends_at, subject, planned concept_id, status (planned / ready / in_progress / done / missed) |
 | `assessment_run` | C (runtime), A (grading) | Final-1 | run_id, student_id, session_id, assessment_card_id + version, status, `state` jsonb (attempt counters, hints used, current question), opened_at, closed_at |
-| `consent` ✅ | C (built by B) | Mid-1 | id (bigserial), student_id, household_id, kind (camera / microphone / lesson_alarm), granted, decided_at, decided_by, policy_version (`no-input-v1`). One row per decision, so history is kept. `attention_monitoring` is added with the attention pipeline (Mid-2). |
+| `consent` ✅ | C (built by B) | Mid-1 | id (bigserial), student_id, household_id, kind (camera / microphone / lesson_alarm), granted, decided_at, decided_by, policy_version (`device-input-v1` for camera and microphone; `no-input-v1` for the lesson alarm. Older `no-input-v1` camera or microphone grants do not count). One row per decision, so history is kept. A child reads only its own camera and microphone values (`GET /api/consent/{id}/device-input`). `attention_monitoring` is added with the attention pipeline (Mid-2). |
 | `schedule_rule` | C | Final-2 | household or student scope, allowed hours, max minutes per day, break rules |
 | `privacy_setting` | C | Final-2 | household_id, replay_hours (default 24), retention_days, transcripts_kept |
 

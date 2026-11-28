@@ -1,0 +1,21 @@
+General text cleanup applied with one shared policy to all 33 units / 320 lessons.
+Original source_text, text_blocks, OCR candidates, PDFs, images and reference assets are preserved.
+Cleaned text is in pages[].text and pages[].clean_text.
+Every removed line is recorded in pages[].text_cleanup.removed with its source location, reason and evidence.
+Source glossary/index/credits boundaries are recorded in each unit/text_cleanup_audit.json.
+A heading plus dictionary-style layout is required when a glossary is not listed in the contents table.
+The shared rules keep measurements, questions, diagram numbers and actual lesson titles.
+Uncertain material is retained rather than removed by keyword alone.
+
+Audit: science_output_v2/text_cleanup_report.json
+Preservation comparison: science_output_v2/text_cleanup_verification.json
+Tests: tools/cleanup_test_results.log (36 passed)
+
+Rollback snapshot:
+C:\FYP\curriculum\science_cleanup_backups\before_general_cleanup_20261128_124325
+Verify it without changing anything:
+python tools/restore_cleanup_backup.py science_cleanup_backups/before_general_cleanup_20261128_124325
+Restore the previous files only when you want to undo this cleanup:
+python tools/restore_cleanup_backup.py science_cleanup_backups/before_general_cleanup_20261128_124325 --apply
+
+This verifies text cleanup and source preservation. It does not certify image selection or full transcription quality.

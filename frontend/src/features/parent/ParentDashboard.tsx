@@ -14,8 +14,8 @@ import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
 
 const permissionText = (name: string): Record<PermissionKind, { title: string; about: string; allow: string }> => ({
-  camera: { title: 'Camera', about: 'Permission for future camera features.', allow: 'Allow camera' },
-  microphone: { title: 'Voice input', about: 'Permission for future microphone features.', allow: 'Allow voice input' },
+  camera: { title: 'Camera', about: `Lessons may use ${name}’s camera on this computer to check attention. Pictures stay on the computer and are never recorded.`, allow: 'Allow camera' },
+  microphone: { title: 'Voice input', about: `Lessons may use ${name}’s microphone on this computer so ${name} can answer by speaking. Audio stays on the computer and is never recorded.`, allow: 'Allow voice input' },
   lesson_alarm: { title: 'Lesson alarm sound', about: `Plays a short chime on ${name}’s device when class time starts. ${name} can’t turn this on or off.`, allow: 'Allow lesson alarm' },
 });
 
@@ -92,13 +92,13 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
       </section>
       <section className="card stack" aria-labelledby="permissions-title">
         <h2 id="permissions-title">Permissions</h2>
-        <p>Your choices are saved for this child. Camera and voice input are not active in this stage; the lesson alarm sound is.</p>
+        <p>Your choices are saved for this child. Camera and voice permissions saved before live input was added need to be allowed again.</p>
         {permissions.permissions.map(permission => { const text = permissionText(profile.display_name)[permission.kind]; return <div className={styles.permission} key={permission.kind}>
           <div className="row spread"><h3>{text.title}</h3><span className={styles.permissionStatus}>{permission.granted ? 'Allowed' : 'Not allowed'}</span></div>
           <p>{text.about}</p>
           <button className="btn" disabled={savingPermission !== null} onClick={() => void decide(permission.kind, !permission.granted)}>{savingPermission === permission.kind ? 'Saving…' : permission.granted ? 'Revoke permission' : text.allow}</button>
         </div>; })}
-        <p className="notice">Saving permission does not turn on the camera or microphone. No audio or video is collected.</p>
+        <p className="notice">Allowing does not switch anything on by itself. The browser will also ask before the camera or microphone opens. Revoking closes an open camera or microphone shortly afterwards, and at once if you unlock the parent area on this computer. No audio or video is recorded, stored or sent anywhere.</p>
         <p className="muted">The lesson teacher’s spoken voice works independently of microphone permission.</p>
       </section>
     </div>

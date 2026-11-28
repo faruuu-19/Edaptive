@@ -13,6 +13,16 @@ from .models import ConsentDecision
 
 router = APIRouter()
 KINDS = ("camera", "microphone", "lesson_alarm")
+DEVICE_KINDS = ("camera", "microphone")
+# Camera and microphone grants count only under the policy the parent saw when live input
+# existed. Older "no-input-v1" grants were saved when the dashboard said nothing would turn on,
+# so they are shown as not allowed and the parent has to allow the device again.
+DEVICE_POLICY = "device-input-v1"
+NO_INPUT_POLICY = "no-input-v1"
+
+
+def policy_for(kind):
+    return DEVICE_POLICY if kind in DEVICE_KINDS else NO_INPUT_POLICY
 
 
 class ConsentInput(BaseModel):
@@ -51,6 +61,10 @@ def latest(db, actor, student_id, kind):
     )
 
 
+def is_granted(decision, kind):
+    return bool(decision and decision.granted and decision.policy_version == policy_for(kind))
+
+
 def snapshot(db, actor, student_id):
     permissions = []
     for kind in KINDS:
@@ -58,12 +72,12 @@ def snapshot(db, actor, student_id):
         permissions.append(
             {
                 "kind": kind,
-                "granted": decision.granted if decision else False,
+                "granted": is_granted(decision, kind),
                 "decided_at": decision.decided_at.isoformat() if decision else None,
-                "policy_version": decision.policy_version if decision else "no-input-v1",
+                "policy_version": decision.policy_version if decision else policy_for(kind),
             }
         )
-    return {"student_id": str(student_id), "permissions": permissions, "input_available": False}
+    return {"student_id": str(student_id), "permissions": permissions, "input_available": True}
 
 
 @router.get("/{student_id}")
@@ -81,6 +95,14 @@ def lesson_alarm(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
     return {"granted": bool(decision and decision.granted)}
 
 
+@router.get("/{student_id}/device-input")
+def device_input(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
+    """What a child's device may read before opening the camera or microphone in the browser."""
+    ensure_student_access(actor, student_id)
+    require_child(db, actor, student_id)
+    return {kind: is_granted(latest(db, actor, student_id, kind), kind) for kind in DEVICE_KINDS}
+
+
 @router.put("/{student_id}/{kind}")
 def decide(
     student_id: uuid.UUID,
@@ -91,12 +113,19 @@ def decide(
 ):
     require_child(db, actor, student_id, lock=True)
     previous = latest(db, actor, student_id, kind)
-    if previous is None or previous.granted != body.granted:
-        # Append instead of overwriting the previous decision. This records guardian
-        # intent only; there is no media API, capture process or uploaded stream.
+    policy = policy_for(kind)
+    # A grant under an older policy must be renewed; a refusal is a refusal under any policy.
+    renewed = body.granted and previous is not None and previous.policy_version != policy
+    if previous is None or previous.granted != body.granted or renewed:
+        # Append instead of overwriting the previous decision, so history is kept. Media stays
+        # in the child's browser; nothing is recorded or uploaded.
         db.add(
             ConsentDecision(
-                student_id=student_id, household_id=actor.household_id, kind=kind, granted=body.granted
+                student_id=student_id,
+                household_id=actor.household_id,
+                kind=kind,
+                granted=body.granted,
+                policy_version=policy,
             )
         )
         db.flush()

@@ -149,7 +149,9 @@ class ApiTests(unittest.TestCase):
                     connection.endheaders(partial or None)  # then stall: the rest never comes
                     self.assertEqual(connection.getresponse().status, 408)
                     connection.close()
-                    self.assertTrue(self.transcriber.lock.acquire(blocking=False))
+                    # The server thread frees the model just after it sends the 408, so allow
+                    # it a moment instead of racing it.
+                    self.assertTrue(self.transcriber.lock.acquire(timeout=2))
                     self.transcriber.lock.release()
             self.assertEqual(self.transcriber.calls, [])
         finally:

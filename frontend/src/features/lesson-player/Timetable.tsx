@@ -7,6 +7,7 @@ import { getProfile, listProfiles, type Profile } from '@/lib/api';
 import { deliveryAction, getSchoolRoutine, getTimetables, saveSchoolStartTime, type SchoolRoutine, type SavedTimetable, type LearningProgress, type MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { childMessage } from '@/lib/friendly-error';
 import { LessonPlayer } from './LessonPlayer';
+import { AskQuestion } from '@/features/lesson-interruption';
 import styles from './timetable.module.css';
 import { ChildClass } from './ChildClass';
 import { DayPlan, chooseDay } from './DayPlan';
@@ -93,7 +94,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
   if (!parent && status.actor.student_id !== student) return <p>Loading your learning day…</p>;
 
   if (!parent && slot?.class_phase === 'started') return <div className="stack">
-    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} onFinished={() => void action('finish')} />
+    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} onFinished={() => void action('finish')} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} />} />
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 

@@ -198,7 +198,8 @@ test('a stream that arrives after stop() is closed instead of used', async () =>
 
 test('the feature never records, encodes or sends media', () => {
   const dir = new URL('../src/features/device-input/', import.meta.url);
-  const forbidden = /MediaRecorder|RTCPeerConnection|toDataURL|toBlob|captureStream|sendBeacon|fetch\(|XMLHttpRequest|WebSocket/;
+  // Microphone audio may reach other features only as in-memory chunks (createPcmTap), never stored.
+  const forbidden = /MediaRecorder|RTCPeerConnection|toDataURL|toBlob|captureStream|sendBeacon|fetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|caches\./;
   for (const file of fs.readdirSync(dir)) {
     if (!/\.tsx?$/.test(file)) continue;
     const source = fs.readFileSync(new URL(file, dir), 'utf8');

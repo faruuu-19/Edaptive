@@ -42,7 +42,7 @@ When the microphone is not active, the card says the child can type instead.
 
 ## Privacy
 
-Nothing here records, encodes, stores or uploads audio or video. `tests/device-input.test.mjs` fails if this folder uses `MediaRecorder`, `RTCPeerConnection`, canvas export, `fetch` or sockets. Only numbers derived in the browser (such as an attention score) may leave it later, through their own event contracts.
+Nothing here records, encodes, stores or uploads audio or video. `tests/device-input.test.mjs` fails if this folder uses `MediaRecorder`, `RTCPeerConnection`, canvas export, `fetch`, sockets or browser storage. Only numbers derived in the browser (such as an attention score) may leave it later, through their own event contracts.
 
 ## Interfaces for other tracks
 
@@ -57,7 +57,15 @@ off(); frames.close();
 
 `video` is a muted, inline `<video>` that is not attached to the page. `close()` stops the frames but not the camera; `DeviceInput` owns the camera. The source closes itself when the camera stops, so a frozen last picture is never handed out. No frames arrive while the tab is hidden. A consumer that throws is logged and does not stop the frames. Open questions: frame rate, resolution, and whether an `ImageBitmap` suits MediaPipe better than the video element.
 
-**Microphone, for speech-to-text (Week 2):** use `mic.stream` while `status === 'active'`. A 16 kHz mono PCM tap (`createPcmTap(stream)`) will be added here in Week 2.
+**Microphone, for speech-to-text:** use `mic.stream` while `status === 'active'`, and take audio from it with the PCM tap:
+
+```ts
+const tap = await createPcmTap(mic.stream, samples => chunks.push(samples));  // call from a click
+// samples: Float32Array, 16 kHz mono, about 40 ms each
+tap.close();   // stops the chunks, not the microphone
+```
+
+The tap runs an AudioWorklet built from an inline module (a Blob URL, so no extra file or request), averages the microphone's rate down to 16 kHz and hands chunks to the callback in memory. The pure parts (`createDownsampler`, `floatToPcm16`, `rms`) are in `pcm.ts`. The speech-input feature uses this; see its README. If a Content Security Policy is added later, it must allow `blob:` for scripts so the worklet can load.
 
 ## Tests
 

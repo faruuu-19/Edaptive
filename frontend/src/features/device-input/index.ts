@@ -7,5 +7,8 @@ export { DeviceStatusCard } from './DeviceStatusCard';
 export { DeviceCheck } from './DeviceCheck';
 export { createCameraFrameSource } from './camera-frames';
 export type { CameraFrameSource } from './camera-frames';
+export { createPcmTap } from './pcm-tap';
+export type { PcmTap } from './pcm-tap';
+export { createDownsampler, floatToPcm16, rms, PCM_SAMPLE_RATE } from './pcm';
 export { statusMessage } from './device-state';
 export type { DeviceInputState, DeviceKind, DeviceStatus } from './device-state';

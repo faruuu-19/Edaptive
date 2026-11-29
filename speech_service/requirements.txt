@@ -1,0 +1,9 @@
+# Tested local CPU / Python 3.12 speech-to-text runtime. Install once during provisioning into
+# ~/edaptive-speech/venv (outside this repo). No package or model download happens at runtime.
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3
+av==19.0.2
+huggingface-hub==2.5.0

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { useAuthStatus } from "@/features/auth";
 import { DeviceCheck } from "@/features/device-input";
+import { SpeechAnswer } from "@/features/speech-input";
 
 export default function DeviceCheckPage() {
   const { status } = useAuthStatus();
@@ -15,11 +17,24 @@ export default function DeviceCheckPage() {
       {!status ? (
         <p className="muted">Loading…</p>
       ) : studentId ? (
-        <DeviceCheck key={studentId} studentId={studentId} />
+        <DeviceCheck key={studentId} studentId={studentId}
+          whileMicActive={stream => <SaySomething studentId={studentId} micStream={stream} />} />
       ) : (
         <p className="notice">Pick your profile first. <Link href="/">Go to profiles</Link></p>
       )}
       <p className="muted">Your voice and picture stay on this computer. Nothing is recorded or saved.</p>
     </main>
+  );
+}
+
+/** Try speaking once: the words appear in the box and nothing is sent anywhere else. */
+function SaySomething({ studentId, micStream }: { studentId: string; micStream: MediaStream }) {
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="card stack" aria-label="Say something">
+      <h2>Say something</h2>
+      <SpeechAnswer studentId={studentId} micStream={micStream} onSubmit={setSaid} label="Say or type a sentence" />
+      {said && <p>You said: <strong>{said}</strong></p>}
+    </section>
   );
 }

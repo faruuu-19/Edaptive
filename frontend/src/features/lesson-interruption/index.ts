@@ -7,3 +7,4 @@ export { Interruption, ANSWER_TIMEOUT_MS } from './interruption';
 export type { LessonControls, AnswerContext, QuestionAnswerer, InterruptionOptions } from './interruption';
 export { interruptionMessage, HISTORY_LIMIT } from './interruption-state';
 export type { InterruptionState, InterruptionStatus, AfterClose } from './interruption-state';
+export { PracticeQuestion, PRACTICE_PART_SECONDS } from './PracticeQuestion';

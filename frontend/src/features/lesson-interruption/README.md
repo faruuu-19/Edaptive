@@ -68,10 +68,15 @@ The button is enabled in `playing`, `paused` and `complete`, and disabled in `re
 
 The question text lives in memory for this lesson only. It is never stored, logged or put in the session log, and it is sent nowhere except to the answerer. Spoken questions go only through Week 2's local transcription call. The microphone is open only while the child is asking and closes as soon as the question is sent or cancelled, so it is never open while the teacher speaks. `tests/lesson-interruption.test.mjs` fails if this folder uses `fetch`, sockets, browser storage, `MediaRecorder`, `getUserMedia`, `appendEvent` or `console`.
 
+## Practice run
+
+`PracticeQuestion` is a pretend lesson on `/device-check`: a timer stands in for the teacher ("The teacher is talking" or "The teacher is paused"), so the real question flow can be tried, and tested in a browser, without the lesson voice stack. No voice plays and nothing is saved.
+
 ## Tests
 
 ```bash
 npm run test:interruption
+npm run test:e2e:voice    # browser end-to-end, needs the app running; see docs/testing/FINAL1_VOICE_INPUT_TESTS.md
 ```
 
-Like `test:speech`, it is not in `make check` yet because the Makefile is shared.
+Like `test:speech`, they are not in `make check` yet because the Makefile is shared.

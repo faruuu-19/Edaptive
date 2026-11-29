@@ -12,7 +12,8 @@
     "test:delivery": "node --test tests/delivery-edge-cases.test.mjs",
     "test:devices": "node --test tests/device-input.test.mjs",
     "test:speech": "node --test tests/speech-input.test.mjs",
-    "test:interruption": "node --test tests/lesson-interruption.test.mjs"
+    "test:interruption": "node --test tests/lesson-interruption.test.mjs",
+    "test:e2e:voice": "node --test tests/e2e/voice-input.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/andika": "^5.3.0",

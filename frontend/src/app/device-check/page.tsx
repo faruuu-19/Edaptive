@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { useAuthStatus } from "@/features/auth";
 import { DeviceCheck } from "@/features/device-input";
+import { PracticeQuestion } from "@/features/lesson-interruption";
 import { SpeechAnswer } from "@/features/speech-input";
 
 export default function DeviceCheckPage() {
@@ -17,8 +18,11 @@ export default function DeviceCheckPage() {
       {!status ? (
         <p className="muted">Loading…</p>
       ) : studentId ? (
-        <DeviceCheck key={studentId} studentId={studentId}
-          whileMicActive={stream => <SaySomething studentId={studentId} micStream={stream} />} />
+        <>
+          <DeviceCheck key={studentId} studentId={studentId}
+            whileMicActive={stream => <SaySomething studentId={studentId} micStream={stream} />} />
+          <PracticeQuestion key={`practice-${studentId}`} studentId={studentId} />
+        </>
       ) : (
         <p className="notice">Pick your profile first. <Link href="/">Go to profiles</Link></p>
       )}

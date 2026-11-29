@@ -13,13 +13,14 @@ type Props = {
   micStream: MediaStream | null;
   onSubmit(text: string): void;
   label?: string;
+  submitLabel?: string;
 };
 
 /**
  * An answer box the child can speak into or type into. What was heard is put in the box so the
  * child can fix it before sending. Typing always works, also when the microphone does not.
  */
-export function SpeechAnswer({ studentId, micStream, onSubmit, label = 'Your answer' }: Props) {
+export function SpeechAnswer({ studentId, micStream, onSubmit, label = 'Your answer', submitLabel = 'Send answer' }: Props) {
   const speech = useSpeechToText(studentId, micStream);
   const [text, setText] = useState('');
   const inputId = useId();
@@ -63,7 +64,7 @@ export function SpeechAnswer({ studentId, micStream, onSubmit, label = 'Your ans
       </p>
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={!text.trim() || listening || transcribing}>
-          Send answer
+          {submitLabel}
         </button>
       </div>
     </form>

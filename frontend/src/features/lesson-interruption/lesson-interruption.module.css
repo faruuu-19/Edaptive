@@ -1,0 +1,70 @@
+/* Question panel: same look as the leave-class dialog. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask > p {
+  margin: 0;
+}
+
+.panel {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 28px;
+  width: min(92vw, 520px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.panel::backdrop {
+  background: rgba(34, 48, 75, 0.45);
+}
+
+.panel h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.8rem;
+  margin: 0 0 12px;
+}
+
+.panel p {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.asked {
+  color: var(--muted);
+}
+
+.answer {
+  border-left: 4px solid var(--mustard);
+  padding-left: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions :global(.btn) {
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.history {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+@media (max-width: 500px) {
+  .actions :global(.btn) {
+    width: 100%;
+  }
+}

@@ -45,7 +45,7 @@ Audio is never recorded, stored, logged or put in the session log; nothing here 
 
 ## For Week 3 (interrupting the teacher)
 
-The plan is: while the teacher is speaking, a press on the microphone (or a clear start of speech) pauses narration, then `listen()` takes the question and returns its text. What is needed from this feature is already here: `useSpeechToText` gives `listen()`/`stop()`/`cancel()` and a status to show. Still to agree with Track B: who pauses the teacher, whether echo from the speakers needs the teacher muted while listening, and which event (if any) records that the child asked a question. No new event contract is added this week.
+`lesson-interruption` uses `SpeechAnswer` (with `submitLabel="Ask"`) inside its question panel. See its README.
 
 ## Tests
 

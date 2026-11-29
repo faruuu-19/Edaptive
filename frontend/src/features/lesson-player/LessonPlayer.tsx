@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LiveNarrator, type NarrationSink } from "@/features/voice";
+import type { LessonSlot } from "@/features/lesson-interruption";
 import { TeacherAvatar } from "@/features/avatar";
 import { childMessage } from "@/lib/friendly-error";
 import { getPreviewLesson, type PreviewLesson } from "@/lib/voice-preview-api";
@@ -22,9 +23,11 @@ function PlayIcon({ paused }: { paused: boolean }) {
   </svg>;
 }
 
+/** Renders the optional question slot as its own element, so the player's refs are only read when a control is used. */
+const Slot = ({ render, lesson }: { render: (lesson: LessonSlot) => ReactNode; lesson: LessonSlot }) => render(lesson);
 const shown = (delivery: boolean, e: unknown) => (delivery ? childMessage(e) : (e as Error).message);
 
-export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery }: { delivery?: DeliveryContext; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean } = {}) {
+export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery, interruption }: { delivery?: DeliveryContext; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean; interruption?: (lesson: LessonSlot) => ReactNode } = {}) {
   const timetableId = delivery?.timetableId;
   const slotId = delivery?.slotId;
   const stableDelivery = useMemo(() => timetableId && slotId ? { timetableId, slotId } : undefined, [timetableId, slotId]);
@@ -82,6 +85,8 @@ export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery 
       start(partIndex, data, selectedVoice);
     } catch (e) { setError(shown(!!delivery, e)); setPhase("ready"); }
   }
+
+  function holdAdvance() { if (advanceTimer.current) clearTimeout(advanceTimer.current); advanceTimer.current = null; }
 
   function start(partIndex: number, data = lesson, selectedVoice = voice) {
     if (!data) return;
@@ -196,6 +201,13 @@ export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery 
       <button className="btn" disabled={!teacherReady || phase === "preparing"} onClick={() => start(index)}>Replay this part</button>
       <button className="btn" disabled={last || (!!delivery && phase !== "complete")} onClick={() => void navigate(index + 1)}>Next</button>
     </div>
+    {interruption && <Slot render={interruption} lesson={{ phase, partId: part.id, partKind: part.kind, lessonTitle: lesson.title, leaving, controls: {
+      isPlaying: () => phase === "playing",
+      // Hold the lesson for a question: stop the teacher and any automatic move to the next part.
+      pause: async () => { holdAdvance(); if (phase === "playing") { await narrator.current?.pause(); holdAdvance(); setPhase(p => p === "playing" ? "paused" : p); } },
+      resume: async () => { if (phase === "paused") { await narrator.current?.resume(); setPhase("playing"); } },
+      replay: () => start(index),
+    } }} />}
     <p className={styles.status} role="status">{phase === "preparing" ? "The teacher is getting ready to speak." : phase === "paused" ? "Paused. Keep listening when you’re ready." : phase === "playing" ? "Listen and follow the highlighted sentence." : "You can listen, replay or move through the lesson."}</p>
     {error && <p className="error" role="alert">{error}</p>}
     <p className={styles.draftNote}>{delivery ? (lesson.preview_only ? "Your place is saved. This lesson is still a draft." : "Your place is saved.") : "Review preview: the lesson content is still a draft. Answers and progress are not recorded here."}</p>

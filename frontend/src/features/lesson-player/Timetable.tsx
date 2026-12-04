@@ -6,20 +6,22 @@ import { useAuthStatus } from '@/features/auth';
 import { getProfile, listProfiles, type Profile } from '@/lib/api';
 import { deliveryAction, getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine, type MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { applyTimetable, useSchoolDay } from './school-day';
-import { SUBJECT_NAMES } from './slot-status';
+import { SUBJECT_NAMES, subjectSlot } from './slot-status';
 import { childMessage } from '@/lib/friendly-error';
 import { LessonPlayer } from './LessonPlayer';
 import { AskQuestion } from '@/features/lesson-interruption';
 import styles from './timetable.module.css';
 import { ChildClass } from './ChildClass';
 import { DayPlan, chooseDay } from './DayPlan';
+import type { PathSubject } from './ModuleRoadmap';
 import { isWaitingToPrepare, prepareTimeText } from './prepare-time';
 import { needsMemoryHelp, preparationMessage } from './preparation-message';
 import { useRouter } from 'next/navigation';
 
 const timeText = (ms: number) => new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(ms);
 
-export function Timetable({ autoStart = false, studentId, mathsModules = {} }: { autoStart?: boolean; studentId?: string; mathsModules?: MathsModulesByGrade } = {}) {
+/** With `subject`, the child sees only that subject: its class and its learning path. */
+export function Timetable({ autoStart = false, studentId, mathsModules = {}, subject }: { autoStart?: boolean; studentId?: string; mathsModules?: MathsModulesByGrade; subject?: PathSubject } = {}) {
   const router = useRouter();
   const { status, error: authError, refresh } = useAuthStatus();
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -55,14 +57,16 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
     return () => { active = false; };
   }, [student]);
 
-  const slot = schedule?.slots.find(s => s.id === schedule.current_slot_id);
+  const current = schedule?.slots.find(s => s.id === schedule.current_slot_id);
+  const subjectLesson = subject ? subjectSlot(schedule, subject) : undefined;
+  const slot = subject ? (subjectLesson?.kind === 'lesson' ? subjectLesson : undefined) : current;
   const timetableId = schedule?.id; const currentSlotId = slot?.id; const isStarted = slot?.class_phase === 'started';
   useEffect(() => {
     if (!timetableId || !currentSlotId || !isStarted || parent) return;
     const timer = setInterval(() => { void deliveryAction({ timetableId, slotId: currentSlotId }, 'heartbeat').catch(() => undefined); }, 15000);
     return () => clearInterval(timer);
   }, [timetableId, currentSlotId, isStarted, parent]);
-  useEffect(() => { if (autoStart && isStarted) router.replace('/timetable'); }, [autoStart, isStarted, router]);
+  useEffect(() => { if (autoStart && isStarted) router.replace(subject ? `/timetable?subject=${subject}` : '/timetable'); }, [autoStart, isStarted, router, subject]);
   async function action(kind: string, rethrow = false) {
     if (!schedule || !slot) return;
     setBusy(true); setError('');
@@ -88,7 +92,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 
-  if (!parent) return <ChildClass key={student} grade={profiles.find(p => p.id === student)?.grade} mathsModules={mathsModules} progress={learningProgress} loaded={loaded} schedule={schedule} slot={slot} busy={busy} error={error || pollError} onJoin={() => void action('start')} onSnooze={() => void action('borrow')} onRejoin={() => void action('rejoin')} />;
+  if (!parent) return <ChildClass key={student} subjectFilter={subject} grade={profiles.find(p => p.id === student)?.grade} mathsModules={mathsModules} progress={learningProgress} loaded={loaded} schedule={schedule} slot={slot} busy={busy} error={error || pollError} onJoin={() => void action('start')} onSnooze={() => void action('borrow')} onRejoin={() => void action('rejoin')} />;
 
   const active = schedule?.status === 'active';
   const remaining = slot ? Math.max(0, Math.ceil((slot.start_ms - schedule!.server_now_ms) / 1000)) : 0;

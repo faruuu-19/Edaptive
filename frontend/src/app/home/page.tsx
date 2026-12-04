@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuthStatus } from "@/features/auth";
-import { SubjectProgress, TodaysTimetable, chooseDay, subjectSlot, useSchoolDay } from "@/features/lesson-player";
+import { SubjectProgress, TodaysTimetable, chooseDay, useSchoolDay } from "@/features/lesson-player";
 import { ChildHome } from "@/features/home-profile";
 import { Meadow } from "@/features/theme";
 import { getProfile, type Profile } from "@/lib/api";
@@ -30,6 +30,7 @@ export default function Home() {
   const next = day?.slots.find(s => s.id === day.current_slot_id && s.kind === 'lesson');
   const subjects = ["math", "english", "science"];
   const notes = currentProfile ? Object.fromEntries(subjects.map(key => [key, <SubjectProgress key={key} studentId={currentProfile.id} subject={key} />])) : {};
-  const hrefs = Object.fromEntries(subjects.filter(key => subjectSlot(day, key)?.kind === 'lesson').map(key => [key, "/timetable"]));
+  // Each subject opens its own page: its class and its learning path, nothing about the others.
+  const hrefs = Object.fromEntries(subjects.map(key => [key, `/timetable?subject=${key}`]));
   return <main className="page">{currentProfile && <ChildHome key={currentProfile.id} profile={currentProfile} notes={notes} hrefs={hrefs} currentSubject={next?.subject ?? "math"} aside={<TodaysTimetable studentId={currentProfile.id} />} />}{currentProfile && <Meadow />}</main>;
 }

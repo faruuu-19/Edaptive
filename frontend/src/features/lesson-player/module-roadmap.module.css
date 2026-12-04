@@ -18,13 +18,16 @@
 .moduleButton:focus-visible { outline: 3px solid var(--mustard); outline-offset: 5px; }
 .node { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--muted); font-family: var(--display); font-size: 1.4rem; font-weight: 600; margin-bottom: 10px; transition: transform 120ms ease; }
 .moduleButton:hover .node { transform: translateY(-2px); }
-.current .node { color: var(--surface); background: var(--tomato); border-color: var(--ink); box-shadow: 0 0 0 5px var(--paper), 0 0 0 7px var(--tomato-soft); }
+.roadmap { --path-accent: var(--tomato); --path-accent-ink: var(--surface); --path-soft: var(--tomato-soft); }
+.english { --path-accent: var(--mustard); --path-accent-ink: var(--ink); --path-soft: var(--mustard-soft); }
+.science { --path-accent: var(--teal-soft); --path-accent-ink: var(--ink); --path-soft: var(--teal-soft); }
+.current .node { color: var(--path-accent-ink); background: var(--path-accent); border-color: var(--ink); box-shadow: 0 0 0 5px var(--paper), 0 0 0 7px var(--path-soft); }
 .complete .node { color: var(--ink); background: var(--teal-soft); border-color: var(--ink); }
 .visited .node { color: var(--ink); background: var(--teal-soft); border-color: var(--rule); }
 .moduleLabel { color: var(--muted); font-size: .7rem; margin-bottom: 3px; }
 .title { background: var(--paper); padding: 0 4px; font-size: .95rem; font-weight: 700; line-height: 1.4; }
 .state { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .7rem; margin-top: 6px; background: var(--paper); padding: 2px 7px; border-radius: 12px; }
-.current .state { background: var(--tomato-soft); color: var(--ink); font-weight: 700; }
+.current .state { background: var(--path-soft); color: var(--ink); font-weight: 700; }
 .complete .state { background: var(--teal-soft); color: var(--ink); }
 .visited .state { background: var(--teal-soft); color: var(--ink); }
 .detail { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; font-size: .8rem; line-height: 1.6; padding: 10px; margin: 12px 8px 0; }

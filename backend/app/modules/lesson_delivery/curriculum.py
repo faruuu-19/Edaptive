@@ -63,6 +63,72 @@ def module_index(grade, paired):
     ]
 
 
+OTHER_SUBJECTS = ("science", "english")
+
+
+def module_status(module):
+    """Count a module's closed lessons and say whether it is completed, in progress or yet to learn."""
+    lessons = module["lessons"]
+    done = sum(item["status"] == "delivered" for item in lessons)
+    unfinished = sum(item["status"] == "unfinished" for item in lessons)
+    expected = module["expected_lessons"]
+    module.update(
+        delivered_lessons=done,
+        unfinished_lessons=unfinished,
+        status="completed"
+        if expected is not None and done + unfinished == expected
+        else "in_progress"
+        if done or unfinished or any(item["status"] == "in_progress" for item in lessons)
+        else "yet_to_learn",
+    )
+    return module
+
+
+def lesson_status(cid, delivered, unfinished, started):
+    if cid in delivered:
+        return "delivered"
+    if cid in unfinished:
+        return "unfinished"
+    return "in_progress" if cid in started else "pending"
+
+
+def subject_paths(grade, cards, delivered, unfinished, started):
+    """Science units and English modules for this grade, from the lesson catalog.
+
+    The catalog lists every lesson card of these subjects, so its lessons are the module's lessons;
+    a lesson the app cannot run yet stays on the path but is never chosen as the next lesson.
+    """
+    paths = {}
+    for subject in OTHER_SUBJECTS:
+        grouped = {}
+        for card in cards:
+            if card.get("subject") == subject and card.get("grade") == grade:
+                grouped.setdefault(card["module"], []).append(card)
+        modules = []
+        for number in sorted(grouped):
+            lessons = [
+                {
+                    "lesson": card["lesson"],
+                    "concept_id": card["id"],
+                    "title": card.get("title"),
+                    "matched": card.get("deliverable", True),
+                    "status": lesson_status(card["id"], delivered, unfinished, started),
+                }
+                for card in sorted(grouped[number], key=lambda c: c["lesson"])
+            ]
+            module = {"module": number, "expected_lessons": len(lessons), "lessons": lessons}
+            modules.append(module_status(module))
+        paths[subject] = {"modules": modules, "next_required": next_available(modules)}
+    return paths
+
+
+def every_module(state):
+    """Maths modules first, then each other subject's modules."""
+    yield from state["modules"]
+    for path in (state.get("subjects") or {}).values():
+        yield from path["modules"]
+
+
 def next_available(modules):
     """Choose the first unclosed paired lesson in grade/module/lesson order."""
     for module in modules:
@@ -77,7 +143,8 @@ def next_available(modules):
     return None
 
 
-def synchronize(db, household_id, student_id, grade, paired):
+def synchronize(db, household_id, student_id, grade, paired, others=None):
+    """Save the Maths sequence, and with ``others`` (catalog cards) the Science and English paths too."""
     histories = list(
         db.scalars(
             select(Timetable).where(
@@ -154,7 +221,12 @@ def synchronize(db, household_id, student_id, grade, paired):
         "next_required": next_available(modules),
         "mastery_assessed": False,
     }
-    row = db.get(LearningProgress, student_id)
+    previous = db.get(LearningProgress, student_id)
+    if others is not None:
+        state["subjects"] = subject_paths(grade, others, delivered, unfinished, started)
+    elif previous is not None and previous.state.get("grade") == grade and "subjects" in previous.state:
+        state["subjects"] = previous.state["subjects"]
+    row = previous
     if row is None:
         row = LearningProgress(student_id=student_id, household_id=household_id, state=state)
         db.add(row)
@@ -170,23 +242,14 @@ def mark_delivered(db, student_id, concept_id):
         return
     state = copy.deepcopy(row.state)
     state["delivered_concept_ids"] = sorted(set(state["delivered_concept_ids"] + [concept_id]))
-    for module in state["modules"]:
+    for module in every_module(state):
         for lesson in module["lessons"]:
             if lesson["concept_id"] == concept_id:
                 lesson["status"] = "delivered"
-        done = sum(item["status"] == "delivered" for item in module["lessons"])
-        unfinished = sum(item["status"] == "unfinished" for item in module["lessons"])
-        complete = module["expected_lessons"] is not None and done + unfinished == module["expected_lessons"]
-        module.update(
-            delivered_lessons=done,
-            unfinished_lessons=unfinished,
-            status="completed"
-            if complete
-            else "in_progress"
-            if done or unfinished or any(item["status"] == "in_progress" for item in module["lessons"])
-            else "yet_to_learn",
-        )
+        module_status(module)
     state["next_required"] = next_available(state["modules"])
+    for path in (state.get("subjects") or {}).values():
+        path["next_required"] = next_available(path["modules"])
     row.state = state
 
 
@@ -195,7 +258,7 @@ def mark_started(db, student_id, concept_id):
     if row is None:
         return
     state = copy.deepcopy(row.state)
-    for module in state["modules"]:
+    for module in every_module(state):
         for lesson in module["lessons"]:
             if lesson["concept_id"] == concept_id and lesson["status"] != "delivered":
                 lesson["status"] = "in_progress"

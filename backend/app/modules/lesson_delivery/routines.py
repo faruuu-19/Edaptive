@@ -290,12 +290,14 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         ):
             if force or db.get(LearningProgress, routine.student_id) is None:
                 try:
+                    catalog = (cards_loader or (lambda: voice_request("/catalog")["cards"]))()
                     synchronize(
                         db,
                         routine.household_id,
                         routine.student_id,
                         profile.grade,
-                        maths_only((cards_loader or (lambda: voice_request("/catalog")["cards"]))()),
+                        maths_only(catalog),
+                        others=catalog,
                     )
                 except (OSError, ValueError):
                     pass
@@ -313,7 +315,7 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         return active
     drafts_allowed = os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") == "1"
     maths = maths_only(cards)
-    progress = synchronize(db, routine.household_id, routine.student_id, profile.grade, maths)
+    progress = synchronize(db, routine.household_id, routine.student_id, profile.grade, maths, others=cards)
     required = progress["next_required"]
     bank = {c["id"]: c for c in maths}
     closed = closed_concepts(db, routine.student_id, routine.household_id)

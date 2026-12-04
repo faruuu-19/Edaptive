@@ -17,7 +17,9 @@ export type SchoolRoutine = { student_id: string; start_time: string; timezone: 
 export const getDeliveryCatalog = (studentId: string) => request<{ cards: DeliveryCard[]; subjects: { id: string; status: string }[] }>(`/api/lesson_delivery/catalog/${studentId}`);
 export type MathsModule = { module: number; title: string };
 export type MathsModulesByGrade = Record<number, MathsModule[]>;
-export type LearningProgress = { grade: number; mastery_assessed: false; next_required?: { module: number; lesson: number; matched: boolean } | null; modules: { module: number; expected_lessons: number | null; delivered_lessons: number; unfinished_lessons?: number; status: string }[] };
+/** One subject's saved progress: its modules (Science: units) and the next lesson it will plan. */
+export type SubjectProgress = { next_required?: { module: number; lesson: number; matched: boolean } | null; modules: { module: number; expected_lessons: number | null; delivered_lessons: number; unfinished_lessons?: number; status: string }[] };
+export type LearningProgress = SubjectProgress & { grade: number; mastery_assessed: false; subjects?: { science?: SubjectProgress; english?: SubjectProgress } };
 type StudentDelivery = { timetables: SavedTimetable[]; routine: SchoolRoutine | null; learning_progress: LearningProgress | null };
 const pendingTimetables = new Map<string, Promise<StudentDelivery>>();
 export function getTimetables(studentId: string): Promise<StudentDelivery> {

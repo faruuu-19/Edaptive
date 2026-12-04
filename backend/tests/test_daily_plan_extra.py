@@ -157,3 +157,81 @@ def test_next_pair_can_cross_module_gap_without_leaving_the_grade(parent_client,
     }
     assert progress["modules"][0]["lessons"][1]["matched"] is False
     assert progress["modules"][0]["coverage_confirmed"] is True
+
+
+def test_science_and_english_each_keep_their_own_learning_path(child, db, monkeypatch):
+    from app.core.household import StudentProfile
+
+    profile = db.get(StudentProfile, uuid.UUID(child["id"]))
+    monkeypatch.setattr(curriculum, "module_index", lambda *args: [])
+    cards = [
+        {
+            "id": "science_g1_u1_l02",
+            "subject": "science",
+            "grade": 1,
+            "module": 1,
+            "lesson": 2,
+            "title": "Day",
+        },
+        {
+            "id": "science_g1_u1_l01",
+            "subject": "science",
+            "grade": 1,
+            "module": 1,
+            "lesson": 1,
+            "title": "Moon",
+        },
+        {
+            "id": "science_g2_u1_l01",
+            "subject": "science",
+            "grade": 2,
+            "module": 1,
+            "lesson": 1,
+            "title": "Other grade",
+        },
+        {
+            "id": "english_g1_m1_l1_names",
+            "subject": "english",
+            "grade": 1,
+            "module": 1,
+            "lesson": 1,
+            "title": "Names",
+            "deliverable": False,
+        },
+        {
+            "id": "english_g1_m1_l2_sounds",
+            "subject": "english",
+            "grade": 1,
+            "module": 1,
+            "lesson": 2,
+            "title": "Sounds",
+        },
+    ]
+    routine = SchoolRoutine(student_id=profile.id, household_id=profile.household_id, start_time="09:00")
+    db.add(routine)
+    db.flush()
+    progress = curriculum.synchronize(db, routine.household_id, routine.student_id, 1, [], others=cards)
+    science, english = progress["subjects"]["science"], progress["subjects"]["english"]
+    assert [lesson["concept_id"] for lesson in science["modules"][0]["lessons"]] == [
+        "science_g1_u1_l01",
+        "science_g1_u1_l02",
+    ]
+    assert science["next_required"]["concept_id"] == "science_g1_u1_l01"
+    # A lesson the app cannot run yet stays on the path but is never the next lesson.
+    assert english["next_required"]["concept_id"] == "english_g1_m1_l2_sounds"
+    assert english["modules"][0]["expected_lessons"] == 2
+
+    curriculum.mark_started(db, routine.student_id, "science_g1_u1_l01")
+    assert db.get(LearningProgress, routine.student_id).state["subjects"]["science"]["modules"][0][
+        "status"
+    ] == ("in_progress")
+    curriculum.mark_delivered(db, routine.student_id, "science_g1_u1_l01")
+    curriculum.mark_delivered(db, routine.student_id, "science_g1_u1_l02")
+    saved = db.get(LearningProgress, routine.student_id).state
+    assert saved["subjects"]["science"]["modules"][0]["status"] == "completed"
+    assert saved["subjects"]["science"]["next_required"] is None
+    assert saved["subjects"]["english"]["modules"][0]["status"] == "yet_to_learn"
+
+    # A Maths-only refresh keeps the other subjects' paths instead of dropping them.
+    progress = curriculum.synchronize(db, routine.household_id, routine.student_id, 1, [])
+    assert progress["subjects"]["english"]["next_required"]["concept_id"] == "english_g1_m1_l2_sounds"

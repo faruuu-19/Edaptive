@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { PreparedSlot, SavedTimetable, LearningProgress, MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { needsMemoryHelp, preparationPercent } from './preparation-message';
-import { ModuleRoadmap } from './ModuleRoadmap';
+import { ModuleRoadmap, pathModules, type PathSubject } from './ModuleRoadmap';
 import { SUBJECT_NAMES } from './slot-status';
 import { Pip } from '@/features/theme';
 import styles from './timetable.module.css';
@@ -26,6 +26,8 @@ function SubjectMark({ subject }: { subject?: string }) {
 
 
 type Props = {
+  /** The subject this page belongs to; nothing about the other subjects is shown. */
+  subjectFilter?: PathSubject;
   grade?: number;
   mathsModules: MathsModulesByGrade;
   progress: LearningProgress | null;
@@ -40,8 +42,9 @@ type Props = {
 };
 
 /** A calm class card followed by the child's grade-specific curriculum path. */
-export function ChildClass({ grade, mathsModules, progress, loaded, schedule, slot, busy, error, onJoin, onSnooze, onRejoin }: Props) {
-  const subject = SUBJECT_NAMES[slot?.subject ?? ''] ?? 'Maths';
+export function ChildClass({ subjectFilter, grade, mathsModules, progress, loaded, schedule, slot, busy, error, onJoin, onSnooze, onRejoin }: Props) {
+  const subject = SUBJECT_NAMES[subjectFilter ?? slot?.subject ?? ''] ?? 'Maths';
+  const pathSubject: PathSubject = subjectFilter ?? (slot?.subject === 'science' || slot?.subject === 'english' ? slot.subject : 'math');
   const ready = slot?.preparation?.status === 'ready';
   const percent = preparationPercent(slot?.preparation);
   const dead = slot?.preparation?.status === 'cancelled' || slot?.preparation?.status === 'failed';
@@ -63,7 +66,7 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
   } else if (!active) {
     body = <p className={styles.childNote}>Your parent can set your daily school start time in the parent area.</p>;
   } else if (!slot) {
-    body = <p className={styles.childNote} role="status">Your lesson isn’t ready yet.</p>;
+    body = <p className={styles.childNote} role="status">{subjectFilter ? `There is no ${subject} class today.` : 'Your lesson isn’t ready yet.'}</p>;
   } else if (slot.class_phase === 'exited') {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
       <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
@@ -73,6 +76,13 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
       <div className={styles.classActions}>
         <button className={`btn btn-primary ${styles.big}`} disabled={busy} onClick={onRejoin}>Rejoin class</button>
       </div>
+    </section>;
+  } else if (slot.class_phase === 'completed') {
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
+      <Pip className="ui-class-pip" size={120} waving />
+      <h2 className={styles.classTitle}>You finished {subject} today</h2>
+      <p className={styles.classLine}>Your next {subject} lesson is on the next school day.</p>
     </section>;
   } else if (slot.class_phase === 'unfinished') {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
@@ -115,7 +125,8 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     </header>
     <h1>A day of learning</h1>
     {body}
-    {grade && <ModuleRoadmap grade={grade} modules={mathsModules[grade] ?? []} progress={progress} currentModule={slot?.subject === 'math' ? slot.module : undefined} />}
+    {/* The path of this class's own subject; between classes, the Maths path. */}
+    {grade && <ModuleRoadmap key={pathSubject} subject={pathSubject} grade={grade} modules={pathModules(pathSubject, grade, mathsModules[grade] ?? [])} progress={progress} currentModule={slot?.subject === pathSubject ? slot.module : undefined} />}
     {error && <p className="error" role="alert">{error}</p>}
   </div>;
 }

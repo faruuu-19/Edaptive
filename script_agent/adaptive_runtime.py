@@ -134,7 +134,28 @@ class LessonPlayer:
             self.core.mark_ready(demonstration_completed=t['question_id']in self.support_done)
             return {'wait_for_child':True}
         self.current=None
-        if t['type']=='support':self.support_done.add(t['question_id'])
+        if t['type']=='support' or t.get('covered_support_id'):
+            q=self.core.questions[t.get('covered_support_id') or t['question_id']]
+            self.support_done.add(q['id'])
+            # Some older cards use the exact entry model as their support item.
+            # Deliver the explanation once, then check a different model.
+            if any(item['skill_id']==q['skill_id'] and item['purpose']!='support' and fingerprint(item)==fingerprint(q)
+                   for item in self.core.questions.values()):
+                sid=q['skill_id'];state=self.core.states[sid]
+                self.core.remediated.add(sid)
+                self.core.seen.add(fingerprint(q))
+                state['revision_epoch']+=1
+                state['current_epoch_correct']=[]
+                target=self.core.skill_map[sid]['nodes']['transfer']
+                if self.core.allowed_skills is not None:
+                    fresh=[item for item in self.core.questions.values()
+                           if item['skill_id']==sid and fingerprint(item) not in self.core.seen]
+                    if not any(item['purpose']=='transfer' for item in fresh):
+                        # In later revision, an unused verification item can check the
+                        # same skill when the ordinary transfer was already answered.
+                        target=next((item['id'] for item in fresh
+                                     if item['purpose'] in ('verify','verify_after_support')),target)
+                self.core.enter(target)
         elif t['type']=='teaching_beat':self.teaching_beat_index+=1
         elif t['type']in('opening','teaching','recap'):
             self.position+=1;self.teaching_beat_index=0
@@ -200,7 +221,15 @@ class LessonPlayer:
             result=self.core.event(name)
         else:return {'ignored':'unknown_event'}
         self.received.add(eid)
-        if name=='answer_requested':self.queue.append({'kind':'reveal',**copy.deepcopy(self.package['branches'][q['id']]['reveal']),'question_id':q['id'],'stimulus':copy.deepcopy(q['stimulus'])})
+        if name=='answer_requested':
+            support=self.core.questions.get(self.core.active)
+            same_model=(support and support['purpose']=='support' and support['id'] not in self.support_done
+                        and support['skill_id']==q['skill_id']
+                        and fingerprint(support)==fingerprint(q)
+                        and self.package['branches'][q['id']]['reveal']==self.package['branches'][support['id']]['reveal'])
+            self.queue.append({'kind':'reveal',**copy.deepcopy(self.package['branches'][q['id']]['reveal']),
+                               'question_id':q['id'],'stimulus':copy.deepcopy(q['stimulus']),
+                               **({'covered_support_id':support['id']} if same_model else {})})
         scored=next((e for e in reversed(self.core.events)if e['item_id']==q['id']and 'slot_result'in e),None)
         changed=self.core.active!=q['id']or self.core.status in('paused','blocked_access')
         # Exact authored feedback is played before the next node, never all branches.
@@ -259,6 +288,16 @@ class LessonPlayer:
         self.core.status='incomplete';self.core.reason='assessment_in_progress'if self.core.active else'awaiting_teaching'
         # Replay the active presentation with a new identity; old delayed input is stale.
         self.current=None;self.delivered=False
+
+    def resume_after_visual_failure(self):
+        if self.revision_index<len(self.revisions):
+            return self.revisions[self.revision_index].resume_after_visual_failure()
+        if self.core.status!='blocked_access' or self.core.reason!='visual_failure':
+            return False
+        self.core.status='incomplete'
+        self.core.reason='assessment_in_progress' if self.core.active else 'awaiting_teaching'
+        self.current=None;self.delivered=False
+        return True
 
     def add_prior_revision(self,report,*,student_id,revision_bundles=()):
         """Schedule at most two evidence-backed targets before this lesson.

@@ -13,8 +13,7 @@ export function answerFor(method: string, text: string, extra?: { total?: string
     return numbers.length ? numbers : undefined;
   }
   if (method === "spoken_number_sequence" || method === "spoken_number_pair") {
-    const numbers = numbersIn(trimmed);
-    return numbers.length ? numbers.join(", ") : undefined;
+    return trimmed || undefined;
   }
   if (method === "enter_repeated_addition") {
     const addends = numbersIn(trimmed);

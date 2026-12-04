@@ -1315,6 +1315,35 @@ def test_a_grown_up_records_the_review_and_the_lesson_carries_on(
     assert parent_client.get("/api/lesson_delivery/reviews/" + child["id"]).json()["reviews"] == []
 
 
+def test_access_block_does_not_complete_a_scheduled_lesson(
+    parent_client, student_client, child, db, monkeypatch
+):
+    upstream = FakeRuntime()
+
+    def blocked_voice(path, payload=None, timeout=5):
+        if path == "/runtime/step" and payload["op"] in {"start", "resume"}:
+            return {
+                "turn": None,
+                "phase": "blocked",
+                "state": {"i": 0},
+                "status": "blocked_access",
+                "result": {"input_issue": "picture_unavailable"},
+            }
+        return upstream(path, payload, timeout)
+
+    monkeypatch.setattr(runtime, "voice_request", blocked_voice)
+    plan, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    blocked = get_turn(student_client, plan, slot).json()
+    assert blocked["phase"] == "blocked" and blocked["completion"] is None
+    assert action(student_client, plan, slot, "finish").status_code == 409
+    assert (
+        send(student_client, plan, "respond", slot, turn_id="blocked", type="resume").json()["phase"]
+        == "blocked"
+    )
+    assert db.get(Timetable, uuid.UUID(plan["id"])).state["slots"][0]["status"] == "started"
+    assert db.get(LearningProgress, uuid.UUID(child["id"])).state["modules"][0]["delivered_lessons"] == 0
+
+
 def test_a_human_review_answer_sends_no_child_recording(
     parent_client, student_client, child, db, monkeypatch
 ):

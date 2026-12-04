@@ -15,7 +15,7 @@ import { PlaceholderVisual } from "./PlaceholderVisual";
 import styles from "./lesson-player.module.css";
 
 /** What the child is doing now. The lesson runtime decides what comes next; this only presents it. */
-export type TurnStatus = "loading" | "idle" | "preparing" | "speaking" | "paused" | "answering" | "sending" | "waiting" | "resting" | "finished";
+export type TurnStatus = "loading" | "idle" | "preparing" | "speaking" | "paused" | "answering" | "sending" | "waiting" | "resting" | "blocked" | "finished";
 const TICK_SECONDS = 5;
 const GAP_MS = 600;
 const SUBJECTS: Record<string, string> = { math: "Maths", science: "Science", english: "English" };
@@ -23,7 +23,6 @@ const KIND_LABELS: Record<string, string> = {
   teaching: "Learn together", question: "Your turn", feedback: "Let’s look at that", support: "A little help",
   reveal: "Here is how", recap: "What we learned", closing: "Well done", waiting: "Waiting for a grown-up",
 };
-const DONE_PHASES = new Set(["finished", "blocked"]);
 
 type Props = {
   delivery: DeliveryContext;
@@ -80,7 +79,7 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
   /** Show what the runtime returned and settle what the child can do next. */
   const settle = useCallback((next: TurnView) => {
     setView(next);
-    if (next.phase && DONE_PHASES.has(next.phase)) { setStatus("finished"); return; }
+    if (next.phase === "finished" || next.phase === "blocked") { setStatus(next.phase); return; }
     if (next.phase === "waiting_review") { setStatus("waiting"); return; }
     if (next.phase === "paused") { setStatus("resting"); return; }
     if (next.turn && next.turn.turn_id === presented.current) setStatus(next.turn.control ? "answering" : "idle");
@@ -100,7 +99,8 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
   const finishPresenting = useCallback(async (current: PublicTurn, token: number) => {
     if (generation.current !== token) return;
     try {
-      settle(await sendReceipt(delivery, current.turn_id, { audio_finished: current.lines.length > 0, visual_ready: true, actions_finished: true }));
+      const response = await sendReceipt(delivery, current.turn_id, { audio_finished: true, visual_ready: true, actions_finished: true });
+      if (generation.current === token) settle(response);
     } catch (e) { if (generation.current === token) fail(e); }
   }, [delivery, settle, fail]);
 
@@ -138,10 +138,11 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
   useEffect(() => {
     if (status !== "answering" || !turn) return;
     const id = turn.turn_id;
+    const token = generation.current;
     const timer = setInterval(() => {
       if (statusRef.current !== "answering") return;
       respond(delivery, id, { type: "tick", seconds: TICK_SECONDS, child_busy: childBusy.current })
-        .then(next => { if (statusRef.current === "answering") settle(next); }, () => undefined);
+        .then(next => { if (statusRef.current === "answering" && generation.current === token) settle(next); }, () => undefined);
     }, TICK_SECONDS * 1000);
     return () => clearInterval(timer);
   }, [status, turn, delivery, settle]);
@@ -207,7 +208,7 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
 
   const busy = status === "sending" || status === "preparing";
   const teaching = turn?.teaching && !turn.revision;
-  const progressLabel = turn?.revision ? "Remembering last time" : teaching || view.progress.heard < view.progress.total
+  const progressLabel = turn?.revision ? "Remembering last time" : turn?.control ? "Your turn" : teaching || view.progress.heard < view.progress.total
     ? `Learning ${Math.min(view.progress.heard + (teaching ? 1 : 0), view.progress.total)} of ${view.progress.total}` : "Questions";
   const avatarPhase = status === "speaking" ? "playing" : status === "paused" ? "paused" : status === "preparing" ? "preparing" : status === "finished" ? "complete" : "ready";
   const canHelp = !!turn?.control && (status === "answering" || status === "idle");
@@ -232,8 +233,11 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
       <TeacherAvatar phase={avatarPhase} analyser={analyser} voice={voice} onVoice={sink => { voiceSink.current = sink; }} onReady={setTeacherReady} />
       <section className={`card ${styles.lessonCard}`} aria-label="Current lesson step">
         {status === "finished" ? <>
-          <div className={styles.partLabel}>Well done</div>
-          <p className={styles.lessonText}>You have finished this lesson.</p>
+          <div className={styles.partLabel}>Practice finished</div>
+          <p className={styles.lessonText}>{view.completion === "practice_again" ? "We’ll practise some of this again next time." : "You have finished this lesson."}</p>
+        </> : status === "blocked" ? <>
+          <div className={styles.partLabel}>We need something first</div>
+          <p className={styles.lessonText}>This part needs something we don’t have ready yet. Ask a grown-up for help.</p>
         </> : status === "waiting" ? <>
           <div className={styles.partLabel}>Waiting for a grown-up</div>
           <p className={styles.lessonText}>Ask a grown-up to open the parent area and check your answer. We will carry on after that.</p>
@@ -247,13 +251,16 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
         </> : <p>Getting the next part ready…</p>}
       </section>
     </div>
+    {turn?.control && status === "answering" && typeof view.result?.clarify === "string" &&
+      <p className="notice" role="status">{view.result.clarify}</p>}
     {turn?.control && status === "answering" && <AnswerPanel key={turn.turn_id} control={turn.control} studentId={studentId} busy={busy}
       onAnswer={answer} onBusy={value => { childBusy.current = value; }} />}
     <div className={styles.controls}>
-      {!started && status !== "finished" && status !== "waiting" && <button className="btn btn-primary" disabled={!teacherReady || !turn} onClick={() => setStarted(true)}>Start listening</button>}
+      {!started && status !== "finished" && status !== "waiting" && status !== "blocked" && <button className="btn btn-primary" disabled={!teacherReady || !turn} onClick={() => setStarted(true)}>Start listening</button>}
       {started && (status === "speaking" || status === "paused") && <button className="btn btn-primary" onClick={() => void pauseOrResume()}>{status === "speaking" ? "Pause" : "Keep listening"}</button>}
       {status === "resting" && <button className="btn btn-primary" onClick={() => void act({ type: "resume" })}>Keep going</button>}
-      {started && status === "idle" && turn && !turn.control && <button className="btn btn-primary" onClick={() => present(turn)}>Continue</button>}
+      {status === "blocked" && <button className="btn btn-primary" onClick={() => void act({ type: "resume" })}>Try again</button>}
+      {started && status === "idle" && turn && <button className="btn btn-primary" onClick={() => present(turn)}>{turn.control ? "Listen again" : "Continue"}</button>}
       {started && turn && (status === "answering" || status === "idle") && <button className="btn" onClick={() => void act({ type: "repeat" })}>Say it again</button>}
       {canHelp && <>
         <button className="btn" onClick={() => void act({ type: "help" })}>Help</button>

@@ -32,7 +32,7 @@ export function DayPlan({ timetable, simple = false }: { timetable: SavedTimetab
         <div className={`${styles.slotTime} ui-slot-time`}><span>{time(slot.start_ms)} – {time(slot.end_ms)}</span><span>{minutes} minutes</span></div>
         {simple
           ? <small>{status}</small>
-          : <small>{status}{slot.kind !== 'break' && ` · ${Math.max(0, minutes - buffer)} min lesson + ${buffer} min buffer`}{slot.timing?.basis === 'adaptive_package' ? ' · Estimated from the prepared lesson' : slot.kind !== 'break' ? ' · Provisional time' : ''}</small>}
+          : <small>{status}{slot.kind !== 'break' && ` · ${Math.max(0, minutes - buffer)} min reserved + ${buffer} min buffer`}</small>}
         {!simple && slot.kind === 'lesson' && !ready && !isWaitingToPrepare(slot.preparation) && (slot.class_phase === 'waiting' || slot.class_phase === 'ringing') && <div className={styles.inlinePreparation}><label>Preparing lesson · {preparationPercent(slot.preparation)}%<progress max="100" value={preparationPercent(slot.preparation)} /></label><p className={needsMemoryHelp(slot.preparation) ? "notice" : "muted"} role={needsMemoryHelp(slot.preparation) ? "alert" : "status"}>{preparationMessage(slot.preparation)}</p></div>}
       </li>;
     })}</ol>

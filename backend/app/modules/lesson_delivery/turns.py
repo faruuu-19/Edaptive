@@ -17,7 +17,7 @@ from .models import Timetable
 
 STEP_TIMEOUT = 30
 PHASES = {"active", "waiting_review", "paused", "blocked", "finished"}
-DONE = {"finished", "blocked"}
+DONE = {"finished"}
 # Answers that a grown-up judges: the browser sends no recording, only that an answer was given.
 HUMAN_REVIEW_METHODS = {"adult_observation", "spoken_human_review", "written_work_human_review"}
 RESPONSES = {
@@ -99,7 +99,14 @@ def apply(slot, out):
     turn_id = turn.get("turn_id") if turn else None
     if turn_id != rt.get("turn_id"):
         rt["narrated_turn"] = None
-    rt.update(state=out["state"], phase=out["phase"], turn=turn, turn_id=turn_id, status=out.get("status"))
+    rt.update(
+        state=out["state"],
+        phase=out["phase"],
+        turn=turn,
+        turn_id=turn_id,
+        status=out.get("status"),
+        completion=out.get("completion"),
+    )
     rt["result"] = out.get("result")
     if out.get("verdict") is not None:
         rt["verdict_status"] = out.get("status")
@@ -143,6 +150,7 @@ def public(row, slot):
         "progress": {"heard": len(rt.get("teaching_heard", [])), "total": slot.get("teaching_total", 0)},
         "waiting": "adult_review" if rt.get("phase") == "waiting_review" else None,
         "voice": voice_for(row, slot),
+        "completion": rt.get("completion"),
         "preview_only": True,
     }
 
@@ -181,9 +189,8 @@ def respond(slot, body):
     if kind not in RESPONSES:
         raise ValueError("Unknown lesson response.")
     if kind == "resume":
-        # A paused lesson shows no turn; resuming is the only thing that can be done with it.
-        if (slot.get("runtime") or {}).get("phase") != "paused":
-            raise ValueError("The lesson is not paused.")
+        if (slot.get("runtime") or {}).get("phase") not in {"paused", "blocked"}:
+            raise ValueError("The lesson is not waiting to resume.")
         return call(slot, "resume", {})
     turn = current_turn(slot, body["turn_id"])
     sent = {"turn_id": turn["turn_id"], "type": kind}

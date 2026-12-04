@@ -52,6 +52,7 @@ export type TurnResult = { outcome?: string; status?: string; ignored?: string; 
 export type TurnView = {
   slot_id: string; subject: string; title: string; phase: TurnPhase | null; turn: PublicTurn | null; result: TurnResult;
   progress: { heard: number; total: number }; waiting: 'adult_review' | null; voice: string; preview_only: true;
+  completion?: 'finished' | 'practice_again' | null;
 };
 export type Answer = number | string | number[] | string[] | { addends: number[]; total: number } | null;
 export type LessonResponse =

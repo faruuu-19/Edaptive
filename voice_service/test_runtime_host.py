@@ -10,6 +10,7 @@ import base64
 import http.client
 import importlib.util
 import json
+from itertools import combinations
 import tempfile
 import threading
 import unittest
@@ -29,6 +30,7 @@ PRIVATE_KEYS = ("expected", "rubric", "canonical_response", "asset_id", "worked_
 
 MATH = "math_g1_m1_l1_embedded_numbers"
 MATH_NEXT = "math_g1_m2_l1_three_addends_make_ten"
+MATH_AFTER = "math_g1_m4_l1_group_tens_ones"
 SCIENCE = "science_g1_u1_l01"
 SCIENCE_NEXT = "science_g1_u1_l02"
 ENGLISH = "english_g1_m1_l1_alphabet_names"
@@ -112,6 +114,12 @@ class Learner:
         method, right = self.right_answer()
         options = [o["id"] for o in self.turn["control"]["options"]]
         wrong = next((o for o in options if o != right), None)
+        if method == "spoken_number_pair":
+            player = self.player()
+            turn = player.next_turn()
+            inner = turn.get("turn", turn)
+            groups = [group["count"] for group in inner["stimulus"]["selectable_groups"]]
+            wrong = next(f"{a}, {b}" for a, b in combinations(groups, 2) if sorted((a, b)) != sorted(map(int, right.split(", "))))
         if wrong is None:
             wrong = "zzz" if self.turn["subject"] == "english" else "999"
         return method, wrong
@@ -178,45 +186,64 @@ class MathTests(unittest.TestCase):
         self.assertEqual(child.turn["turn_id"], first)
 
     def test_correct_run_finishes_with_final_verdict(self):
-        child = Learner(MATH)
+        child = Learner(MATH_NEXT)
         end = child.run("right")
         self.assertEqual(end["phase"], "finished")
         self.assertEqual(end["verdict"]["report_kind"], "final")
         self.assertTrue(end["verdict"]["lesson_finished"])
 
     def test_question_has_control_and_hides_the_answer(self):
-        child = Learner(MATH)
+        child = Learner(MATH_NEXT)
         while child.turn["kind"] != "question":
             child.present()
         control = child.turn["control"]
         self.assertIn(control["capture_method"], CAPTURE_METHODS)
-        self.assertTrue(control["options"])
-        self.assertNotIn("5", " ".join(child.turn["visual"]["facts"]).replace("(shown in the picture)", ""))
+        self.assertEqual(control["capture_method"], "spoken_number_pair")
+        self.assertEqual(child.turn["visual"]["facts"], ["The groups have 9, 1 and 4 objects."])
+        self.assertNotIn("make ten", " ".join(child.turn["visual"]["facts"]))
 
     def test_wrong_answer_then_show_me(self):
+        child = Learner(MATH_NEXT)
+        while child.turn["kind"] != "question":
+            child.present()
+        child.present()
+        child.submit("spoken_number_pair", "3 and 4")
+        self.assertEqual(child.last["result"]["clarify"], "Type or say two numbers from the groups shown here.")
+        self.assertEqual(child.player().core.events, [])
+        child.call("event", {"turn_id": child.turn["turn_id"], "type": "show_me"})
+        self.assertEqual(child.turn["kind"], "reveal")
+        child.present()
+        self.assertEqual(child.turn["kind"], "question")
+        self.assertEqual(child.turn["visual"]["facts"], ["The groups have 6, 4 and 1 objects."])
+
+    def test_number_words_reach_the_adaptive_scorer(self):
+        child = Learner(MATH_NEXT)
+        while child.turn["kind"] != "question":
+            child.present()
+        child.present()
+        child.submit("spoken_number_pair", "nine and one")
+        self.assertIn("Those two groups make ten", child.turn["lines"][0]["caption"])
+
+    def test_a_picture_question_is_asked_and_marked_without_a_drawn_picture(self):
+        # The first question of this lesson asks how many beads there are; no picture is drawn yet.
         child = Learner(MATH)
         while child.turn["kind"] != "question":
             child.present()
-        child.present()
-        for _ in range(4):
-            child.submit(*child.wrong_answer())
-            if child.turn["kind"] != "question":
-                break
-            child.present()
         self.assertEqual(child.last["phase"], "active")
-        self.assertEqual(child.turn["kind"], "feedback")
+        self.assertTrue(child.turn["visual"]["facts"], "the card's own description stands in for the picture")
+        self.assertNotIn("input_issue", child.last["result"] or {})
         child.present()
-        while child.turn["kind"] != "question":
+        child.submit(*child.right_answer())
+        while "await_slots" in (child.last["result"] or {}):  # it asks for the whole, then a part
             child.present()
-        child.present()
-        child.call("event", {"turn_id": child.turn["turn_id"], "type": "show_me"})
-        kinds = []
-        for _ in range(4):
-            kinds.append(child.turn["kind"])
-            if child.turn["kind"] == "question":
-                break
-            child.present()
-        self.assertIn("reveal", kinds)
+            child.submit(*child.right_answer())
+        self.assertEqual(child.player().core.events[-1]["outcome"], "correct")
+
+    def test_no_lesson_locks_for_a_missing_picture(self):
+        for concept in (MATH, MATH_NEXT, SCIENCE, SCIENCE_NEXT, ENGLISH):
+            end = Learner(concept).run("right")
+            self.assertEqual(end["phase"], "finished", concept)
+            self.assertNotIn("input_issue", end["result"] or {}, concept)
 
     def test_stale_and_unknown_events_ignored(self):
         child = Learner(MATH)
@@ -236,7 +263,7 @@ class MathTests(unittest.TestCase):
         self.assertEqual(child.last["phase"], "active")
 
     def test_ticks_use_a_host_clock(self):
-        child = Learner(MATH)
+        child = Learner(MATH_NEXT)
         while child.turn["kind"] != "question":
             child.present()
         child.present()
@@ -251,14 +278,42 @@ class MathTests(unittest.TestCase):
         self.assertLess(len(json.dumps(child.last["state"])), 200_000)
 
     def test_next_lesson_receives_earlier_verdict(self):
-        first = Learner(MATH, session="sess-a")
+        first = Learner(MATH_NEXT, session="sess-a")
         first.run("wrong")
-        history = [{"concept_id": MATH, "state": first.last["state"]}]
-        second = Learner(MATH_NEXT, session="sess-b", history=history)
+        self.assertEqual(first.last["completion"], "practice_again")
+        history = [{"concept_id": MATH_NEXT, "state": first.last["state"]}]
+        second = Learner(MATH_AFTER, session="sess-b", history=history)
         self.assertEqual(second.last["history"]["earlier_lessons"], 1)
         self.assertEqual(second.last["phase"], "active")
         self.assertGreaterEqual(second.last["history"]["revision_turns"], 1)
         self.assertTrue(second.turn["revision"])
+        self.assertEqual(second.turn["kind"], "support")
+        seen = first.player().core.seen
+        second.present()
+        for _ in range(2):
+            self.assertEqual(second.turn["kind"], "question")
+            revision = second.player().revisions[0]
+            self.assertNotIn(revision.next_turn()["stimulus_fingerprint"], seen)
+            second.present()
+            second.submit(*second.right_answer())
+            if second.turn and second.turn["kind"] == "feedback":
+                second.present()
+
+    def test_previous_math_snapshot_is_restored_without_losing_its_evidence(self):
+        from script_agent.adaptive import digest
+        from voice_service.runtime_host import LEGACY_MATH_IMPLEMENTATION
+
+        child = Learner(MATH_NEXT)
+        while child.turn["kind"] != "question":
+            child.present()
+        child.present()
+        child.submit("spoken_number_pair", "nine and one")
+        old_package = {**child.h.package(MATH_NEXT), "implementation_key": LEGACY_MATH_IMPLEMENTATION}
+        old_package.pop("package_key")
+        child.last["state"]["player"]["package_key"] = digest(old_package)
+        child.call("turn")
+        self.assertEqual(child.turn["kind"], "feedback")
+        self.assertEqual(child.player().core.events[-1]["outcome"], "correct")
 
 
 class ScienceTests(unittest.TestCase):
@@ -283,7 +338,7 @@ class ScienceTests(unittest.TestCase):
         self.assertEqual(second.last["history"]["earlier_lessons"], 1)
 
     def test_break_pauses(self):
-        child = Learner(SCIENCE)
+        child = Learner(SCIENCE_NEXT)
         while child.turn["kind"] != "question":
             child.present()
         child.present()

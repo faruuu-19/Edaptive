@@ -112,7 +112,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
       {isWaitingToPrepare(slot.preparation) && <p role="status">Preparation starts {prepareTimeText(slot.prepare_at_ms, schedule!.server_now_ms)}, so the lesson is ready before class.</p>}
       {!isWaitingToPrepare(slot.preparation) && <p className={needsMemoryHelp(slot.preparation) ? "notice" : undefined} role={needsMemoryHelp(slot.preparation) ? "alert" : "status"}>{preparationMessage(slot.preparation)}{!needsMemoryHelp(slot.preparation) && slot.preparation?.total ? ` · ${slot.preparation.completed} of ${slot.preparation.total} script sections` : ''}</p>}
       <p>Class time: <strong>{timeText(slot.start_ms)}</strong> · {Math.floor(remaining / 60)}m {remaining % 60}s remaining</p>
-      <p>Planned duration: {slot.timing?.minutes} minutes · three-minute buffer · {slot.timing?.basis === 'adaptive_package' ? 'estimated from the prepared lesson' : 'initial estimate from the cards'}</p>
+      <p>{slot.timing?.minutes} minutes reserved, including a three-minute buffer. The lesson length depends on the learner’s answers.</p>
       {!!slot.borrowed_minutes && <p>You snoozed for {slot.borrowed_minutes} minutes. Later lessons and breaks moved too.</p>}
     </section>}
     {schedule && <DayPlan timetable={schedule} />}

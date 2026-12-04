@@ -108,6 +108,8 @@ RESULT_KEYS = {
     "await_slots", "await_presentation", "await_demonstration", "wait_for_child", "wait_for_choice",
     "offer_choices", "offer", "say", "clarify", "language_support", "acknowledged", "advance_ready",
 }
+# Only the immediately preceding Maths release has a compatible saved-state shape.
+LEGACY_MATH_IMPLEMENTATION = "0a53bd374b783fc6787ebd634336f6084eba0f1a737b390e10f5f2b6cb8beca8"
 # Picture fields that only steer a renderer, or would give an answer away.
 SKIP_FACTS = {
     "contract", "instance_id", "rendering", "layout_variant", "answers_hidden", "assisted_display",
@@ -171,6 +173,52 @@ def step_text(action) -> str:
         rest = picture_facts({k: v for k, v in action.items() if k not in ("op", "action", "speech")})
         return name + (": " + "; ".join(rest) if rest else "")
     return ""
+
+
+def math_groups(stimulus):
+    if not isinstance(stimulus, dict):
+        return []
+    groups = stimulus.get("selectable_groups") or []
+    return [group["count"] for group in groups if type(group.get("count")) is int]
+
+
+def question_preview(subject, turn):
+    """A short sentence for the question types that have one, or None to use the picture facts."""
+    stimulus = turn.get("visual") if subject == "science" else turn.get("stimulus")
+    stimulus = stimulus or {}
+    kind = stimulus.get("kind")
+    if subject == "math":
+        slot = turn["control"]
+        groups = math_groups(stimulus)
+        if slot["response_type"] == "unordered_number_pair" and len(groups) >= 2:
+            return ["The groups have " + ", ".join(map(str, groups[:-1])) + f" and {groups[-1]} objects."]
+        if stimulus.get("type") in {"three_total", "fruit"} and groups:
+            labels = stimulus.get("labels", [])
+            if len(labels) == len(groups):
+                return ["Groups: " + ", ".join(f"{count} {label}" for count, label in zip(groups, labels)) + "."]
+        # This story has all its evidence in the authored spoken question.
+        if stimulus.get("type") == "goal" and "?" in " ".join(turn["speech"]):
+            return []
+        return None
+    if subject == "english":
+        if kind == "letter_choices":
+            return [f"Letter to look at: {stimulus['shown']}"]
+        if kind == "alphabet_gap":
+            return ["    ".join(str(letter) if letter is not None else "___" for letter in stimulus["cells"])]
+        if kind == "marked_initial":
+            word, position = stimulus["printed_word"], stimulus["marked_index"]
+            return [f"Word: {word}", f"Marked letter: {word[position]}"]
+        if kind == "audio_letter_name":
+            return []
+        return None
+    if kind == "moon_day_belief":
+        return []
+    if kind == "lit_earth":
+        return [f"The lamp is on the {stimulus['lamp_side']}. There is one dot on each side of the ball."]
+    if kind == "turning_earth":
+        return [f"The lamp is on the {stimulus['lamp_side']}. The dot starts on the {stimulus['marker_side']}.",
+                "The ball will turn halfway."]
+    return None
 
 
 def speech_lines(lines) -> list:
@@ -277,6 +325,12 @@ class RuntimeHost:
             pkg = self._build(concept_id)
             self._packages[concept_id] = pkg
             self._by_key[pkg["package_key"]] = pkg
+            if self.subject_of(pkg) == "math":
+                from script_agent.adaptive import digest
+
+                previous = {**pkg, "implementation_key": LEGACY_MATH_IMPLEMENTATION}
+                previous.pop("package_key")
+                self._by_key[digest(previous)] = pkg
             self._register_media(concept_id, pkg)
         return self._packages[concept_id]
 
@@ -429,7 +483,15 @@ class RuntimeHost:
     def _unpack(self, value):
         if isinstance(value, dict):
             if set(value) == {"$package_key"}:
-                pkg = self._by_key.get(value["$package_key"])
+                key = value["$package_key"]
+                pkg = self._by_key.get(key)
+                if pkg is None:
+                    for concept_id in self.catalog.pairs:
+                        if concept_id not in self._packages:
+                            self.package(concept_id)
+                        pkg = self._by_key.get(key)
+                        if pkg is not None:
+                            break
                 if pkg is None:
                     raise ValueError("A saved revision refers to a lesson version that is no longer available.")
                 return pkg
@@ -464,7 +526,8 @@ class RuntimeHost:
         if subject == "math":
             from script_agent.adaptive_runtime import LessonPlayer
 
-            return LessonPlayer.restore(pkg, saved, session_id=session_id, student_id=student_ref)
+            return LessonPlayer.restore(pkg, self._compatible_math_state(pkg, saved),
+                                        session_id=session_id, student_id=student_ref)
         if subject == "english":
             from script_agent.english_runtime import EnglishLessonPlayer
 
@@ -472,6 +535,18 @@ class RuntimeHost:
         from script_agent.science_runtime import ScienceLessonPlayer
 
         return ScienceLessonPlayer.restore(pkg, saved, session_id=session_id, student_id=student_ref)
+
+    def _compatible_math_state(self, package, state):
+        key = state.get("package_key")
+        if key != package["package_key"] and self._by_key.get(key) is not package:
+            return state
+        migrated = {**state, "package_key": package["package_key"]}
+        migrated["revisions"] = [
+            {"package": child["package"],
+             "state": self._compatible_math_state(child["package"], child["state"])}
+            for child in state["revisions"]
+        ]
+        return migrated
 
     # ------------------------------------------------------------ course history
     def _attach_history(self, player, concept_id, student_ref, history) -> dict:
@@ -523,8 +598,8 @@ class RuntimeHost:
         else:
             from script_agent.adaptive_runtime import LessonPlayer
 
-            previous = LessonPlayer.restore(previous_package, state, session_id=state["core"]["student_session_id"],
-                                            student_id=student_ref)
+            previous = LessonPlayer.restore(previous_package, self._compatible_math_state(previous_package, state),
+                                            session_id=state["core"]["student_session_id"], student_id=student_ref)
         report = previous.verdict()
         if report.get("report_kind") != "final":
             return {"earlier_lessons": 1, "revision_turns": 0, "note": "the previous lesson was not finished"}
@@ -608,12 +683,25 @@ class RuntimeHost:
             "phase": phase,
             "state": {"clock": wrapper.get("clock", 0), "player": self._pack(player.snapshot())},
             "status": report.get("status"),
+            "completion": self._completion(phase, subject, report),
         }
         if history is not None:
             response["history"] = history
         if phase != "active" and phase != "waiting_review":
             response["verdict"] = report
         return response
+
+    @staticmethod
+    def _completion(phase, subject, report):
+        if phase != "finished":
+            return None
+        if subject == "math":
+            success = report.get("stop_reason") == "required_routes_resolved"
+        elif subject == "english":
+            success = report.get("status") in {"independent_session_evidence", "independent_after_review"}
+        else:
+            success = report.get("status") in {"independent_evidence", "evidence_after_support"}
+        return "finished" if success else "practice_again"
 
     @staticmethod
     def _phase(raw, report) -> str:
@@ -625,14 +713,17 @@ class RuntimeHost:
             return "paused"
         if status in BLOCKED:
             return "blocked"
-        return "finished"
+        return "finished" if report.get("report_kind") == "final" else "blocked"
 
     @staticmethod
     def _inner(raw):
         if raw is None:
             return None, None
         if raw.get("type") == "revision":
-            return raw["turn"], "r" + str(raw.get("revision_index", 0)) + "."
+            index = raw.get("revision_index")
+            if index is None:
+                index = hashlib.sha256(raw["turn"]["session_id"].encode()).hexdigest()[:16]
+            return raw["turn"], f"r{index}."
         return raw, ""
 
     def public_turn_id(self, raw) -> str:
@@ -685,6 +776,22 @@ class RuntimeHost:
         if action == "submit":
             event["submitted"] = body.get("submitted") is True
             event["payload"] = body.get("payload")
+            if subject == "math" and method == "spoken_number_pair":
+                from collections import Counter
+                from script_agent.adaptive_session import normalize
+
+                groups = math_groups(inner.get("stimulus"))
+                if groups:
+                    try:
+                        pair = normalize(event["payload"], "unordered_number_pair")
+                    except ValueError:
+                        pair = []
+                    if len(pair) != 2 or Counter(pair) - Counter(groups):
+                        event["type"] = "unclear"
+                        response = player.handle(event)
+                        if "clarify" in (response or {}):
+                            response["clarify"] = "Type or say two numbers from the groups shown here."
+                        return response, wrapper
         if action == "repeat" and subject == "math" and isinstance(body.get("utterance"), str):
             event["utterance"] = body["utterance"][:200]
         return player.handle(event), wrapper
@@ -697,6 +804,8 @@ class RuntimeHost:
         try:
             player.resume_after_pause()
         except ValueError:
+            if subject == "math" and player.resume_after_visual_failure():
+                return {"status": "recovered"}
             if subject == "english":
                 player.recover(reviewer_ids=[HOUSEHOLD_REVIEWER], capture_methods=list(CAPTURE_METHODS),
                                renderer_available=True)
@@ -796,8 +905,12 @@ class RuntimeHost:
             expected = (question or {}).get("worked_solution", {}).get("expected_by_slot", {}).get(turn["slot_id"])
             if isinstance(expected, (int, float, str)) and not isinstance(expected, bool):
                 mask = {expected, str(expected)}
-        if turn.get("stimulus"):
+        preview = question_preview("math", turn) if kind == "question" else None
+        if preview is not None:
+            facts = facts + preview
+        elif turn.get("stimulus"):
             facts = facts + picture_facts(turn["stimulus"], mask)
+        if turn.get("stimulus"):
             env["visual"]["title"] = _words(str(turn["stimulus"].get("type", "picture")))
         env["visual"]["facts"] = facts
         env["visual"]["steps"] = [step_text(a) for a in turn.get("actions", [])]
@@ -829,8 +942,12 @@ class RuntimeHost:
         env["lines"] = _kokoro_lines(turn, captions)
         env["visual"]["facts"] = list(turn.get("examples", []))
         env["visual"]["images"] = [a["sha256"] for a in turn.get("assets", []) if a.get("sha256") in self._media]
-        if turn.get("stimulus"):
+        preview = question_preview("english", turn) if kind == "question" else None
+        if preview is not None:
+            env["visual"]["facts"] += preview
+        elif turn.get("stimulus"):
             env["visual"]["facts"] += picture_facts(turn["stimulus"])
+        if turn.get("stimulus"):
             env["visual"]["title"] = _words(turn["stimulus"].get("kind", "picture"))
         if kind == "teaching" and turn.get("action") not in (None, "explain"):
             env["visual"]["steps"].append(_words(turn["action"]).capitalize())
@@ -857,8 +974,12 @@ class RuntimeHost:
         kind = turn["type"]
         env["lines"] = _kokoro_lines(turn, list(turn.get("speech", [])))
         env["visual"]["images"] = [m["sha256"] for m in turn.get("media", []) if m.get("sha256") in self._media]
-        if turn.get("visual"):
+        preview = question_preview("science", turn) if kind == "question" else None
+        if preview is not None:
+            env["visual"]["facts"] = preview
+        elif turn.get("visual"):
             env["visual"]["facts"] = picture_facts(turn["visual"])
+        if turn.get("visual"):
             env["visual"]["title"] = _words(turn["visual"].get("kind", "picture"))
         if turn.get("chart"):
             env["visual"]["facts"] += picture_facts(turn["chart"] if isinstance(turn["chart"], dict) else {"chart": turn["chart"]})

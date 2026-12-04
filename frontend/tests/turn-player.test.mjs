@@ -17,8 +17,9 @@ const plain = value => JSON.parse(JSON.stringify(value));
 test('each way of answering sends the shape the lesson runtime scores', () => {
   const { answerFor } = load('src/features/lesson-player/answers.ts');
   assert.deepEqual(plain(answerFor('sequence_tiles', '3, 4 and 5')), [3, 4, 5]);
-  assert.equal(answerFor('spoken_number_sequence', 'three? 3 4 5'), '3, 4, 5');
-  assert.equal(answerFor('spoken_number_pair', '6 and 4'), '6, 4');
+  assert.equal(answerFor('spoken_number_sequence', 'three? 3 4 5'), 'three? 3 4 5');
+  assert.equal(answerFor('spoken_number_pair', '6 and 4'), '6 and 4');
+  assert.equal(answerFor('spoken_number_pair', ' nine and one '), 'nine and one');
   assert.deepEqual(plain(answerFor('enter_repeated_addition', '2 + 2 + 2', { total: '6' })), { addends: [2, 2, 2], total: 6 });
   assert.equal(answerFor('enter_repeated_addition', '2 + 2', { total: '' }), undefined);
   assert.equal(answerFor('spoken_or_typed_number', ' 14 '), '14');

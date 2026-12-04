@@ -308,10 +308,7 @@ def act(db, row, slot_id, action, *, voice_reserved=False):
             raise ValueError("The lesson is not active.")
         slot["last_seen_ms"] = now
     elif action == "finish":
-        if slot["status"] != "started" or (slot.get("runtime") or {}).get("phase") not in {
-            "finished",
-            "blocked",
-        }:
+        if slot["status"] != "started" or (slot.get("runtime") or {}).get("phase") != "finished":
             raise ValueError("Complete the lesson before ending it.")
         slot.update(status="completed", ended_at_ms=now)
         # Overruns extend the next break and subsequent slots; they never overlap.

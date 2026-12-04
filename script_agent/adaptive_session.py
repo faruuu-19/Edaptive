@@ -392,7 +392,7 @@ def normalize(value,kind):
         if isinstance(value,str):
             # Sequences are captured as arrays by the input adapter. Only explicit
             # comma-separated speech transcripts are safe to parse here.
-            pieces=re.split(r'\s*,\s*|\s+and\s+',value.strip())
+            pieces=re.split(r'\s*,\s*|\s+and\s+',value.strip(),flags=re.IGNORECASE)
             if len(pieces)==1:pieces=[value]
         elif isinstance(value,list):pieces=value
         else:raise ValueError('ambiguous sequence')
@@ -581,6 +581,8 @@ class Session:
         target=q['routes'][result['outcome']]
         if target.startswith('END_SKILL'):
             label={'END_SKILL_INDEPENDENT':'consistent_independent_evidence','END_SKILL_AFTER_REVISION':'independent_after_revision','END_SKILL_NEEDS_REVISION':'needs_revision'}[target]
+            if label=='consistent_independent_evidence' and state['revision_epoch']:
+                label='independent_after_revision'
             if label in('consistent_independent_evidence','independent_after_revision')and len(set(state['current_epoch_correct']))<2:
                 # Diagnostic probes do not count as method mastery; require a second fresh success.
                 unseen=[x for x in self.card['questions']if x['skill_id']==sid and x['purpose']in('verify','transfer','verify_after_support')and fingerprint(x)not in self.seen and self._allows_item(x)]

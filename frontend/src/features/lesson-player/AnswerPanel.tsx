@@ -16,7 +16,7 @@ const INSTRUCTIONS: Record<string, string> = {
   spoken_or_typed_number: "Say or type the number.",
   sequence_tiles: "Type the numbers in order, with commas between them.",
   spoken_number_sequence: "Say or type the numbers in order.",
-  spoken_number_pair: "Say or type the two numbers.",
+  spoken_number_pair: "Say or type just the two numbers you picked.",
   enter_repeated_addition: "Type the numbers you add, then the total.",
   typed_text: "Type your answer.",
 };
@@ -61,7 +61,6 @@ export function AnswerPanel({ control, studentId, busy, onAnswer, onBusy }: Prop
     event?.preventDefault();
     if (payload === undefined || busy) return;
     onAnswer(method, payload);
-    setText(""); setTotal("");
   };
 
   return <section className={`card ${styles.answer}`} aria-label="Your answer">
@@ -72,7 +71,7 @@ export function AnswerPanel({ control, studentId, busy, onAnswer, onBusy }: Prop
       : <form className="stack" onSubmit={send}>
         <label className="field">{method === "enter_repeated_addition" ? "Numbers you add" : "Your answer"}
           <input className="input" value={text} autoComplete="off" disabled={busy}
-            inputMode={method === "typed_text" ? "text" : "numeric"}
+            inputMode={method === "typed_text" || SPOKEN.has(method) || method === "sequence_tiles" ? "text" : "numeric"}
             onFocus={() => onBusy(true)} onBlur={() => onBusy(false)} onChange={e => setText(e.target.value)} />
         </label>
         {method === "enter_repeated_addition" && <label className="field">Total

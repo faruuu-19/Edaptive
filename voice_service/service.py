@@ -163,7 +163,13 @@ class Narrator:
         yield {"type": "done", "segment_id": segment["id"]}
 
 
-def handler_for(lesson: dict, narrator, jobs=None):
+RUNTIME_STEP_LIMIT = 4 * 1024 * 1024
+RUNTIME_NARRATE_LIMIT = 64 * 1024
+
+
+def handler_for(lesson: dict, narrator, jobs=None, host=None):
+    step_lock = threading.Lock()
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -209,6 +215,19 @@ def handler_for(lesson: dict, narrator, jobs=None):
                     return self.reply(200, data)
                 except (ValueError, KeyError):
                     return self.reply(409, {"detail": "Preparation job is not ready."})
+            if host and path.startswith("/runtime/media/"):
+                found = host.media(path.rsplit("/", 1)[-1])
+                if found is None:
+                    return self.reply(404, {"detail": "Unknown lesson picture."})
+                data, kind = found
+                self.send_response(200)
+                self.send_header("Content-Type", kind)
+                self.send_header("Cache-Control", "private, max-age=3600")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if path == "/lesson":
                 if lesson is None:
                     return self.reply(
@@ -217,7 +236,74 @@ def handler_for(lesson: dict, narrator, jobs=None):
                 return self.reply(200, lesson)
             self.reply(404, {"detail": "Unknown preview endpoint."})
 
+        def read_json(self, limit: int) -> dict:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= limit:
+                raise ValueError("Invalid request size.")
+            request = json.loads(self.rfile.read(length))
+            if not isinstance(request, dict):
+                raise ValueError("A request object is required.")
+            return request
+
+        def stream(self, segment: dict, voice: str):
+            if not narrator.lock.acquire(blocking=False):
+                return self.reply(
+                    409,
+                    {"detail": "The teacher is finishing another request. Please try again."},
+                )
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+                for frame in narrator.frames(segment, voice):
+                    self.wfile.write((json.dumps(frame) + "\n").encode())
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            except Exception:
+                try:
+                    self.wfile.write(
+                        b'{"type":"error","detail":"Narration stopped. Please retry."}\n'
+                    )
+                    self.wfile.flush()
+                except OSError:
+                    pass
+            finally:
+                narrator.lock.release()
+
+        def runtime_post(self):
+            from .runtime_host import validate_lines
+
+            if not self.valid_origin():
+                return self.reply(403, {"detail": "Local preview only."})
+            if self.path == "/runtime/step":
+                try:
+                    request = self.read_json(RUNTIME_STEP_LIMIT)
+                    with step_lock:
+                        return self.reply(200, host.step(request))
+                except KeyError:
+                    return self.reply(404, {"detail": "Unknown lesson."})
+                except (ValueError, TypeError) as error:
+                    return self.reply(400, {"detail": str(error)[:300]})
+            if self.path == "/runtime/narrate":
+                try:
+                    request = self.read_json(RUNTIME_NARRATE_LIMIT)
+                    if set(request) != {"turn_id", "lines", "voice"} or request["voice"] not in VOICES:
+                        raise ValueError("Send a turn, its lines and a supported teacher voice.")
+                    if not isinstance(request["turn_id"], str) or not 0 < len(request["turn_id"]) <= 64:
+                        raise ValueError("Invalid turn.")
+                    segment = {"id": request["turn_id"], "utterances": validate_lines(request["lines"])}
+                except (ValueError, TypeError, KeyError) as error:
+                    return self.reply(400, {"detail": str(error)[:300]})
+                return self.stream(segment, request["voice"])
+            return self.reply(404, {"detail": "Unknown preview endpoint."})
+
         def do_POST(self):
+            if host and self.path.startswith("/runtime/"):
+                return self.runtime_post()
             if self.path not in {
                 "/narrate",
                 "/jobs",
@@ -337,9 +423,12 @@ def main():
     narrator = Narrator(args.model)
     from .jobs import PreparationJobs
 
-    jobs = PreparationJobs(args.content_root, narrator, load_lesson, store=args.job_store)
+    from .runtime_host import RuntimeHost
+
+    host = RuntimeHost(args.content_root)
+    jobs = PreparationJobs(args.content_root, narrator, load_lesson, store=args.job_store, host=host)
     server = ThreadingHTTPServer(
-        ("127.0.0.1", args.port), handler_for(lesson, narrator, jobs=jobs)
+        ("127.0.0.1", args.port), handler_for(lesson, narrator, jobs=jobs, host=host)
     )
     print(
         f"Local Kokoro lesson preview ready at http://127.0.0.1:{args.port}", flush=True

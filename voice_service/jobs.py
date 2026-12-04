@@ -17,8 +17,11 @@ SCHEDULE_LEASE_SECONDS = 300
 
 
 class PreparationJobs:
-    def __init__(self, root, narrator, loader, store=None, start_worker=True, catalog=None):
+    def __init__(self, root, narrator, loader, store=None, start_worker=True, catalog=None, host=None):
         self.root = Path(root)
+        # With a runtime host, lessons come from the current adaptive script agents and
+        # preparation is a deterministic package build; without one, the older Qwen path runs.
+        self.host = host
         self.narrator = narrator
         self.loader = loader
         self.folder = Path(store or Path.home() / "edaptive-voice/jobs")
@@ -27,10 +30,15 @@ class PreparationJobs:
         self.runtime_root = Path(__file__).resolve().parents[1]
         source_files = sorted((self.runtime_root / "script_agent").glob("*.py"))
         source_files += [Path(__file__), Path(__file__).with_name("preparation_worker.py")]
+        if host is not None:
+            source_files.append(Path(__file__).with_name("runtime_host.py"))
         self.generator_revision = hashlib.sha256(b"".join(p.read_bytes() for p in source_files)).hexdigest()
         self._card_cache = None
-        self.catalog = {p["concept_id"]: p for p in
-                        (load_catalog(self.root) if catalog is None else catalog)}
+        if host is not None:
+            self.catalog = dict(host.catalog.pairs)
+        else:
+            self.catalog = {p["concept_id"]: p for p in
+                            (load_catalog(self.root) if catalog is None else catalog)}
         self.lock = threading.RLock()
         self.process = None
         self.running = None
@@ -106,7 +114,7 @@ class PreparationJobs:
 
     def revision(self, cid):
         pair = self.catalog[cid]
-        content = {k: pair.get(k) for k in ("concept_sha256", "assessment_sha256", "concept_version")}
+        content = {k: pair.get(k) for k in ("concept_sha256", "assessment_sha256", "concept_version", "card_version")}
         return hashlib.sha256((self.generator_revision + json.dumps(content, sort_keys=True)).encode()).hexdigest()
 
     def submit(self, request):
@@ -180,9 +188,22 @@ class PreparationJobs:
         row = self.get(key)
         if row["status"] != "ready":
             raise ValueError("The prepared lesson is not ready.")
+        if self.host is not None:
+            return {**self.host.describe(row["concept_id"]), "job_id": key}
         return self.loader(Path(row["script"]))
 
     def list_cards(self):
+        if self.host is not None:
+            return [
+                {
+                    **lesson,
+                    "id": lesson["concept_id"],
+                    "ready_for_delivery": False,
+                    "recommended_prepare_minutes": 5,
+                    "timing": {"minutes": lesson["estimated_minutes"], "estimated": True, "basis": "adaptive_package"},
+                }
+                for lesson in self.host.list_lessons()
+            ]
         if str(self.root) not in sys.path:
             sys.path.insert(0, str(self.root))
         from script_agent import plan_lesson
@@ -339,6 +360,9 @@ class PreparationJobs:
                 self.running = key
                 self.idle.clear()
                 self.update(key, status="preparing", revision=self.revision(row["concept_id"]), message="Planning the lesson")
+            if self.host is not None:
+                self._prepare_runtime(key, row["concept_id"])
+                return
             # Model ownership is exclusive; defer rather than fail when a child is listening.
             try:
                 self.narrator.release()
@@ -457,6 +481,19 @@ class PreparationJobs:
                 self.process = None
                 self.running = None
                 self.idle.set()
+
+    def _prepare_runtime(self, key, concept_id):
+        """Build the lesson with the current script agent, check it can run, warm the voice."""
+        self.update(key, percent=20, message="Checking the lesson cards")
+        self.host.package(concept_id)
+        self.update(key, percent=60, message="Checking the teacher lines and answer tools")
+        lesson = self.host.describe(concept_id)
+        if not lesson["deliverable"]:
+            raise ValueError("This lesson cannot run in the app yet: " + "; ".join(lesson["not_deliverable_reasons"]))
+        self.update(key, percent=95, message="Warming the teacher voice")
+        self.narrator.warm()
+        self.update(key, status="ready", percent=100, message="Lesson ready", lesson=lesson,
+                    total=lesson["teaching_total"], completed=lesson["teaching_total"], finished_at=time.time())
 
     def close(self):
         self.closed.set()

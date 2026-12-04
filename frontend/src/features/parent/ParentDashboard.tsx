@@ -10,6 +10,7 @@ import { getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine } from '@/lib
 import { getPermissions, setPermission, type PermissionKind, type Permissions } from '@/lib/parent-api';
 import { AttendanceLog } from './AttendanceLog';
 import { ClassStatus } from './ClassStatus';
+import { Reviews } from './Reviews';
 import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
 
@@ -72,6 +73,7 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
     </div>
     {actionError && <p className="error" role="alert">{actionError}</p>}
     <ClassStatus studentId={studentId} name={profile.display_name} />
+    <Reviews studentId={studentId} name={profile.display_name} />
     <AttendanceLog studentId={studentId} name={profile.display_name} />
     <div className={styles.grid}>
       <ProgressCard studentId={studentId} name={profile.display_name} />

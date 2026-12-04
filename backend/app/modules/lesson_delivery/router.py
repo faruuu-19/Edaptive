@@ -6,7 +6,7 @@ from typing import Literal
 from urllib.request import Request, urlopen
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -409,6 +409,36 @@ def record_review(key: uuid.UUID, body: ReviewInput, actor: ParentActor, db: DbS
         key,
         body.slot_id,
         lambda row, state, slot: turns.review(slot, body.model_dump()),
+    )
+
+
+PICTURE_TYPES = {"image/png", "image/jpeg", "image/svg+xml", "image/webp"}
+
+
+@router.get("/{key}/media/{slot_id}/{token}")
+def picture(key: uuid.UUID, slot_id: str, token: str, actor: CurrentActor, db: DbSession):
+    """A lesson picture, only when the current turn shows it; the browser never learns file paths."""
+    row = owned(db, actor, key)
+    slot = active_slot(row, slot_id)
+    turn = (slot.get("runtime") or {}).get("turn") or {}
+    if token not in (turn.get("visual") or {}).get("images", []):
+        raise HTTPException(404, "This picture is not part of the current lesson step.")
+    try:
+        with urlopen(VOICE + "/runtime/media/" + token, timeout=10) as response:
+            kind = response.headers.get_content_type()
+            data = response.read(8_000_001)
+    except (OSError, ValueError):
+        raise HTTPException(503, "The lesson picture is unavailable.") from None
+    if kind not in PICTURE_TYPES or len(data) > 8_000_000:
+        raise HTTPException(502, "The lesson picture could not be shown.")
+    return Response(
+        data,
+        media_type=kind,
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        },
     )
 
 

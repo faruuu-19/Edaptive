@@ -180,9 +180,12 @@ def respond(slot, body):
     kind = body["type"]
     if kind not in RESPONSES:
         raise ValueError("Unknown lesson response.")
-    turn = current_turn(slot, body["turn_id"])
     if kind == "resume":
-        return call(slot, "resume", {"turn_id": turn["turn_id"]})
+        # A paused lesson shows no turn; resuming is the only thing that can be done with it.
+        if (slot.get("runtime") or {}).get("phase") != "paused":
+            raise ValueError("The lesson is not paused.")
+        return call(slot, "resume", {})
+    turn = current_turn(slot, body["turn_id"])
     sent = {"turn_id": turn["turn_id"], "type": kind}
     if kind == "tick":
         sent.update(

@@ -1357,3 +1357,45 @@ def test_ticks_and_help_reach_the_runtime_with_server_checked_ids(
     )
     assert send(student_client, result, "respond", slot, turn_id="q1", type="grade_me").status_code == 422
     assert send(student_client, result, "respond", slot, turn_id="t3", type="help").status_code == 409
+
+
+def test_only_pictures_of_the_current_turn_are_served(parent_client, student_client, child, db, monkeypatch):
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    get_turn(student_client, result, slot)
+    url = f"/api/lesson_delivery/{result['id']}/media/{slot['id']}/"
+    assert student_client.get(url + "a" * 64).status_code == 404
+    row = db.get(Timetable, uuid.UUID(result["id"]))
+    state = copy.deepcopy(row.state)
+    state["slots"][0]["runtime"]["turn"]["visual"] = {"images": ["b" * 64]}
+    row.state = state
+    db.flush()
+
+    class Picture:
+        headers = type("H", (), {"get_content_type": staticmethod(lambda: "image/png")})()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def read(self, _limit):
+            return b"\x89PNG"
+
+    monkeypatch.setattr(router, "urlopen", lambda *a, **k: Picture())
+    shown = student_client.get(url + "b" * 64)
+    assert shown.status_code == 200 and shown.content == b"\x89PNG"
+    assert shown.headers["x-content-type-options"] == "nosniff"
+
+
+def test_resume_is_only_for_a_paused_lesson(parent_client, student_client, child, db, monkeypatch):
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    get_turn(student_client, result, slot)
+    assert send(student_client, result, "respond", slot, turn_id="paused", type="resume").status_code == 409
+    row = db.get(Timetable, uuid.UUID(result["id"]))
+    state = copy.deepcopy(row.state)
+    state["slots"][0]["runtime"].update(phase="paused", turn=None, turn_id=None)
+    row.state = state
+    db.flush()
+    resumed = send(student_client, result, "respond", slot, turn_id="paused", type="resume")
+    assert resumed.status_code == 200 and resumed.json()["turn"]["turn_id"] == "t1"

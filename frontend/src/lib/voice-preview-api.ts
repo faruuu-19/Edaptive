@@ -25,7 +25,7 @@ export async function getPreviewLesson(signal: AbortSignal): Promise<PreviewLess
 
 export async function streamPreviewSpeech(segmentId: string, voice: string, signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>, delivery?: DeliveryContext) {
   const response = await fetch(delivery ? `/api/lesson_delivery/${delivery.timetableId}/narrate` : "/voice-preview-api/narrate", {
-    method: "POST", body: JSON.stringify({ segment_id: segmentId, voice, ...(delivery ? { slot_id: delivery.slotId } : {}) }),
+    method: "POST", body: JSON.stringify(delivery ? { slot_id: delivery.slotId, turn_id: segmentId, voice } : { segment_id: segmentId, voice }),
     headers: { "Content-Type": "application/json" }, cache: "no-store", signal,
   });
   if (!response.ok || !response.body) {

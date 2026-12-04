@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LiveNarrator, type NarrationSink } from "@/features/voice";
 import type { LessonSlot } from "@/features/lesson-interruption";
 import { TeacherAvatar } from "@/features/avatar";
 import { childMessage } from "@/lib/friendly-error";
 import { getPreviewLesson, type PreviewLesson } from "@/lib/voice-preview-api";
-import { deliveryAction, getDeliveryLesson, type DeliveryContext } from "@/lib/lesson-delivery-api";
+import type { DeliveryContext } from "@/lib/lesson-delivery-api";
+import { TurnPlayer } from "./TurnPlayer";
 import { LeaveClassDialog } from "./LeaveClassDialog";
 import styles from "./lesson-player.module.css";
 
@@ -27,10 +28,15 @@ function PlayIcon({ paused }: { paused: boolean }) {
 const Slot = ({ render, lesson }: { render: (lesson: LessonSlot) => ReactNode; lesson: LessonSlot }) => render(lesson);
 const shown = (delivery: boolean, e: unknown) => (delivery ? childMessage(e) : (e as Error).message);
 
-export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery, interruption }: { delivery?: DeliveryContext; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean; interruption?: (lesson: LessonSlot) => ReactNode } = {}) {
-  const timetableId = delivery?.timetableId;
-  const slotId = delivery?.slotId;
-  const stableDelivery = useMemo(() => timetableId && slotId ? { timetableId, slotId } : undefined, [timetableId, slotId]);
+type PlayerProps = { delivery?: DeliveryContext; studentId?: string; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean; interruption?: (lesson: LessonSlot) => ReactNode };
+
+/** A scheduled class runs turn by turn through the lesson runtime; without one, the old draft preview plays. */
+export function LessonPlayer(props: PlayerProps = {}) {
+  return props.delivery ? <TurnPlayer {...props} delivery={props.delivery} /> : <PreviewPlayer {...props} />;
+}
+
+function PreviewPlayer({ onFinished, onLeave, autoStart = false, interruption }: PlayerProps) {
+  const delivery: DeliveryContext | undefined = undefined;
   const [lesson, setLesson] = useState<PreviewLesson | null>(null);
   const [error, setError] = useState("");
   const [index, setIndex] = useState(0);
@@ -60,11 +66,11 @@ export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery,
 
   useEffect(() => {
     const controller = new AbortController();
-    (stableDelivery ? getDeliveryLesson(stableDelivery, controller.signal) : getPreviewLesson(controller.signal)).then(data => { setLesson(data); if ("position" in data) setIndex(data.position as number); }).catch(e => {
-      if (!controller.signal.aborted) setError(shown(!!stableDelivery, e));
+    getPreviewLesson(controller.signal).then(setLesson).catch(e => {
+      if (!controller.signal.aborted) setError(shown(false, e));
     });
     return () => controller.abort();
-  }, [reload, stableDelivery]);
+  }, [reload]);
 
   useEffect(() => () => {
     generation.current++;
@@ -81,7 +87,6 @@ export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery,
 
   async function move(partIndex: number, data = lesson, selectedVoice = voice) {
     try {
-      if (delivery) await deliveryAction(delivery, "position", partIndex);
       start(partIndex, data, selectedVoice);
     } catch (e) { setError(shown(!!delivery, e)); setPhase("ready"); }
   }
@@ -145,7 +150,7 @@ export function LessonPlayer({ onFinished, onLeave, autoStart = false, delivery,
 
   async function navigate(next: number) {
     stop();
-    if (delivery) { try { await deliveryAction(delivery, "position", next); } catch (e) { setError(shown(true, e)); return; } } setIndex(next); setCaption(-1); setPhase("ready"); setError("");
+    setIndex(next); setCaption(-1); setPhase("ready"); setError("");
   }
 
   if (!lesson) return <div className="stack">

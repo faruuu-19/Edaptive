@@ -94,7 +94,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
   if (!parent && status.actor.student_id !== student) return <p>Loading your learning day…</p>;
 
   if (!parent && slot?.class_phase === 'started') return <div className="stack">
-    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} onFinished={() => void action('finish')} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} />} />
+    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} />} />
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 
@@ -104,7 +104,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
   const remaining = slot ? Math.max(0, Math.ceil((slot.start_ms - schedule!.server_now_ms) / 1000)) : 0;
   return <div className={`stack ${styles.demo}`}>
     <header className="row spread"><Link className="wordmark" href="/parent">Edaptive</Link><span className="eyebrow">Your learning day</span></header>
-    <div><h1>A day of learning</h1><p>Maths lessons prepared for you, with time to think and take breaks.</p></div>
+    <div><h1>A day of learning</h1><p>Maths, Science and English lessons prepared for you, with time to think and take breaks.</p></div>
     {parent && <label className="field">Child profile<select className="input" value={student} onChange={e => { setStudent(e.target.value); setRoutine(null); setStartTime(''); setSchedule(null); }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.display_name} · Grade {p.grade}</option>)}</select></label>}
     {!profiles.length && <p>Add a child profile in the <Link href="/parent">parent area</Link>.</p>}
     {parent && student && <form className="card stack" onSubmit={saveTime}>
@@ -126,7 +126,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {} }: {
       {!!slot.borrowed_minutes && <p>You snoozed for {slot.borrowed_minutes} minutes. Later lessons and breaks moved too.</p>}
     </section>}
     {schedule && <DayPlan timetable={schedule} />}
-    {schedule?.status === 'completed' && <p className="notice">You’ve finished your planned Maths lessons.</p>}
+    {schedule?.status === 'completed' && <p className="notice">You’ve finished today’s planned lessons.</p>}
 
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;

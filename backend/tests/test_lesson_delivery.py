@@ -1315,6 +1315,35 @@ def test_a_grown_up_records_the_review_and_the_lesson_carries_on(
     assert parent_client.get("/api/lesson_delivery/reviews/" + child["id"]).json()["reviews"] == []
 
 
+def test_a_grown_up_checks_the_answer_on_the_childs_own_device_with_the_parent_pin(
+    parent_client, student_client, child, db, monkeypatch
+):
+    from tests.conftest import PARENT_PIN
+
+    monkeypatch.setattr(runtime, "voice_request", FakeRuntime(review=True))
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    hear(student_client, db, result, slot, 3)
+    assert get_turn(student_client, result, slot).json()["phase"] == "waiting_review"
+    # The child cannot see or record the check without the parent PIN.
+    assert send(student_client, result, "grown-up-check", slot, pin="0000").status_code == 401
+    wrong = send(student_client, result, "grown-up-review", slot, pin="0000", turn_id="w1", outcome="secure")
+    assert wrong.status_code == 401
+    assert get_turn(student_client, result, slot).json()["phase"] == "waiting_review"
+    shown = send(student_client, result, "grown-up-check", slot, pin=PARENT_PIN)
+    assert shown.status_code == 200 and shown.json()["review"]["turn_id"] == "w1"
+    bad = send(
+        student_client, result, "grown-up-review", slot, pin=PARENT_PIN, turn_id="w1", outcome="perfect"
+    )
+    assert bad.status_code == 409
+    done = send(
+        student_client, result, "grown-up-review", slot, pin=PARENT_PIN, turn_id="w1", outcome="secure"
+    )
+    assert done.status_code == 200 and done.json()["phase"] == "finished"
+    # The child is still the one signed in on this device.
+    assert student_client.get("/api/auth/status").json()["actor"]["role"] == "student"
+    assert send(student_client, result, "grown-up-check", slot, pin=PARENT_PIN).status_code == 409
+
+
 def test_access_block_does_not_complete_a_scheduled_lesson(
     parent_client, student_client, child, db, monkeypatch
 ):

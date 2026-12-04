@@ -77,4 +77,9 @@ export type PendingReview = {
 export const getReviews = (studentId: string) => request<{ reviews: PendingReview[] }>(`/api/lesson_delivery/reviews/${studentId}`);
 export const recordReview = (review: PendingReview, outcome: string, signatureObserved = false) =>
   request<TurnView>(`/api/lesson_delivery/${review.timetable_id}/review`, { method: 'POST', body: JSON.stringify({ slot_id: review.slot_id, turn_id: review.review.turn_id, outcome, signature_observed: signatureObserved }) });
+/** One device: a grown-up checks the answer in class with the parent PIN; the child stays signed in. */
+export const openGrownUpCheck = (context: DeliveryContext, pin: string) =>
+  request<PendingReview>(`${base(context)}/grown-up-check`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, pin }) });
+export const recordGrownUpReview = (context: DeliveryContext, turnId: string, outcome: string, signatureObserved: boolean, pin: string) =>
+  request<TurnView>(`${base(context)}/grown-up-review`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, turn_id: turnId, outcome, signature_observed: signatureObserved, pin }) });
 export const getLessonAlarmSetting = (studentId: string) => request<{ granted: boolean }>(`/api/consent/${studentId}/lesson-alarm`);

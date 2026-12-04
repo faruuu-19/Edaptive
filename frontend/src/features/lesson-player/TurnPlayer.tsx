@@ -12,6 +12,7 @@ import {
 import { AnswerPanel } from "./AnswerPanel";
 import { LeaveClassDialog } from "./LeaveClassDialog";
 import { PlaceholderVisual } from "./PlaceholderVisual";
+import { GrownUpCheck } from "./GrownUpCheck";
 import styles from "./lesson-player.module.css";
 
 /** What the child is doing now. The lesson runtime decides what comes next; this only presents it. */
@@ -240,7 +241,7 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
           <p className={styles.lessonText}>This part needs something we don’t have ready yet. Ask a grown-up for help.</p>
         </> : status === "waiting" ? <>
           <div className={styles.partLabel}>Waiting for a grown-up</div>
-          <p className={styles.lessonText}>Ask a grown-up to open the parent area and check your answer. We will carry on after that.</p>
+          <p className={styles.lessonText}>Ask a grown-up to check your answer. They can do it right here. We will carry on after that.</p>
         </> : status === "resting" ? <>
           <div className={styles.partLabel}>Taking a break</div>
           <p className={styles.lessonText}>Rest for a moment. Press Keep going when you are ready.</p>
@@ -253,6 +254,7 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
     </div>
     {turn?.control && status === "answering" && typeof view.result?.clarify === "string" &&
       <p className="notice" role="status">{view.result.clarify}</p>}
+    {status === "waiting" && <GrownUpCheck delivery={delivery} onDone={settle} />}
     {turn?.control && status === "answering" && <AnswerPanel key={turn.turn_id} control={turn.control} studentId={studentId} busy={busy}
       onAnswer={answer} onBusy={value => { childBusy.current = value; }} />}
     <div className={styles.controls}>

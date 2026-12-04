@@ -6,6 +6,7 @@ from typing import Literal
 from urllib.request import Request, urlopen
 
 from fastapi import APIRouter, HTTPException
+from fastapi import Request as HttpRequest
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -14,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import DbSession, get_engine
 from app.core.household import get_active_profile
-from app.core.identity import CurrentActor, ParentActor, ensure_student_access
+from app.core.identity import CurrentActor, ParentActor, confirm_parent_pin, ensure_student_access
 
 from . import runtime, turns
 from .models import LearningProgress, SchoolRoutine, Timetable
@@ -95,6 +96,18 @@ class ReviewInput(BaseModel):
     turn_id: str = Field(min_length=1, max_length=200)
     outcome: str = Field(min_length=1, max_length=60)
     signature_observed: bool = False
+
+
+class GrownUpCheck(BaseModel):
+    """A grown-up on the child's own device: the parent PIN proves a grown-up is choosing."""
+
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    pin: str = Field(min_length=4, max_length=12)
+
+
+class GrownUpReview(ReviewInput):
+    pin: str = Field(min_length=4, max_length=12)
 
 
 def available():
@@ -410,6 +423,31 @@ def record_review(key: uuid.UUID, body: ReviewInput, actor: ParentActor, db: DbS
         body.slot_id,
         lambda row, state, slot: turns.review(slot, body.model_dump()),
     )
+
+
+# A household with one device: the grown-up checks the answer on the class page itself. The child
+# stays signed in; the parent PIN, checked by the auth module with its usual attempt limits, is
+# asked for both to see what to look for and to record the outcome.
+@router.post("/{key}/grown-up-check")
+def grown_up_check(
+    key: uuid.UUID, body: GrownUpCheck, request: HttpRequest, actor: CurrentActor, db: DbSession
+):
+    confirm_parent_pin(request, db, actor.household_id, body.pin)
+    row = owned(db, actor, key)
+    slot = active_slot(row, body.slot_id)
+    waiting = [r for r in turns.pending_reviews([row]) if r["slot_id"] == slot["id"]]
+    if not waiting:
+        raise HTTPException(409, "Nothing is waiting for a grown-up's review.")
+    return waiting[0]
+
+
+@router.post("/{key}/grown-up-review")
+def grown_up_review(
+    key: uuid.UUID, body: GrownUpReview, request: HttpRequest, actor: CurrentActor, db: DbSession
+):
+    confirm_parent_pin(request, db, actor.household_id, body.pin)
+    review = body.model_dump(exclude={"pin"})
+    return lesson_step(db, actor, key, body.slot_id, lambda row, state, slot: turns.review(slot, review))
 
 
 PICTURE_TYPES = {"image/png", "image/jpeg", "image/svg+xml", "image/webp"}

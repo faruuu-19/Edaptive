@@ -111,3 +111,15 @@ test('a subject page says when that subject\'s class is already finished today',
   const html = renderToStaticMarkup(React.createElement(ChildClass, { subjectFilter: 'science', grade: 1, loaded: true, schedule: { ...day, slots: [done] }, slot: done, mathsModules: {}, progress: null, busy: false, error: '', onJoin() {}, onSnooze() {}, onRejoin() {} }));
   assert.ok(html.includes('You finished Science today') && !html.includes('starts at'));
 });
+
+test('on the child\'s own device a grown-up can check the answer, and the PIN box only opens when asked', () => {
+  const calls = [];
+  const { GrownUpCheck } = load('src/features/lesson-player/GrownUpCheck.tsx', {
+    '@/lib/api': { ApiError: class extends Error {} },
+    '@/lib/lesson-delivery-api': { openGrownUpCheck: (...a) => calls.push(a), recordGrownUpReview: (...a) => calls.push(a) },
+    './lesson-player.module.css': {},
+  });
+  const html = renderToStaticMarkup(React.createElement(GrownUpCheck, { delivery: { timetableId: 't', slotId: 's' }, onDone() {} }));
+  assert.ok(html.includes('Grown-up: check here') && !html.includes('type="password"'));
+  assert.equal(calls.length, 0);
+});

@@ -1,0 +1,110 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 4,
+  "concept_id": "science_g1_u1_l04",
+  "title": "The Moon Changes Place in Our Sky",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_04/lesson_04.json",
+    "sha256": "3c2a46ea868c2b1e40d0f69946610fc9899a80d110746c9b875677c75c731caf",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "learning_target": "Compare two views from the same spot and identify that the Moon’s position can change over time.",
+  "scope_boundary": "Separate position from shape. Save phase names and the details of the Moon’s orbit for separate teaching.",
+  "approved_claims": [
+    "The Moon can appear in different places in the sky over time.",
+    "Earth’s spin helps explain that apparent motion. The Moon also moves around Earth. The Moon itself stays round."
+  ],
+  "prerequisites": [
+    {
+      "concept_id": "science_g1_u1_l01",
+      "learning_target": "Recognize that we can sometimes see the Moon while the sky is light."
+    },
+    {
+      "concept_id": "science_g1_u1_l02",
+      "learning_target": "Use a model to show that a place has day when it faces the Sun and night when it faces away."
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "landmarks",
+      "action": "Show the two Moon photos as examples of locating the Moon in a picture. Do not treat them as one observation series.",
+      "notice": "A landmark helps name where the Moon looks to be.",
+      "speech": [
+        "Find the Moon.",
+        "Now find a tree or a roof.",
+        "We can say where the Moon is in this picture."
+      ],
+      "media": [
+        {
+          "pdf_page": 20,
+          "file": "page_020_img2.png",
+          "show": "Moon above a city."
+        },
+        {
+          "pdf_page": 21,
+          "file": "page_021_img1.png",
+          "show": "Moon shown with trees."
+        }
+      ],
+      "introduces_terms": {},
+      "uses_terms": []
+    },
+    {
+      "id": "same_view",
+      "action": "Draw two views with the same roof and horizon. Mark Earlier and Later. Keep the Moon shape the same and shift its position.",
+      "notice": "The roof stays in place and the Moon appears in two different spots.",
+      "speech": [
+        "We look from the same spot both times.",
+        "First, the Moon looks low beside the roof.",
+        "Later, it looks higher."
+      ],
+      "media": [],
+      "introduces_terms": {},
+      "uses_terms": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "The Moon stays in one spot all night.",
+      "evidence": "Says the position cannot change while the rooftop stays still.",
+      "reteach": "Align the two roof drawings and point to the two Moon positions."
+    },
+    {
+      "belief": "A different spot means the Moon changed shape.",
+      "evidence": "Uses the word shape when pointing to a change in position.",
+      "reteach": "Show the same Moon shape at both positions."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "same_view",
+    "evidence": "Point to the Moon in both views and identify whether it stayed in the same place relative to the landmark.",
+    "fresh_context": "Use a new fixed skyline with the same Moon drawn in a different pair of places.",
+    "taught_beat_ids": [
+      "landmarks",
+      "same_view"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Card visuals or on-screen model"
+    ],
+    "actions": [
+      "View and point on screen."
+    ],
+    "limits": [
+      "Use pictures. Never ask the child to look directly at the Sun."
+    ]
+  }
+}

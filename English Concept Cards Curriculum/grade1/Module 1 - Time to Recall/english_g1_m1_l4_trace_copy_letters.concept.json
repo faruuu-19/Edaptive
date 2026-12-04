@@ -1,0 +1,146 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l4_trace_copy_letters",
+  "card_version": 3,
+  "subject": "english",
+  "grade": 1,
+  "title": "Trace and copy a capital and small letter",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_7"
+  },
+  "skill": {
+    "type": "handwriting",
+    "outcome": "Trace and copy a visible capital and small letter pair on a ruled guide.",
+    "evidence": "A reviewer observes the trace and checks that the separate copy keeps the case and shapes of the two visible letters.",
+    "evidence_modes": [
+      "written_work_human_review",
+      "adult_observation"
+    ],
+    "out_of_scope": [
+      "Typing either letter",
+      "Writing the whole alphabet",
+      "Pronunciation"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Follow a straight path on paper.",
+      "if_unverified": "Show a short straight path and model tracing it with a finger. Collect written evidence only when the child has a usable guide."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 5; src_book_05; english_g1_m1_l4_trace_copy_letters",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "trace",
+      "term": "trace",
+      "child_meaning": "Go over a line that is already there."
+    },
+    {
+      "id": "copy",
+      "term": "copy",
+      "child_meaning": "Make the same shape in a new space."
+    }
+  ],
+  "examples": [
+    {
+      "id": "letter_forms",
+      "text": "L   l",
+      "role": "model",
+      "explanation": "In this model, capital L goes down and then across. Small l goes straight down.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "letter_copy",
+      "text": "L   l   |   blank copy space",
+      "role": "model",
+      "explanation": "Trace the dotted forms first. Copy the shapes next to the guide.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "foot_on_both",
+      "observed_response_pattern": "Uses the capital shape again where the model shows a visibly different small letter.",
+      "possible_explanation": "The child may be copying the capital shape for both forms.",
+      "reteach_example_id": "letter_forms"
+    }
+  ],
+  "assets": [
+    {
+      "id": "letter_guide",
+      "kind": "visual",
+      "locator": "assets/trace-capital-and-small-l.svg",
+      "status": "approved"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "letter_shapes",
+      "action": "show_visual",
+      "example_ids": [
+        "letter_forms"
+      ],
+      "asset_ids": [
+        "letter_guide"
+      ],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "Capital L goes down and then across.",
+        "In this guide, small l goes straight down.",
+        "Find the dot where each letter starts."
+      ],
+      "fallback_speech": [
+        "Capital L goes down and then across.",
+        "In this guide, small l goes straight down."
+      ],
+      "protected_speech": [
+        "Capital L goes down and then across.",
+        "In this guide, small l goes straight down."
+      ]
+    },
+    {
+      "id": "trace_and_copy",
+      "action": "show_visual",
+      "example_ids": [
+        "letter_copy"
+      ],
+      "asset_ids": [
+        "letter_guide"
+      ],
+      "introduces_terms": [
+        "trace",
+        "copy"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "Go over the dotted lines. That is tracing. Now make the shapes again in the empty space. That is copying."
+      ],
+      "fallback_speech": [
+        "Trace over the dots. Copy the shapes in the empty space."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l4_trace_copy_letters_check",
+    "after_beat_id": "trace_and_copy",
+    "skill_type": "handwriting",
+    "required_term_ids": [
+      "trace",
+      "copy"
+    ]
+  },
+  "recap": [
+    "Trace over the dots. Copy the same shape in a new space."
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l2_letter_sounds",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Say the first sounds of s and n",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_1"
+  },
+  "skill": {
+    "type": "pronunciation",
+    "outcome": "Say the taught sound for s or n when shown the letter.",
+    "evidence": "A reviewer hears the actual sound the child makes for each shown letter and distinguishes it from the letter name.",
+    "evidence_modes": [
+      "spoken_human_review"
+    ],
+    "out_of_scope": [
+      "Letter-name fluency",
+      "The sounds of other letters",
+      "Spelling"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Recognise the letter shapes for s and n.",
+      "if_unverified": "Show and point to each target letter during the first teaching beat for that letter. Keep orientation unscored."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 3; src_book_03; english_g1_m1_l2_letter_sounds",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "sound",
+      "term": "letter sound",
+      "child_meaning": "The sound a letter can make in a word."
+    }
+  ],
+  "examples": [
+    {
+      "id": "s_sun",
+      "text": "s   sun",
+      "role": "model",
+      "explanation": "The approved clip says sun and models its first sound /s/ without an added vowel. Point to the target letter before the clip. The child can listen without reading the whole word.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "n_nest",
+      "text": "n   nest",
+      "role": "model",
+      "explanation": "The approved clip says nest and models its first sound /n/ without an added vowel. Point to the target letter before the clip. The child can listen without reading the whole word.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "name_for_sound",
+      "observed_response_pattern": "Says the name ess when the sound for s is requested.",
+      "possible_explanation": "The letter name and sound may be mixed up.",
+      "reteach_example_id": "s_sun"
+    },
+    {
+      "id": "name_for_sound_n",
+      "observed_response_pattern": "Says the name en when the sound for n is requested.",
+      "possible_explanation": "The child may give the letter name instead of the sound.",
+      "reteach_example_id": "n_nest"
+    }
+  ],
+  "assets": [
+    {
+      "id": "sound_s",
+      "kind": "audio",
+      "locator": "assets/sun-first-sound-reviewed.wav",
+      "status": "missing"
+    },
+    {
+      "id": "sound_n",
+      "kind": "audio",
+      "locator": "assets/nest-first-sound-reviewed.wav",
+      "status": "missing"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "show_s",
+      "action": "show_text",
+      "example_ids": [
+        "s_sun"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [
+        "sound"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "This letter is called ess.",
+        "Listen to the sound it makes at the start of sun."
+      ],
+      "fallback_speech": [
+        "This letter is called ess.",
+        "Listen to the sound it makes at the start of sun."
+      ],
+      "protected_speech": [
+        "This letter is called ess.",
+        "Listen to the sound it makes at the start of sun."
+      ]
+    },
+    {
+      "id": "listen_s",
+      "action": "play_audio",
+      "example_ids": [
+        "s_sun"
+      ],
+      "asset_ids": [
+        "sound_s"
+      ],
+      "introduces_terms": [],
+      "uses_terms": [
+        "sound"
+      ],
+      "speech": [
+        "Now try the first sound you heard."
+      ],
+      "fallback_speech": [
+        "Try the sound you heard."
+      ]
+    },
+    {
+      "id": "show_n",
+      "action": "show_text",
+      "example_ids": [
+        "n_nest"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "sound"
+      ],
+      "speech": [
+        "This letter is called en.",
+        "Listen to the sound it makes at the start of nest."
+      ],
+      "fallback_speech": [
+        "This letter is called en.",
+        "Listen to the sound it makes at the start of nest."
+      ],
+      "protected_speech": [
+        "This letter is called en.",
+        "Listen to the sound it makes at the start of nest."
+      ]
+    },
+    {
+      "id": "listen_n",
+      "action": "play_audio",
+      "example_ids": [
+        "n_nest"
+      ],
+      "asset_ids": [
+        "sound_n"
+      ],
+      "introduces_terms": [],
+      "uses_terms": [
+        "sound"
+      ],
+      "speech": [
+        "Now try the first sound you heard."
+      ],
+      "fallback_speech": [
+        "Try the sound you heard."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l2_letter_sounds_check",
+    "after_beat_id": "listen_n",
+    "skill_type": "pronunciation",
+    "required_term_ids": [
+      "sound"
+    ]
+  },
+  "recap": [
+    "A letter has a name. It can also make a sound.",
+    "When I ask for the first sound, say the sound you heard in the word."
+  ],
+  "handoff": {
+    "from_concept_id": "english_g1_m1_l1_alphabet_names",
+    "required_targets": [
+      "s",
+      "n"
+    ],
+    "prior_evidence_limit": "Use only the written letter forms actually observed in Lesson 1. Matching other pairs leaves s and n readiness unverified. Matching is separate from sound production.",
+    "if_unverified": "Show and point to each target letter during the first teaching beat for that letter. Keep orientation unscored.",
+    "if_prior_gap": "If the same learner has a valid unresolved Lesson 1 verdict, offer its matched-letter worked review and fresh visual checks first. Carry a remaining matching gap forward separately from pronunciation."
+  }
+}

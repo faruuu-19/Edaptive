@@ -1,0 +1,495 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l06.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l06",
+    "version": 1,
+    "sha256": "b05c413482b38dbc589925e4e648f00d5e13636a647f1fa3b93d3f46058ee909"
+  },
+  "checkpoint": "predict",
+  "target": {
+    "id": "science_g1_u1_l06:target",
+    "outcome": "Use a repeated sky record to make a simple prediction about what may happen next.",
+    "evidence": "Choose a next picture consistent with the repeated change and point to the record used.",
+    "fresh_context": "Use a new repeated position change by a different sky object. Present it as an example record, not a claim for all skies.",
+    "exclude_taught_beats": [
+      "records",
+      "predict"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l06:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where will the dots most likely be next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "barn",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "M",
+            "H"
+          ],
+          [
+            "M",
+            "H"
+          ]
+        ],
+        "current_record": [
+          "M"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "L",
+          "label": "Low"
+        },
+        {
+          "id": "M",
+          "label": "Middle"
+        },
+        {
+          "id": "H",
+          "label": "High"
+        }
+      ],
+      "rubric": {
+        "correct": "H",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l06:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which clue helps us guess what comes next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "bridge",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "H",
+            "M"
+          ],
+          [
+            "H",
+            "M"
+          ]
+        ],
+        "current_record": [
+          "H"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "same",
+          "label": "The same change happened twice."
+        },
+        {
+          "id": "before",
+          "label": "We saw just the first picture."
+        },
+        {
+          "id": "color",
+          "label": "We like the color."
+        }
+      ],
+      "rubric": {
+        "correct": "same",
+        "signatures": {
+          "color": "any_guess",
+          "before": "ignores_repeat"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l06:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which clue helps us guess what comes next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "lighthouse",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "M",
+            "L"
+          ],
+          [
+            "M",
+            "L"
+          ]
+        ],
+        "current_record": [
+          "M"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "same",
+          "label": "The same change happened twice."
+        },
+        {
+          "id": "before",
+          "label": "We saw just the first picture."
+        },
+        {
+          "id": "color",
+          "label": "We like the color."
+        }
+      ],
+      "rubric": {
+        "correct": "same",
+        "signatures": {
+          "color": "any_guess",
+          "before": "ignores_repeat"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l06:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where will the dots most likely be next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "hill",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "H",
+            "L"
+          ],
+          [
+            "H",
+            "L"
+          ]
+        ],
+        "current_record": [
+          "H"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "H",
+          "label": "High"
+        },
+        {
+          "id": "L",
+          "label": "Low"
+        },
+        {
+          "id": "M",
+          "label": "Middle"
+        }
+      ],
+      "rubric": {
+        "correct": "L",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l06:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which clue helps us guess what comes next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "fence",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "L",
+            "M"
+          ],
+          [
+            "L",
+            "M"
+          ]
+        ],
+        "current_record": [
+          "L"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "same",
+          "label": "The same change happened twice."
+        },
+        {
+          "id": "before",
+          "label": "We saw just the first picture."
+        },
+        {
+          "id": "color",
+          "label": "We like the color."
+        }
+      ],
+      "rubric": {
+        "correct": "same",
+        "signatures": {
+          "color": "any_guess",
+          "before": "ignores_repeat"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l06:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where will the dots most likely be next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "school",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "L",
+            "H"
+          ],
+          [
+            "L",
+            "H"
+          ]
+        ],
+        "current_record": [
+          "L"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "L",
+          "label": "Low"
+        },
+        {
+          "id": "M",
+          "label": "Middle"
+        },
+        {
+          "id": "H",
+          "label": "High"
+        }
+      ],
+      "rubric": {
+        "correct": "H",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l06:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which clue helps us guess what comes next?",
+      "stimulus": {
+        "kind": "repeated_sky_record",
+        "landmark": "roof",
+        "example_data": true,
+        "earlier_records": [
+          [
+            "M",
+            "H"
+          ],
+          [
+            "M",
+            "H"
+          ]
+        ],
+        "current_record": [
+          "M"
+        ],
+        "position_labels": {
+          "L": "Low",
+          "M": "Middle",
+          "H": "High"
+        }
+      },
+      "choices": [
+        {
+          "id": "same",
+          "label": "The same change happened twice."
+        },
+        {
+          "id": "before",
+          "label": "We saw just the first picture."
+        },
+        {
+          "id": "color",
+          "label": "We like the color."
+        }
+      ],
+      "rubric": {
+        "correct": "same",
+        "signatures": {
+          "color": "any_guess",
+          "before": "ignores_repeat"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "A pattern in repeated records can help us make a prediction.",
+      "teacher_action": "Show two pretend sky records that both move from middle to high. Point to both repeats before predicting high.",
+      "speech": [
+        "A pattern in repeated records can help us make a prediction."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "A pattern in repeated records can help us make a prediction.",
+    "worked_model": "Show two pretend sky records that both move from middle to high. Point to both repeats before predicting high.",
+    "revision_speech": [
+      "A pattern in repeated records can help us make a prediction."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

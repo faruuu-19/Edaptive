@@ -1,0 +1,759 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 2,
+  "status": "draft",
+  "subject": "english",
+  "grade": 1,
+  "assessment_card_id": "english_g1_m1_l5_write_alphabet_order.assessment.v2",
+  "linked_concept": {
+    "id": "english_g1_m1_l5_write_alphabet_order",
+    "card_version": 2,
+    "sha256": "140d5e83649ec241560eeffca594952a9b99dde94099b0f9a2b38fa8eb36e86e"
+  },
+  "checkpoint_id": "english_g1_m1_l5_write_alphabet_order_check",
+  "after_beat_id": "lower_order",
+  "skill_type": "alphabet_sequence",
+  "measures": "Complete new short letter sequences, preserving the requested capital or lowercase form.",
+  "does_not_establish": [
+    "Handwriting",
+    "Writing all 26 letters",
+    "Naming a letter sound",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Recognise the printed letters used in the examples.",
+      "if_unverified": "Show the complete three-letter row before using a gap."
+    }
+  ],
+  "evidence_coverage": "Report the consecutive gaps checked and whether both capital and small forms were checked.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [],
+    "access_conditions": [],
+    "mode_evidence": [
+      "selection",
+      "typed_text"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "skips_middle",
+      "observed_response_pattern": "Puts I in the space between G and I.",
+      "possible_explanation": "The child may copy the letter they see after the gap.",
+      "reteach_example_id": "upper",
+      "threshold": "Two distinct independent signatures, including a diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "upper",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:BCD",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "B",
+          null,
+          "D"
+        ],
+        "options": [
+          "D",
+          "C",
+          "B"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "C",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "D"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "C",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:rst",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "r",
+          null,
+          "t"
+        ],
+        "options": [
+          "r",
+          "t",
+          "s"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "s",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "t"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "s",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:KLM",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "K",
+          null,
+          "M"
+        ],
+        "options": [
+          "L",
+          "M",
+          "K"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "L",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "M"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "L",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "alphabet_gap:GHI",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "G",
+          null,
+          "I"
+        ],
+        "options": [
+          "I",
+          "H",
+          "G"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "H",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "I"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "H",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:def",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "d",
+          null,
+          "f"
+        ],
+        "options": [
+          "d",
+          "f",
+          "e"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "e",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "f"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "e",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:NOP",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "N",
+          null,
+          "P"
+        ],
+        "options": [
+          "O",
+          "P",
+          "N"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "O",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "P"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "O",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:uvw",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "u",
+          null,
+          "w"
+        ],
+        "options": [
+          "w",
+          "v",
+          "u"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "v",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "w"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "v",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:EFG",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "E",
+          null,
+          "G"
+        ],
+        "options": [
+          "E",
+          "G",
+          "F"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "F",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "G"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "F",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:ijk",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "i",
+          null,
+          "k"
+        ],
+        "options": [
+          "j",
+          "k",
+          "i"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "j",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "k"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "j",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "alphabet_gap:STU",
+      "stimulus": {
+        "kind": "alphabet_gap",
+        "cells": [
+          "S",
+          null,
+          "U"
+        ],
+        "options": [
+          "U",
+          "T",
+          "S"
+        ],
+        "options_for": [
+          "selection"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "T",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": [
+          "U"
+        ]
+      },
+      "prompts": {
+        "selection": "Tap the letter that goes in the empty box.",
+        "typed_text": "Type the letter that goes in the empty box."
+      },
+      "rephrase": {
+        "selection": "Which letter is missing? Tap it.",
+        "typed_text": "Which letter is missing? Type it."
+      },
+      "correct_feedback": "That letter goes in the middle.",
+      "worked_solution": [
+        {
+          "action": "fill_middle",
+          "letter": "T",
+          "speech": "Read the three letters from left to right. This letter goes in the middle."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ]
+}

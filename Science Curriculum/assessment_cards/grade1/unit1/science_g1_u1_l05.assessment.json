@@ -1,0 +1,451 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l05.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l05",
+    "version": 1,
+    "sha256": "b8d4b02aafbf86b34102ccd61b6f7237243aaf4003ecb0cc080b0239d1476572"
+  },
+  "checkpoint": "bright_background",
+  "target": {
+    "id": "science_g1_u1_l05:target",
+    "outcome": "Explain that other stars can still be in the sky even when daylight makes them hard to see.",
+    "evidence": "Choose the explanation that the bright sky hides other stars from view. A picture choice or short spoken answer is enough.",
+    "fresh_context": "Use a different pair of dot backgrounds with a fresh arrangement. Keep position and number of dots fixed.",
+    "exclude_taught_beats": [
+      "dark_sky",
+      "bright_background"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l05:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Why are the other stars hard to see now?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          1,
+          4,
+          7
+        ],
+        "setting": "field",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "hard_to_see",
+          "label": "The bright sky makes them hard to see."
+        },
+        {
+          "id": "gone",
+          "label": "The other stars go away."
+        },
+        {
+          "id": "off",
+          "label": "The other stars turn off."
+        }
+      ],
+      "rubric": {
+        "correct": "hard_to_see",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l05:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Are the other stars still there in the day?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          2,
+          3,
+          8
+        ],
+        "setting": "hills",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "gone",
+          "label": "No, they go away"
+        },
+        {
+          "id": "off",
+          "label": "No, they turn off"
+        },
+        {
+          "id": "still_there",
+          "label": "Yes, the stars are still there"
+        }
+      ],
+      "rubric": {
+        "correct": "still_there",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l05:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Why are the other stars hard to see now?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          1,
+          3,
+          6,
+          8
+        ],
+        "setting": "yard",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "off",
+          "label": "The other stars turn off."
+        },
+        {
+          "id": "gone",
+          "label": "The other stars go away."
+        },
+        {
+          "id": "hard_to_see",
+          "label": "The bright sky makes them hard to see."
+        }
+      ],
+      "rubric": {
+        "correct": "hard_to_see",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l05:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Why are the other stars hard to see now?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          3,
+          5,
+          9
+        ],
+        "setting": "park",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "gone",
+          "label": "The other stars go away."
+        },
+        {
+          "id": "hard_to_see",
+          "label": "The bright sky makes them hard to see."
+        },
+        {
+          "id": "off",
+          "label": "The other stars turn off."
+        }
+      ],
+      "rubric": {
+        "correct": "hard_to_see",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l05:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Are the other stars still there in the day?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          2,
+          5,
+          8,
+          9
+        ],
+        "setting": "roof",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "gone",
+          "label": "No, they go away"
+        },
+        {
+          "id": "off",
+          "label": "No, they turn off"
+        },
+        {
+          "id": "still_there",
+          "label": "Yes, the stars are still there"
+        }
+      ],
+      "rubric": {
+        "correct": "still_there",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l05:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Why are the other stars hard to see now?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          1,
+          2,
+          6
+        ],
+        "setting": "bridge",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "hard_to_see",
+          "label": "The bright sky makes them hard to see."
+        },
+        {
+          "id": "off",
+          "label": "The other stars turn off."
+        },
+        {
+          "id": "gone",
+          "label": "The other stars go away."
+        }
+      ],
+      "rubric": {
+        "correct": "hard_to_see",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l05:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Are the other stars still there in the day?",
+      "stimulus": {
+        "kind": "star_visibility_pair",
+        "star_positions": [
+          1,
+          4,
+          5,
+          8
+        ],
+        "setting": "orchard",
+        "backgrounds": [
+          "dark",
+          "bright"
+        ],
+        "same_stars": true,
+        "illustration": "model"
+      },
+      "choices": [
+        {
+          "id": "gone",
+          "label": "No, they go away"
+        },
+        {
+          "id": "off",
+          "label": "No, they turn off"
+        },
+        {
+          "id": "still_there",
+          "label": "Yes, the stars are still there"
+        }
+      ],
+      "rubric": {
+        "correct": "still_there",
+        "signatures": {
+          "gone": "stars_leave",
+          "off": "stars_turn_off"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "The other stars can still be there when the bright sky makes them hard to see.",
+      "teacher_action": "Keep the same four dots in place. Make the whole picture lighter. Make it dark again and point to the same dots.",
+      "speech": [
+        "The other stars can still be there when the bright sky makes them hard to see."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "The other stars can still be there when the bright sky makes them hard to see.",
+    "worked_model": "Keep the same four dots in place. Make the whole picture lighter. Make it dark again and point to the same dots.",
+    "revision_speech": [
+      "The other stars can still be there when the bright sky makes them hard to see."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

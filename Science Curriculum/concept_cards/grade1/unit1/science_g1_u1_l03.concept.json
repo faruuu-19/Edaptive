@@ -1,0 +1,119 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 1,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 3,
+  "concept_id": "science_g1_u1_l03",
+  "title": "Longer and Shorter Daylight",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_03/lesson_03.json",
+    "sha256": "fd373e159a6f6ac9f1b0bd481c328b15ba16966f78a290eb5b26cce9bb39833b",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      18,
+      19
+    ]
+  },
+  "learning_target": "Compare two daylight records and identify which one has more time between sunrise and sunset.",
+  "scope_boundary": "Use two records from the same place. Save the cause of seasonal changes for a later lesson.",
+  "approved_claims": [
+    "Daylight lasts from sunrise to sunset. Its length changes through the year at places such as Lin’s."
+  ],
+  "prerequisites": [
+    {
+      "concept_id": "science_g1_u1_l02",
+      "learning_target": "Use a model to show that a place has day when it faces the Sun and night when it faces away."
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "same_clock",
+      "action": "Show both photos side by side. Point to the matching clock displays.",
+      "notice": "The clocks match, but one scene has less daylight.",
+      "speech": [
+        "Both clocks show the same time.",
+        "One sky is bright.",
+        "The other sky is getting dark."
+      ],
+      "media": [
+        {
+          "pdf_page": 18,
+          "file": "page_018_img1.png",
+          "show": "Bright scene and clock."
+        },
+        {
+          "pdf_page": 19,
+          "file": "page_019_img1.png",
+          "show": "Darker scene and matching clock."
+        }
+      ],
+      "introduces_terms": {},
+      "uses_terms": []
+    },
+    {
+      "id": "daylight_bars",
+      "action": "Draw two horizontal bars on one shared morning-to-evening scale. Mark both endpoints.",
+      "notice": "The longer yellow bar shows more time with daylight.",
+      "speech": [
+        "Daylight starts when the Sun comes up.",
+        "It ends when the Sun goes down.",
+        "This yellow bar shows the time in between.",
+        "A longer bar shows more daylight."
+      ],
+      "media": [],
+      "introduces_terms": {
+        "daylight": "The light outside between sunrise and sunset."
+      },
+      "uses_terms": [],
+      "chart": {
+        "title": "Time with daylight on two example days",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "example_data": true,
+        "series": [
+          {
+            "label": "Day A",
+            "sunrise_hour": 6,
+            "sunset_hour": 19
+          },
+          {
+            "label": "Day B",
+            "sunrise_hour": 8,
+            "sunset_hour": 17
+          }
+        ]
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "The same clock time always means the sky has the same amount of light.",
+      "evidence": "Treats the matching clocks as proof of equal daylight.",
+      "reteach": "Point first to the two clocks, then compare the two sky backgrounds."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "daylight_bars",
+    "evidence": "Select the record with the longer daylight interval. No clock arithmetic is required.",
+    "fresh_context": "Use new paired bars on the same scale with different start and end points. Put the longer bar second.",
+    "taught_beat_ids": [
+      "same_clock",
+      "daylight_bars"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Card visuals or on-screen model"
+    ],
+    "actions": [
+      "View and point on screen."
+    ],
+    "limits": [
+      "Use pictures. Never ask the child to look directly at the Sun."
+    ]
+  }
+}

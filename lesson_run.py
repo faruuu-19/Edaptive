@@ -48,7 +48,7 @@ class Checkpoint:
         except (OSError,ValueError,AttributeError):self.cache={}
 
     def add(self,segment):
-        self.cache[segment['id']]={'template':segment['template'],'attempts_log':segment['attempts_log']}
+        self.cache[segment['id']]=segment['cache_entry'] if segment.get('cache_entry') else {'template':segment['template'],'attempts_log':segment['attempts_log']}
         tmp=self.path.with_name(self.path.name+'.tmp')
         tmp.write_text(json.dumps({'fingerprint':self.fingerprint,'segments':self.cache},ensure_ascii=False))
         os.replace(tmp,self.path)

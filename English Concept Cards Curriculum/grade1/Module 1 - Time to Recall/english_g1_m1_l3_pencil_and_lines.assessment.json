@@ -1,0 +1,846 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 2,
+  "status": "draft",
+  "subject": "english",
+  "grade": 1,
+  "assessment_card_id": "english_g1_m1_l3_pencil_and_lines.assessment.v2",
+  "linked_concept": {
+    "id": "english_g1_m1_l3_pencil_and_lines",
+    "card_version": 2,
+    "sha256": "00a4142869d0f918bccc020988a27edc08e25e0be4a509e34ea80edec4d04ed8"
+  },
+  "checkpoint_id": "english_g1_m1_l3_pencil_and_lines_check",
+  "after_beat_id": "trace",
+  "skill_type": "handwriting",
+  "measures": "A reviewer observes the tracing or inspects a written sample for whether the marks follow and complete each path.",
+  "does_not_establish": [
+    "Pencil grip",
+    "Colouring within a picture",
+    "Typing a line name",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Have paper and a pencil ready.",
+      "if_unverified": "Model tracing with a finger. Wait for paper or a usable equivalent before collecting tracing evidence."
+    }
+  ],
+  "evidence_coverage": "Keep line types separately observed. A short route samples the skill. Untested line types remain unknown.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [],
+    "access_conditions": [
+      "Usable exact diagram and reviewer or reviewed written sample"
+    ],
+    "mode_evidence": [
+      "written_work_human_review",
+      "adult_observation"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "curve_as_slope",
+      "observed_response_pattern": "Draws one straight slanted stroke over the curved path.",
+      "possible_explanation": "The child may notice the lean but miss the bend.",
+      "reteach_example_id": "slope_and_curve",
+      "threshold": "Two distinct independent signatures, including a diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "slope_and_curve",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [
+    "vertical",
+    "horizontal",
+    "slanted",
+    "curved"
+  ],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace:M25 73 Q59 15 87 73",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "curved",
+        "path": "M25 73 Q59 15 87 73",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": "The child draws a straight line across the curved guide instead of following its bend.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M25 73 Q59 15 87 73",
+          "speech": "This line bends. Follow the bend all the way."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace:M13 55 H86",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "horizontal",
+        "path": "M13 55 H86",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": null,
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M13 55 H86",
+          "speech": "Start at the dot. Follow this straight path."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace:M12 74 Q47 12 84 63",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "curved",
+        "path": "M12 74 Q47 12 84 63",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": "The child draws a straight line across the curved guide instead of following its bend.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M12 74 Q47 12 84 63",
+          "speech": "This line bends. Follow the bend all the way."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "trace:M16 69 C29 5 65 92 86 22",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "curved",
+        "path": "M16 69 C29 5 65 92 86 22",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": "The child draws a straight line across the curved guide instead of following its bend.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M16 69 C29 5 65 92 86 22",
+          "speech": "This line bends. Follow the bend all the way."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace:M16 37 Q51 97 84 35",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "curved",
+        "path": "M16 37 Q51 97 84 35",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": "The child draws a straight line across the curved guide instead of following its bend.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M16 37 Q51 97 84 35",
+          "speech": "This line bends. Follow the bend all the way."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace:M14 83 L82 19",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "slanted",
+        "path": "M14 83 L82 19",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": null,
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M14 83 L82 19",
+          "speech": "Start at the dot. Follow this straight path."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace:M13 56 C40 4 66 95 87 48",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "curved",
+        "path": "M13 56 C40 4 66 95 87 48",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": "The child draws a straight line across the curved guide instead of following its bend.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M13 56 C40 4 66 95 87 48",
+          "speech": "This line bends. Follow the bend all the way."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace:M16 22 L85 77",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "slanted",
+        "path": "M16 22 L85 77",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": null,
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M16 22 L85 77",
+          "speech": "Start at the dot. Follow this straight path."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace:M70 86 V18",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "vertical",
+        "path": "M70 86 V18",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": null,
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M70 86 V18",
+          "speech": "Start at the dot. Follow this straight path."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace:M83 31 H14",
+      "stimulus": {
+        "kind": "single_trace_path",
+        "shape": "horizontal",
+        "path": "M83 31 H14",
+        "view_box": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "start_dot": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "The child starts at the dot or near it and follows the dotted path to its end.",
+          "The trace follows the type and overall shape of the guide. Ignore minor wobbles."
+        ],
+        "error_signature": null,
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Start at the dot. Trace the dotted line.",
+        "adult_observation": "Start at the dot. Trace the dotted line."
+      },
+      "rephrase": {
+        "written_work_human_review": "Follow the dots with your pencil.",
+        "adult_observation": "Follow the dots with your pencil."
+      },
+      "correct_feedback": "Your line followed the path.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_path",
+          "path": "M83 31 H14",
+          "speech": "Start at the dot. Follow this straight path."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ]
+}

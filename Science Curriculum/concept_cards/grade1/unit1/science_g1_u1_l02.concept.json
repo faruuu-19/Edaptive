@@ -1,0 +1,101 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 2,
+  "concept_id": "science_g1_u1_l02",
+  "title": "What Makes Day and Night?",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_02/lesson_02.json",
+    "sha256": "838a94bd92502beb30013b3e75a1f952abb9cbcc3eec273be9d9352dad364e88",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      14,
+      15
+    ]
+  },
+  "learning_target": "Use a model to show that a place has day when it faces the Sun and night when it faces away.",
+  "scope_boundary": "Teach Earth spinning. Save compass directions, star size and seasonal daylight for separate teaching.",
+  "approved_claims": [
+    "Earth spins. A place on Earth has daylight when it faces the Sun and night when it faces away.",
+    "The Sun generally rises in the eastern part of the sky. The exact direction can vary."
+  ],
+  "prerequisites": [
+    {
+      "concept_id": "science_g1_u1_l01",
+      "learning_target": "Recognize that we can sometimes see the Moon while the sky is light."
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "light_side",
+      "action": "Display page 15. Then show a fixed lamp and a ball with a dot facing the lamp.",
+      "notice": "The light reaches the marked place.",
+      "speech": [
+        "This ball stands for Earth.",
+        "This lamp stands for the Sun.",
+        "The light shines on this dot.",
+        "It is day here."
+      ],
+      "media": [
+        {
+          "pdf_page": 15,
+          "file": "page_015_img1.png",
+          "show": "Focus on the light and dark sides of Earth. This is a model, not a scale picture."
+        }
+      ],
+      "introduces_terms": {},
+      "uses_terms": []
+    },
+    {
+      "id": "turn",
+      "action": "Keep the lamp fixed and slowly rotate the ball until the same dot faces away.",
+      "notice": "The same place becomes dark while the lamp stays on.",
+      "speech": [
+        "Watch the ball turn.",
+        "Earth spins like this.",
+        "Now the light cannot reach the dot.",
+        "It is night here.",
+        "The lamp is still on."
+      ],
+      "media": [],
+      "introduces_terms": {},
+      "uses_terms": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "The Sun turns off at night.",
+      "evidence": "Says the light must be switched off to make it night at the dot.",
+      "reteach": "Leave the lamp on and turn the same dot away again."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "turn",
+    "evidence": "Use a new model to identify which marked place has day and which has night using light direction.",
+    "fresh_context": "Change the lamp and marker positions. Include a prediction about what happens to the same marker after Earth turns.",
+    "taught_beat_ids": [
+      "light_side",
+      "turn"
+    ]
+  },
+  "activity": {
+    "mode": "adult_demonstration",
+    "materials": [
+      "Cool LED lamp",
+      "Ball",
+      "Removable sticker"
+    ],
+    "actions": [
+      "An adult keeps the lamp still and turns the ball.",
+      "A child can point to the marker on screen."
+    ],
+    "limits": [
+      "Use a cool lamp. Never look directly at the Sun.",
+      "Use a screen model if the demonstration is unavailable."
+    ]
+  }
+}

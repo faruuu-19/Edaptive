@@ -1,0 +1,470 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l03.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l03",
+    "version": 1,
+    "sha256": "fa96215924b5584e44db26de999aa1aca1dff08925fdeacb23e113d5d2aec67d"
+  },
+  "checkpoint": "daylight_bars",
+  "target": {
+    "id": "science_g1_u1_l03:target",
+    "outcome": "Compare two daylight records and identify which one has more time between sunrise and sunset.",
+    "evidence": "Select the record with the longer daylight interval. No clock arithmetic is required.",
+    "fresh_context": "Use new paired bars on the same scale with different start and end points. Put the longer bar second.",
+    "exclude_taught_beats": [
+      "same_clock",
+      "daylight_bars"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l03:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 6,
+            "sunset_hour": 16,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 10,
+            "sunset_hour": 18,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l03:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 9,
+            "sunset_hour": 17,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 7,
+            "sunset_hour": 18,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l03:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 5,
+            "sunset_hour": 15,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 17,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l03:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 8,
+            "sunset_hour": 15,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 6,
+            "sunset_hour": 18,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l03:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 5,
+            "sunset_hour": 17,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 19,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l03:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 7,
+            "sunset_hour": 15,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 6,
+            "sunset_hour": 16,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l03:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the bar with more daylight.",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 6,
+            "sunset_hour": 19,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 20,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "Daylight is the time from sunrise to sunset.",
+      "teacher_action": "Line up two sample bars from 7 to 16 and from 11 to 18. Compare their lengths from start to end.",
+      "speech": [
+        "Daylight is the time from sunrise to sunset."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "Daylight is the time from sunrise to sunset.",
+    "worked_model": "Line up two sample bars from 7 to 16 and from 11 to 18. Compare their lengths from start to end.",
+    "revision_speech": [
+      "Daylight is the time from sunrise to sunset."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

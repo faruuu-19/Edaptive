@@ -1,0 +1,395 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l01.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l01",
+    "version": 2,
+    "sha256": "ec9aa16f4ab057aa4a760aa0193b8a4a54da1579ee25038c42ecb52e7de4f791"
+  },
+  "checkpoint": "day_and_night",
+  "target": {
+    "id": "science_g1_u1_l01:target",
+    "outcome": "Recognize that we can sometimes see the Moon while the sky is light.",
+    "evidence": "Find the Moon in an unfamiliar light sky and recognize that the Moon can sometimes be seen by day.",
+    "fresh_context": "Use a new light-sky picture with a clearly visible Moon and a separate question about seeing the Moon by day.",
+    "exclude_taught_beats": [
+      "morning",
+      "day_and_night"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l01:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the picture where you see the Moon.",
+      "stimulus": {
+        "kind": "two_sky_panels",
+        "landscape": "school",
+        "panels": [
+          {
+            "id": "day",
+            "sky": "light blue",
+            "moon_x": 1
+          },
+          {
+            "id": "night",
+            "sky": "dark blue",
+            "moon_x": null
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "day",
+          "label": "Light sky"
+        },
+        {
+          "id": "night",
+          "label": "Dark sky"
+        }
+      ],
+      "rubric": {
+        "correct": "day",
+        "signatures": {
+          "night": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_observation",
+      "correct_feedback": "You found the Moon in the light sky.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l01:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Can you sometimes see the Moon in the day?",
+      "stimulus": {
+        "kind": "moon_day_belief",
+        "landscape": "hills"
+      },
+      "choices": [
+        {
+          "id": "no",
+          "label": "No, only at night"
+        },
+        {
+          "id": "yes",
+          "label": "Yes, on some days"
+        }
+      ],
+      "rubric": {
+        "correct": "yes",
+        "signatures": {
+          "no": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_claim",
+      "correct_feedback": "Yes. You can see the Moon on some days.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l01:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Can you sometimes see the Moon in the day?",
+      "stimulus": {
+        "kind": "moon_day_belief",
+        "landscape": "field"
+      },
+      "choices": [
+        {
+          "id": "no",
+          "label": "No, only at night"
+        },
+        {
+          "id": "yes",
+          "label": "Yes, on some days"
+        }
+      ],
+      "rubric": {
+        "correct": "yes",
+        "signatures": {
+          "no": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_claim",
+      "correct_feedback": "Yes. You can see the Moon on some days.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l01:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the picture where you see the Moon.",
+      "stimulus": {
+        "kind": "two_sky_panels",
+        "landscape": "courtyard",
+        "panels": [
+          {
+            "id": "night",
+            "sky": "dark blue",
+            "moon_x": null
+          },
+          {
+            "id": "day",
+            "sky": "light blue",
+            "moon_x": 2
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "night",
+          "label": "Dark sky"
+        },
+        {
+          "id": "day",
+          "label": "Light sky"
+        }
+      ],
+      "rubric": {
+        "correct": "day",
+        "signatures": {
+          "night": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_observation",
+      "correct_feedback": "You found the Moon in the light sky.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l01:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Can you sometimes see the Moon in the day?",
+      "stimulus": {
+        "kind": "moon_day_belief",
+        "landscape": "roof"
+      },
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes, on some days"
+        },
+        {
+          "id": "no",
+          "label": "No, only at night"
+        }
+      ],
+      "rubric": {
+        "correct": "yes",
+        "signatures": {
+          "no": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_claim",
+      "correct_feedback": "Yes. You can see the Moon on some days.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l01:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the picture where you see the Moon.",
+      "stimulus": {
+        "kind": "two_sky_panels",
+        "landscape": "orchard",
+        "panels": [
+          {
+            "id": "day",
+            "sky": "light blue",
+            "moon_x": 3
+          },
+          {
+            "id": "night",
+            "sky": "dark blue",
+            "moon_x": null
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "day",
+          "label": "Light sky"
+        },
+        {
+          "id": "night",
+          "label": "Dark sky"
+        }
+      ],
+      "rubric": {
+        "correct": "day",
+        "signatures": {
+          "night": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_observation",
+      "correct_feedback": "You found the Moon in the light sky.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l01:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Can you sometimes see the Moon in the day?",
+      "stimulus": {
+        "kind": "moon_day_belief",
+        "landscape": "bridge"
+      },
+      "choices": [
+        {
+          "id": "no",
+          "label": "No, only at night"
+        },
+        {
+          "id": "yes",
+          "label": "Yes, on some days"
+        }
+      ],
+      "rubric": {
+        "correct": "yes",
+        "signatures": {
+          "no": "moon_only_at_night"
+        }
+      },
+      "evidence_kind": "daylight_claim",
+      "correct_feedback": "Yes. You can see the Moon on some days.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "We can sometimes see the Moon in the day.",
+      "teacher_action": "Show a light sky over a meadow. Point to the Moon. Say it can be seen while the sky is light.",
+      "speech": [
+        "This sky is light.",
+        "Look at the Moon above the grass."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {
+        "moon_only_at_night": [
+          "daylight_observation",
+          "daylight_claim"
+        ]
+      }
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "We can sometimes see the Moon in the day.",
+    "worked_model": "Show two model views of a bright sky over a pond at different times. Draw the Moon in one view only. Point to the Moon and then to the two skies.",
+    "revision_speech": [
+      "Both skies are light.",
+      "We see the Moon in this one.",
+      "We do not see it in that one.",
+      "We can sometimes see the Moon in the day."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

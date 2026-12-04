@@ -1,0 +1,94 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 1,
+  "concept_id": "science_g1_u1_l01",
+  "title": "The Moon in a Bright Sky",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_01/lesson_01.json",
+    "sha256": "3524ebc9a917eeef5a34d8b3d5dc565b8c50e3f39c6d501d2f8283f2a716baeb",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      6,
+      7
+    ]
+  },
+  "learning_target": "Recognize that we can sometimes see the Moon while the sky is light.",
+  "scope_boundary": "Observe what is visible. Save explanations of motion and Moon phases for later.",
+  "approved_claims": [
+    "The Moon is sometimes visible when the sky is light.",
+    "A window shows only part of the sky."
+  ],
+  "prerequisites": [],
+  "teaching_beats": [
+    {
+      "id": "morning",
+      "action": "Show the morning picture. Point to the Moon and the bright edge of the sky.",
+      "notice": "The sky is getting lighter and the Moon is visible.",
+      "speech": [
+        "Lin looks out his window.",
+        "The sky is getting light.",
+        "He can see the Moon."
+      ],
+      "media": [
+        {
+          "pdf_page": 6,
+          "file": "page_006_img1.png",
+          "show": "Picture below the story text. Keep the text out of narration."
+        }
+      ],
+      "introduces_terms": {},
+      "uses_terms": []
+    },
+    {
+      "id": "day_and_night",
+      "action": "Show two simple sky drawings side by side. Draw the Moon in both. Use a pale sky for day and a dark sky for night.",
+      "notice": "The Moon can be visible against either background.",
+      "speech": [
+        "Here is the Moon in a light sky.",
+        "Here it is in a dark sky.",
+        "We can sometimes see the Moon in the day."
+      ],
+      "media": [],
+      "introduces_terms": {},
+      "uses_terms": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "The Moon can only be seen at night.",
+      "evidence": "Chooses the dark sky even when the Moon is clearly visible in daylight, then independently says it can only be seen at night.",
+      "reteach": "Use the bright-sky picture. Point to the light sky and the Moon separately."
+    },
+    {
+      "belief": "The Moon disappears when it is out of view.",
+      "evidence": "Says the Moon stopped existing when Lin lost sight of it.",
+      "reteach": "Compare an open view and a view through a small frame."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "day_and_night",
+    "evidence": "Find the Moon in an unfamiliar light sky and recognize that the Moon can sometimes be seen by day.",
+    "fresh_context": "Use a new light-sky picture with a clearly visible Moon and a separate question about seeing the Moon by day.",
+    "taught_beat_ids": [
+      "morning",
+      "day_and_night"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Card visuals or on-screen model"
+    ],
+    "actions": [
+      "View and point on screen."
+    ],
+    "limits": [
+      "Use pictures. Never ask the child to look directly at the Sun."
+    ]
+  }
+}

@@ -1,0 +1,901 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 2,
+  "status": "draft",
+  "subject": "english",
+  "grade": 1,
+  "assessment_card_id": "english_g1_m1_l4_trace_copy_letters.assessment.v2",
+  "linked_concept": {
+    "id": "english_g1_m1_l4_trace_copy_letters",
+    "card_version": 3,
+    "sha256": "220f279868b526bfd3bff619bd1c2b84f123b52fb5d0d30e0a044809b9f99797"
+  },
+  "checkpoint_id": "english_g1_m1_l4_trace_copy_letters_check",
+  "after_beat_id": "trace_and_copy",
+  "skill_type": "handwriting",
+  "measures": "A reviewer observes the trace and checks that the separate copy keeps the case and shapes of the two visible letters.",
+  "does_not_establish": [
+    "Typing either letter",
+    "Writing the whole alphabet",
+    "Pronunciation",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Follow a straight path on paper.",
+      "if_unverified": "Show a short straight path and model tracing it with a finger. Collect written evidence only when the child has a usable guide."
+    }
+  ],
+  "evidence_coverage": "Report the capital-and-small pairs observed. Retain the need for fresh letter pairs for transfer.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [],
+    "access_conditions": [
+      "Reviewed ruled letterform guides and a reviewer or reviewed written sample"
+    ],
+    "mode_evidence": [
+      "written_work_human_review",
+      "adult_observation"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "foot_on_both",
+      "observed_response_pattern": "Uses the capital shape again where the model shows a visibly different small letter.",
+      "possible_explanation": "The child may be copying the capital shape for both forms.",
+      "reteach_example_id": "letter_forms",
+      "threshold": "Two distinct independent signatures, including a diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "letter_forms",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Tt",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Tt",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "T",
+            "t"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "T",
+            "t"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Cc",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Cc",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "C",
+            "c"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "C",
+            "c"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Ii",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Ii",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "I",
+            "i"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "I",
+            "i"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "trace_copy_pair:Ll",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Ll",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "L",
+            "l"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "L",
+            "l"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Ff",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Ff",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "F",
+            "f"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "F",
+            "f"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Ee",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Ee",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "E",
+            "e"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "E",
+            "e"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Hh",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Hh",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "H",
+            "h"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "H",
+            "h"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Jj",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Jj",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "J",
+            "j"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "J",
+            "j"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Uu",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Uu",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "U",
+            "u"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "U",
+            "u"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "trace_copy_pair:Yy",
+      "stimulus": {
+        "kind": "trace_copy_pair",
+        "exact_text": "Yy",
+        "trace_guide": "dotted_ruled",
+        "copy_space": "empty_ruled",
+        "requires_reviewed_letterforms": true
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Observe that the trace follows the dotted model, with tolerance for small wobbles.",
+          "In the copy, preserve the capital and small forms, including their distinct visible features."
+        ],
+        "error_signature": "The child gives the small letter the shape of its capital, even where the displayed models differ.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
+        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+      },
+      "rephrase": {
+        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
+        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+      },
+      "correct_feedback": "You kept the shapes I showed.",
+      "worked_solution": [
+        {
+          "action": "trace_displayed_text",
+          "text": [
+            "Y",
+            "y"
+          ],
+          "speech": "Trace over the dotted letters."
+        },
+        {
+          "action": "copy_displayed_text",
+          "text": [
+            "Y",
+            "y"
+          ],
+          "speech": "Make each shape again in the empty space. Keep the big and small shapes."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ]
+}

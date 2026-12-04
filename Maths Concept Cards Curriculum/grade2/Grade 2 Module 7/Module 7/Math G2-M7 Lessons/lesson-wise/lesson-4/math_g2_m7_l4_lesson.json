@@ -1,0 +1,3271 @@
+{
+  "schema_version": "0.1-draft",
+  "concept_id": "math_g2_m7_l4_draw_bar_graph_from_data",
+  "card_version": 3,
+  "review_status": "draft",
+  "source_refs": [
+    {
+      "src": "src1",
+      "source_id": "engageny_math_g2_m7",
+      "file": "math-g2-m7-topic-a-lesson-4.md",
+      "source_version": "unknown (text export has no page footer)",
+      "title": "Eureka Math / EngageNY, Grade 2, Module 7, Lesson 4",
+      "license": "CC BY-NC-SA 3.0 (Great Minds)",
+      "page_numbering": "none in the .md export; refs use section names (page = n/a)"
+    }
+  ],
+  "grade": 2,
+  "subject": "math",
+  "standards": [
+    "2.NBT.2",
+    "2.OA.2"
+  ],
+  "objective": {
+    "id": "obj_1",
+    "text": "Draw a bar graph to represent a given data set.",
+    "origin": "adapted",
+    "source_ref": {
+      "src": "src1",
+      "page": "n/a",
+      "section": "Lesson objective"
+    },
+    "recap_text": "Put the labels and scale in place. Start each bar at zero and fill one box for each item."
+  },
+  "prerequisite_ids": [
+    "math_g2_m7_l3_bar_graphs_scale",
+    "ext_g2_skip_count_by_5"
+  ],
+  "explanations": [
+    {
+      "id": "exp_title_labels_scale",
+      "title": "Title, labels and scale first",
+      "text": "Write the title first. Label the categories. Write the number scale. Then fill in the bars to match the table.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1; Student Debrief"
+      }
+    },
+    {
+      "id": "exp_horizontal_vertical",
+      "title": "Horizontal and vertical bar graphs",
+      "text": "A horizontal graph goes across and the scale is at the bottom. A vertical graph goes up and down and the scale is at the side. We compare how long or how tall the bars are.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2"
+      }
+    },
+    {
+      "id": "exp_scale_zero",
+      "title": "The scale starts at 0",
+      "text": "Like a ruler, the scale starts at 0. The space from 0 to the first line is a count of 1. We can turn the scale to go up like a ruler for height.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2"
+      }
+    },
+    {
+      "id": "exp_comparison",
+      "title": "Comparison questions",
+      "text": "To find how many more or fewer, compare the bars. You can subtract the two numbers.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (what operation did you use?)"
+      }
+    },
+    {
+      "id": "exp_unit_box",
+      "title": "What a box stands for",
+      "text": "So far each box or picture stands for one thing. It does not always have to be one.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (Do you think each box always has to be one unit?)"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "ex_birthdays",
+      "title": "Our Birthdays",
+      "text": "The categories are seasons: fall, winter, spring and summer. Each bar shows how many students have a birthday in that season.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1"
+      }
+    },
+    {
+      "id": "ex_bugs",
+      "title": "Alicia's bugs",
+      "text": "Butterflies 5, spiders 14, bees 12 and grasshoppers 7. Each box on the scale equals one bug.",
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_pk_1",
+      "kind": "prior_knowledge",
+      "text": "I am holding up a coin worth 25 cents. What is the name of the coin?",
+      "rubric_id": "r_pk_1",
+      "hint_ids": [
+        "h_coin"
+      ],
+      "origin": "adapted",
+      "stimulus": {
+        "coin": "quarter"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Coin Drop"
+      }
+    },
+    {
+      "id": "q_pk_2",
+      "kind": "prior_knowledge",
+      "text": "How much is a quarter worth?",
+      "rubric_id": "r_pk_2",
+      "hint_ids": [
+        "h_coin"
+      ],
+      "origin": "adapted",
+      "stimulus": {
+        "coin": "quarter"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Coin Drop"
+      }
+    },
+    {
+      "id": "q_pk_3",
+      "kind": "prior_knowledge",
+      "text": "A quarter and 2 pennies are in the can. How many cents are in the can?",
+      "rubric_id": "r_pk_3",
+      "hint_ids": [
+        "h_coin"
+      ],
+      "origin": "generated",
+      "stimulus": {
+        "quarter": 1,
+        "pennies": 2
+      }
+    },
+    {
+      "id": "q_pr_1",
+      "kind": "practice",
+      "text": "What do you need to fill in first when you make a bar graph?",
+      "rubric_id": "r_pr_1",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1"
+      }
+    },
+    {
+      "id": "q_pr_2",
+      "kind": "practice",
+      "text": "Our Birthdays uses seasons. How many seasons are the categories?",
+      "rubric_id": "r_pr_2",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "categories": [
+          "fall",
+          "winter",
+          "spring",
+          "summer"
+        ]
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1"
+      }
+    },
+    {
+      "id": "q_pr_3",
+      "kind": "practice",
+      "text": "Does a bar graph of birthdays tell us who has a birthday in the fall?",
+      "rubric_id": "r_pr_3",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1"
+      }
+    },
+    {
+      "id": "q_pr_4",
+      "kind": "practice",
+      "text": "How are a horizontal graph and a vertical graph alike and different?",
+      "rubric_id": "r_pr_4",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2"
+      }
+    },
+    {
+      "id": "q_pr_5",
+      "kind": "practice",
+      "text": "On a vertical graph, what do we compare about the bars?",
+      "rubric_id": "r_pr_5",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2"
+      }
+    },
+    {
+      "id": "q_pr_6",
+      "kind": "practice",
+      "text": "What number does the scale start at?",
+      "rubric_id": "r_pr_6",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2; Concept Development Part 2 ruler note"
+      }
+    },
+    {
+      "id": "q_pr_7",
+      "kind": "practice",
+      "text": "The space from the start of the bar to the first line stands for what count?",
+      "rubric_id": "r_pr_7",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2"
+      }
+    },
+    {
+      "id": "q_pr_8",
+      "kind": "practice",
+      "text": "Why is it important to label the graph and write a number scale before you graph the data?",
+      "rubric_id": "r_pr_8",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief"
+      }
+    },
+    {
+      "id": "q_pr_9",
+      "kind": "practice",
+      "text": "Does it matter if the number scale is across the bottom or on the side?",
+      "rubric_id": "r_pr_9",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (O'Brien's farm)"
+      }
+    },
+    {
+      "id": "q_pr_10",
+      "kind": "practice",
+      "text": "Which operation do you use to answer a 'how many more' question?",
+      "rubric_id": "r_pr_10",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (Problem 1 (b), (c), (e))"
+      }
+    },
+    {
+      "id": "q_pr_11",
+      "kind": "practice",
+      "text": "What has each box or picture stood for so far in our graphs? Must it always be one?",
+      "rubric_id": "r_pr_11",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief"
+      }
+    },
+    {
+      "id": "q_pr_12",
+      "kind": "practice",
+      "text": "How do picture graphs and bar graphs help us organize and compare information?",
+      "rubric_id": "r_pr_12",
+      "hint_ids": [
+        "h_scale"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief"
+      }
+    },
+    {
+      "id": "q_ps_1",
+      "kind": "practice",
+      "text": "Alicia counted butterflies 5, spiders 14, bees 12 and grasshoppers 7. How many butterflies did she count?",
+      "rubric_id": "r_ps_1",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 5,
+        "spiders": 14,
+        "bees": 12,
+        "grasshoppers": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_2",
+      "kind": "practice",
+      "text": "How many more bees than grasshoppers did she count?",
+      "rubric_id": "r_ps_2",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 5,
+        "spiders": 14,
+        "bees": 12,
+        "grasshoppers": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_3",
+      "kind": "practice",
+      "text": "Which bug was counted twice as many times as grasshoppers?",
+      "rubric_id": "r_ps_3",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 5,
+        "spiders": 14,
+        "bees": 12,
+        "grasshoppers": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_4",
+      "kind": "practice",
+      "text": "How many bugs did Alicia count in all?",
+      "rubric_id": "r_ps_4",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 5,
+        "spiders": 14,
+        "bees": 12,
+        "grasshoppers": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_5",
+      "kind": "practice",
+      "text": "How many fewer butterflies than bees and grasshoppers did she count?",
+      "rubric_id": "r_ps_5",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 5,
+        "spiders": 14,
+        "bees": 12,
+        "grasshoppers": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_6",
+      "kind": "practice",
+      "text": "O'Brien's farm has goats 13, pigs 15, cows 7 and chickens 8. How many more pigs than chickens are there?",
+      "rubric_id": "r_ps_6",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "goats": 13,
+        "pigs": 15,
+        "cows": 7,
+        "chickens": 8
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_7",
+      "kind": "practice",
+      "text": "How many fewer cows than goats are on the farm?",
+      "rubric_id": "r_ps_7",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "goats": 13,
+        "cows": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_8",
+      "kind": "practice",
+      "text": "How many fewer chickens than goats and cows are on the farm?",
+      "rubric_id": "r_ps_8",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "goats": 13,
+        "cows": 7,
+        "chickens": 8
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_9",
+      "kind": "practice",
+      "text": "Jeremy counted butterflies 4, spiders 8, bees 10 and grasshoppers 9. How many more spiders and grasshoppers than bees and butterflies did he count?",
+      "rubric_id": "r_ps_9",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "butterflies": 4,
+        "spiders": 8,
+        "bees": 10,
+        "grasshoppers": 9
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_10",
+      "kind": "practice",
+      "text": "Jeremy counts 5 more butterflies. How many bugs would he have counted in all?",
+      "rubric_id": "r_ps_10",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "total": 31,
+        "added": 5
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_11",
+      "kind": "practice",
+      "text": "A zoo has snakes 13, lizards 11, turtles 7 and tortoises 8. How many reptiles are at the zoo?",
+      "rubric_id": "r_ps_11",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "snakes": 13,
+        "lizards": 11,
+        "turtles": 7,
+        "tortoises": 8
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_12",
+      "kind": "practice",
+      "text": "How many more snakes and lizards than turtles are at the zoo?",
+      "rubric_id": "r_ps_12",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "snakes": 13,
+        "lizards": 11,
+        "turtles": 7
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_13",
+      "kind": "practice",
+      "text": "How many fewer turtles and tortoises than snakes and lizards are at the zoo?",
+      "rubric_id": "r_ps_13",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "snakes": 13,
+        "lizards": 11,
+        "turtles": 7,
+        "tortoises": 8
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_14",
+      "kind": "practice",
+      "text": "Emily saw sharks 6, stingrays 9, starfish 14 and seahorses 13. How many more starfish than sharks did she see?",
+      "rubric_id": "r_ps_14",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "sharks": 6,
+        "stingrays": 9,
+        "starfish": 14,
+        "seahorses": 13
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_ps_15",
+      "kind": "practice",
+      "text": "How many fewer stingrays than seahorses did Emily see?",
+      "rubric_id": "r_ps_15",
+      "hint_ids": [
+        "h_subtract"
+      ],
+      "origin": "adapted",
+      "asset_ids": [
+        "a_bar_graph"
+      ],
+      "stimulus": {
+        "stingrays": 9,
+        "seahorses": 13
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set / Homework (bar graph tables)"
+      }
+    },
+    {
+      "id": "q_sp_a1",
+      "kind": "practice",
+      "text": "Count by fives. 0, 5. What number comes next?",
+      "rubric_id": "r_sp_a1",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "0, 5, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 1)"
+      }
+    },
+    {
+      "id": "q_sp_a4",
+      "kind": "practice",
+      "text": "Count by fives. 15, 20. What number comes next?",
+      "rubric_id": "r_sp_a4",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "15, 20, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 4)"
+      }
+    },
+    {
+      "id": "q_sp_a10",
+      "kind": "practice",
+      "text": "Count back by fives. 50, 45. What number comes next?",
+      "rubric_id": "r_sp_a10",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "50, 45, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 10)"
+      }
+    },
+    {
+      "id": "q_sp_a12",
+      "kind": "practice",
+      "text": "Count back by fives. 40, 35. What number comes next?",
+      "rubric_id": "r_sp_a12",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "40, 35, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 12)"
+      }
+    },
+    {
+      "id": "q_sp_a18",
+      "kind": "practice",
+      "text": "Count by fives. 0, what number is missing, 10?",
+      "rubric_id": "r_sp_a18",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "0, __, 10"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 18)"
+      }
+    },
+    {
+      "id": "q_sp_a20",
+      "kind": "practice",
+      "text": "Count by fives. 5, what number is missing, 15?",
+      "rubric_id": "r_sp_a20",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "5, __, 15"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 20)"
+      }
+    },
+    {
+      "id": "q_sp_a23",
+      "kind": "practice",
+      "text": "Count by fives. 35, what number is missing, 45?",
+      "rubric_id": "r_sp_a23",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "35, __, 45"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 23)"
+      }
+    },
+    {
+      "id": "q_sp_a26",
+      "kind": "practice",
+      "text": "Count back by fives. 20, what number is missing, 10?",
+      "rubric_id": "r_sp_a26",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "20, __, 10"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 26)"
+      }
+    },
+    {
+      "id": "q_sp_a30",
+      "kind": "practice",
+      "text": "Count back by fives. 10, what number is missing, 0?",
+      "rubric_id": "r_sp_a30",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "10, __, 0"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 30)"
+      }
+    },
+    {
+      "id": "q_sp_a34",
+      "kind": "practice",
+      "text": "Count back by fives. What number is missing before 10, 5?",
+      "rubric_id": "r_sp_a34",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "__, 10, 5"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 34)"
+      }
+    },
+    {
+      "id": "q_sp_a35",
+      "kind": "practice",
+      "text": "Count back by fives. What number is missing before 35, 30?",
+      "rubric_id": "r_sp_a35",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "__, 35, 30"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 35)"
+      }
+    },
+    {
+      "id": "q_sp_a40",
+      "kind": "practice",
+      "text": "Count by fives. 50, 55. What number comes next?",
+      "rubric_id": "r_sp_a40",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "50, 55, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 40)"
+      }
+    },
+    {
+      "id": "q_sp_a42",
+      "kind": "practice",
+      "text": "Count back by fives. 65, what number is missing, 55?",
+      "rubric_id": "r_sp_a42",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "65, __, 55"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 42)"
+      }
+    },
+    {
+      "id": "q_sp_a44",
+      "kind": "practice",
+      "text": "Count by fives. 60, 65. What number comes next?",
+      "rubric_id": "r_sp_a44",
+      "hint_ids": [
+        "h_sp_five"
+      ],
+      "origin": "derived",
+      "stimulus": {
+        "expression": "60, 65, __"
+      },
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint Skip-Counting by 5 (Sprint A item 44)"
+      }
+    }
+  ],
+  "rubrics": [
+    {
+      "id": "r_pk_1",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "quarter",
+          "a quarter",
+          "quarters"
+        ]
+      },
+      "correct": "Says quarter.",
+      "partial": null,
+      "incorrect": "Says another answer.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Coin Drop (S: A quarter)"
+      }
+    },
+    {
+      "id": "r_pk_2",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "25 cents",
+          "twenty-five cents",
+          "25",
+          "twenty-five"
+        ]
+      },
+      "correct": "Says 25 cents.",
+      "partial": null,
+      "incorrect": "Says another answer.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Coin Drop (S: 25 cents)"
+      }
+    },
+    {
+      "id": "r_pk_3",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "27",
+          "twenty-seven"
+        ]
+      },
+      "correct": "Says 27.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Coin Drop (drop in a quarter and some pennies; example numbers chosen; 25 + 2 = 27)"
+      }
+    },
+    {
+      "id": "r_pr_1",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says the title, the labels for the categories and the number scale.",
+      "partial": "Names one or two of them.",
+      "incorrect": "Gives an answer that does not match.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1 (S: title; label the categories; the number scale)"
+      }
+    },
+    {
+      "id": "r_pr_2",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "4",
+          "four"
+        ]
+      },
+      "correct": "Says 4.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1 (the table is labeled with the seasons of the year; fall, winter, spring, summer; answer not printed)"
+      }
+    },
+    {
+      "id": "r_pr_3",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says no. It shows how many students, not which students.",
+      "partial": "Says no but gives no reason.",
+      "incorrect": "Says yes.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 1 (answer not printed; the graph shows how many, not who)"
+      }
+    },
+    {
+      "id": "r_pr_4",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says one goes across and one goes up and down, and the scale is at the bottom or the side. The data are the same.",
+      "partial": "Says only one of the differences.",
+      "incorrect": "Gives an answer that does not match.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2 (S: The first goes across, the second up and down; scale on the bottom or side)"
+      }
+    },
+    {
+      "id": "r_pr_5",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "how tall they are",
+          "tall",
+          "height",
+          "how tall"
+        ]
+      },
+      "correct": "Says how tall they are.",
+      "partial": null,
+      "incorrect": "Says another answer.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2 (S: We'll compare how tall the bars are instead of how long they are)"
+      }
+    },
+    {
+      "id": "r_pr_6",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "0",
+          "zero"
+        ]
+      },
+      "correct": "Says 0.",
+      "partial": null,
+      "incorrect": "Says another number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2 (the beginning of the scale is 0, not 1)"
+      }
+    },
+    {
+      "id": "r_pr_7",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "1",
+          "one"
+        ]
+      },
+      "correct": "Says 1.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development Part 2 (the space from the beginning of the bar to the first line represents a count of 1)"
+      }
+    },
+    {
+      "id": "r_pr_8",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says so the reader knows what the graph shows and how to read the bars.",
+      "partial": "Says it is important but not why.",
+      "incorrect": "Gives an answer that does not match.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (no answer printed)"
+      }
+    },
+    {
+      "id": "r_pr_9",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says no, as long as it is labeled and starts at 0.",
+      "partial": "Says no but gives no reason.",
+      "incorrect": "Says yes, it changes the data.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (no answer printed; horizontal and vertical graphs show the same data)"
+      }
+    },
+    {
+      "id": "r_pr_10",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "subtraction",
+          "subtract",
+          "minus"
+        ]
+      },
+      "correct": "Says subtraction.",
+      "partial": null,
+      "incorrect": "Says another operation.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (no answer printed; subtraction)"
+      }
+    },
+    {
+      "id": "r_pr_11",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says one thing, one animal or one unit. It does not always have to be one.",
+      "partial": "Says one thing but not that it can change.",
+      "incorrect": "Gives an answer that does not match.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "source",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (One thing. One animal. One unit.)"
+      }
+    },
+    {
+      "id": "r_pr_12",
+      "answer_key": {
+        "mode": "open"
+      },
+      "correct": "Says they show the data so we can see and compare the groups easily.",
+      "partial": "Says they help but not how.",
+      "incorrect": "Gives an answer that does not match.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (no answer printed)"
+      }
+    },
+    {
+      "id": "r_ps_1",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "5",
+          "five"
+        ]
+      },
+      "correct": "Says 5.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1(a) (answer is in the table)"
+      }
+    },
+    {
+      "id": "r_ps_2",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "5",
+          "five"
+        ]
+      },
+      "correct": "Says 5.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1(b) (12 - 7 = 5; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_3",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "spiders",
+          "spider",
+          "the spiders"
+        ]
+      },
+      "correct": "Says spiders.",
+      "partial": null,
+      "incorrect": "Says another answer.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1(c) (7 + 7 = 14; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_4",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "38",
+          "thirty-eight"
+        ]
+      },
+      "correct": "Says 38.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1(d) (5 + 14 + 12 + 7 = 38; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_5",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "14",
+          "fourteen"
+        ]
+      },
+      "correct": "Says 14.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 1(e) (19 - 5 = 14; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_6",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "7",
+          "seven"
+        ]
+      },
+      "correct": "Says 7.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 2 (15 - 8 = 7; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_7",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "6",
+          "six"
+        ]
+      },
+      "correct": "Says 6.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 2 (13 - 7 = 6; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_8",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "12",
+          "twelve"
+        ]
+      },
+      "correct": "Says 12.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set 2 (20 - 8 = 12; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_9",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "3",
+          "three"
+        ]
+      },
+      "correct": "Says 3.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 1 (17 - 14 = 3; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_10",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "36",
+          "thirty-six"
+        ]
+      },
+      "correct": "Says 36.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 1 (31 + 5 = 36; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_11",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "39",
+          "thirty-nine"
+        ]
+      },
+      "correct": "Says 39.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 2 (13 + 11 + 7 + 8 = 39; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_12",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "17",
+          "seventeen"
+        ]
+      },
+      "correct": "Says 17.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 2 (24 - 7 = 17; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_13",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "9",
+          "nine"
+        ]
+      },
+      "correct": "Says 9.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 2 (24 - 15 = 9; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_14",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "8",
+          "eight"
+        ]
+      },
+      "correct": "Says 8.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 3 (14 - 6 = 8; answer not printed)"
+      }
+    },
+    {
+      "id": "r_ps_15",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "4",
+          "four"
+        ]
+      },
+      "correct": "Says 4.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Homework 3 (13 - 9 = 4; answer not printed)"
+      }
+    },
+    {
+      "id": "r_sp_a1",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "10",
+          "ten"
+        ]
+      },
+      "correct": "Says 10.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 1 (no answer printed; 0, 5, __)"
+      }
+    },
+    {
+      "id": "r_sp_a4",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "25",
+          "twenty-five"
+        ]
+      },
+      "correct": "Says 25.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 4 (no answer printed; 15, 20, __)"
+      }
+    },
+    {
+      "id": "r_sp_a10",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "40",
+          "forty"
+        ]
+      },
+      "correct": "Says 40.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 10 (no answer printed; 50, 45, __)"
+      }
+    },
+    {
+      "id": "r_sp_a12",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "30",
+          "thirty"
+        ]
+      },
+      "correct": "Says 30.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 12 (no answer printed; 40, 35, __)"
+      }
+    },
+    {
+      "id": "r_sp_a18",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "5",
+          "five"
+        ]
+      },
+      "correct": "Says 5.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 18 (no answer printed; 0, __, 10)"
+      }
+    },
+    {
+      "id": "r_sp_a20",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "10",
+          "ten"
+        ]
+      },
+      "correct": "Says 10.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 20 (no answer printed; 5, __, 15)"
+      }
+    },
+    {
+      "id": "r_sp_a23",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "40",
+          "forty"
+        ]
+      },
+      "correct": "Says 40.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 23 (no answer printed; 35, __, 45)"
+      }
+    },
+    {
+      "id": "r_sp_a26",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "15",
+          "fifteen"
+        ]
+      },
+      "correct": "Says 15.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 26 (no answer printed; 20, __, 10)"
+      }
+    },
+    {
+      "id": "r_sp_a30",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "5",
+          "five"
+        ]
+      },
+      "correct": "Says 5.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 30 (no answer printed; 10, __, 0)"
+      }
+    },
+    {
+      "id": "r_sp_a34",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "15",
+          "fifteen"
+        ]
+      },
+      "correct": "Says 15.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 34 (no answer printed; __, 10, 5)"
+      }
+    },
+    {
+      "id": "r_sp_a35",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "40",
+          "forty"
+        ]
+      },
+      "correct": "Says 40.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 35 (no answer printed; __, 35, 30)"
+      }
+    },
+    {
+      "id": "r_sp_a40",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "60",
+          "sixty"
+        ]
+      },
+      "correct": "Says 60.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 40 (no answer printed; 50, 55, __)"
+      }
+    },
+    {
+      "id": "r_sp_a42",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "60",
+          "sixty"
+        ]
+      },
+      "correct": "Says 60.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 42 (no answer printed; 65, __, 55)"
+      }
+    },
+    {
+      "id": "r_sp_a44",
+      "answer_key": {
+        "mode": "exact",
+        "accept": [
+          "70",
+          "seventy"
+        ]
+      },
+      "correct": "Says 70.",
+      "partial": null,
+      "incorrect": "Says any other number.",
+      "unclear": "No answer that can be understood.",
+      "misconception_ids": [],
+      "origin": "derived",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Sprint A item 44 (no answer printed; 60, 65, __)"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "id": "h_scale",
+      "level": 1,
+      "text": "Look at the scale. Count the boxes or read the number at the end of the bar.",
+      "origin": "adapted",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development (read the scale)"
+      }
+    },
+    {
+      "id": "h_subtract",
+      "level": 2,
+      "text": "To compare two groups, subtract the smaller number from the larger number.",
+      "origin": "adapted",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Student Debrief (what operation did you use?)"
+      }
+    },
+    {
+      "id": "h_add_groups",
+      "level": 2,
+      "text": "Add the groups first. Then compare.",
+      "origin": "adapted",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Problem Set (pairs of categories)"
+      }
+    },
+    {
+      "id": "h_sp_five",
+      "level": 1,
+      "text": "Count by fives. Say the next or the missing number.",
+      "origin": "generated"
+    },
+    {
+      "id": "h_coin",
+      "level": 1,
+      "text": "A quarter is a big silver coin. It is worth more than a dime.",
+      "origin": "generated"
+    }
+  ],
+  "misconceptions": [],
+  "assets_required": [
+    {
+      "asset_id": "a_bar_graph",
+      "status": "not_available",
+      "kind": "interactive_widget",
+      "recommended_method": "code_rendered_widget",
+      "diffusion_suitable": "no",
+      "why_this_method": "Exact bar lengths, scale numbers and labels need exact behaviour. Diffusion cannot count.",
+      "description": "A bar graph with a title, labels and a number scale starting at 0. It can be horizontal or vertical.",
+      "must_show_exactly": [
+        "Bar length matches the count on the scale",
+        "Scale starts at 0 and counts by ones",
+        "Labels in the same order as the table",
+        "Turning the graph keeps the data"
+      ],
+      "states_or_frames": [
+        "Our Birthdays by season (horizontal)",
+        "Favorite Books (vertical)",
+        "Alicia's bugs",
+        "O'Brien's farm animals",
+        "Jeremy's bugs",
+        "reptiles at the zoo",
+        "underwater animals"
+      ],
+      "interaction": "Tutor sets the title, categories and counts from the stimulus. Child can color boxes. Child answers by voice or typing.",
+      "alt_text": "A bar graph with a number scale.",
+      "used_by": [
+        "ex_birthdays",
+        "ex_bugs",
+        "exp_comparison",
+        "exp_horizontal_vertical",
+        "exp_scale_zero",
+        "exp_title_labels_scale",
+        "exp_unit_box",
+        "q_pr_1",
+        "q_pr_10",
+        "q_pr_11",
+        "q_pr_12",
+        "q_pr_2",
+        "q_pr_3",
+        "q_pr_4",
+        "q_pr_5",
+        "q_pr_6",
+        "q_pr_7",
+        "q_pr_8",
+        "q_pr_9",
+        "q_ps_1",
+        "q_ps_10",
+        "q_ps_11",
+        "q_ps_12",
+        "q_ps_13",
+        "q_ps_14",
+        "q_ps_15",
+        "q_ps_2",
+        "q_ps_3",
+        "q_ps_4",
+        "q_ps_5",
+        "q_ps_6",
+        "q_ps_7",
+        "q_ps_8",
+        "q_ps_9"
+      ],
+      "generation_caption": "Simple bar graph with a number scale and colored bars, plain white background. [Build by code]"
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Give the graph its table title and put the category labels in table order.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "label_graph"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_label_graph",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "set_graph_labels",
+        "table": {
+          "title": "Garden bugs",
+          "labels": [
+            "beetles",
+            "butterflies",
+            "bees",
+            "ants"
+          ],
+          "counts": [
+            5,
+            14,
+            12,
+            7
+          ]
+        },
+        "style": "bar graph",
+        "direction": "up"
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Give the graph its table title and put the category labels in table order.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "label_graph"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_label_graph_support",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "set_graph_labels",
+        "table": {
+          "title": "Garden bugs",
+          "labels": [
+            "beetles",
+            "butterflies",
+            "bees",
+            "ants"
+          ],
+          "counts": [
+            8,
+            3,
+            6,
+            5
+          ]
+        },
+        "style": "bar graph",
+        "direction": "across"
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Label every tick from zero in equal one-unit steps.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "label_the_scale"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_label_the_scale",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "label_bar_scale",
+        "intervals": 14,
+        "direction": "up",
+        "step_note": 1
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Label every tick from zero in equal one-unit steps.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "label_the_scale"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_label_the_scale_support",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "label_bar_scale",
+        "intervals": 8,
+        "direction": "across",
+        "step_note": 1
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Place the correct contiguous marks in each graph band from the starting line.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "fill_graph_from_table"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_fill_graph_from_table",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "fill_unit_graph",
+        "table": {
+          "title": "Garden bugs",
+          "labels": [
+            "beetles",
+            "butterflies",
+            "bees",
+            "ants"
+          ],
+          "counts": [
+            5,
+            14,
+            12,
+            7
+          ]
+        },
+        "style": "bar graph",
+        "direction": "up",
+        "axis_cells": 15
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 2 model for Place the correct contiguous marks in each graph band from the starting line.",
+      "model_contract": "grade2-math-model-1.0",
+      "used_by": [
+        "fill_graph_from_table"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_fill_graph_from_table_support",
+      "model": {
+        "contract": "grade2-math-model-1.0",
+        "type": "fill_unit_graph",
+        "table": {
+          "title": "Book choices",
+          "labels": [
+            "animals",
+            "space",
+            "trains",
+            "music"
+          ],
+          "counts": [
+            6,
+            3,
+            1,
+            4
+          ]
+        },
+        "style": "bar graph",
+        "direction": "across",
+        "axis_cells": 7
+      }
+    }
+  ],
+  "activities_not_tutorable": [
+    {
+      "id": "na_sprint",
+      "name": "Sprint: Skip-Counting by 5 (timed Sprint A and B)",
+      "reason": "Timed paper race with 44 items per sheet. The items are used as questions. The race cannot run on a screen.",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Sprint"
+      }
+    },
+    {
+      "id": "na_coin_drop",
+      "name": "Coin Drop with real coins",
+      "reason": "Needs a teacher, real coins and a can. Only the coin name and value questions are used.",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Fluency: Coin Drop"
+      }
+    },
+    {
+      "id": "na_survey",
+      "name": "Class survey of birthdays and favorite books; draw the graphs",
+      "reason": "Needs a class and paper. The class data are not in the .md. The widget replaces the viewing part. Drawing cannot be checked by a voice or text tutor.",
+      "source_ref": {
+        "src": "src1",
+        "page": "n/a",
+        "section": "Concept Development; Problem Set"
+      }
+    }
+  ],
+  "review_flags": [
+    {
+      "id": "f1",
+      "severity": "high",
+      "item": "review_status",
+      "issue": "Card is a DRAFT made by an AI. Not reviewed. Needs the content review in the pipeline doc before publishing."
+    },
+    {
+      "id": "f2",
+      "severity": "high",
+      "item": "license",
+      "issue": "Source is CC BY-NC-SA 3.0. Cards made from it must keep attribution to Great Minds, stay non-commercial, and share under the same license. Check this before any paid deployment."
+    },
+    {
+      "id": "f3",
+      "severity": "high",
+      "item": "all visuals",
+      "issue": "Diffusion cannot be trusted for counts. Use code-rendered visuals for anything with exact numbers, and have a person check each visual against the answer key."
+    },
+    {
+      "id": "f4",
+      "severity": "medium",
+      "item": "source_refs / page",
+      "issue": "The source is a .md export with no page numbers and no 'derived from' footer. Page is n/a and section names are used. source_version is unknown. Add both from the PDF."
+    },
+    {
+      "id": "f5",
+      "severity": "medium",
+      "item": "Wording",
+      "issue": "The source is a teacher script for a 60-minute class with objects and partners. All child-facing text was rewritten for a screen. Needs age-appropriate wording review."
+    },
+    {
+      "id": "f6",
+      "severity": "medium",
+      "item": "assets_required",
+      "issue": "All 1 assets are marked not_available (a_bar_graph). Each has a visual spec. Items that use them cannot launch until the asset exists."
+    },
+    {
+      "id": "f7",
+      "severity": "medium",
+      "item": "standards",
+      "issue": "Only the standard codes printed in the fluency lines of this file are listed. The main standard for this lesson is not printed in the .md. Add it from the PDF."
+    },
+    {
+      "id": "f8",
+      "severity": "high",
+      "item": "Application Problem",
+      "issue": "The bar graph of Ms. Anderson's zoo votes (Komodo dragons, koala bears, snow leopards) is a picture and is not in the .md. Its questions were not made. Needs the PDF."
+    },
+    {
+      "id": "f9",
+      "severity": "medium",
+      "item": "Problem Set and Homework",
+      "issue": "The tables are in the .md. The graphs to draw are not. Question numbers follow the printed order. Check against the PDF."
+    },
+    {
+      "id": "f10",
+      "severity": "medium",
+      "item": "Sprint A item numbers",
+      "issue": "The .md table has no printed item numbers. Items 1 to 22 are the left column and 23 to 44 the right column. Check against the PDF."
+    },
+    {
+      "id": "f11",
+      "severity": "medium",
+      "item": "Sprint items used and left out",
+      "issue": "Used Sprint A items 1, 4, 10, 12, 18, 20, 23, 26, 30, 34, 35, 40, 42, 44. Patterns: count up, count down and a missing middle or first number. Sprint B was not used."
+    },
+    {
+      "id": "f12",
+      "severity": "medium",
+      "item": "q_pk_3",
+      "issue": "Generated question. The source says to drop in a quarter and some pennies but gives no numbers. The numbers are chosen."
+    },
+    {
+      "id": "f13",
+      "severity": "medium",
+      "item": "Class data",
+      "issue": "Our Birthdays and Favorite Books are class surveys. Counts are not in the .md. No data questions were made for them."
+    },
+    {
+      "id": "f14",
+      "severity": "medium",
+      "item": "prerequisite_ids",
+      "issue": "ext_g2_skip_count_by_5 is a prerequisite card that does not exist yet."
+    },
+    {
+      "id": "f15",
+      "severity": "medium",
+      "item": "misconceptions",
+      "issue": "The source states no misconception for this lesson. None added."
+    },
+    {
+      "id": "f16",
+      "severity": "medium",
+      "item": "h_sp_five, h_coin",
+      "issue": "Generated hints. No hint is in the source for these tasks. Need review."
+    }
+  ],
+  "visual_generation_rules": [
+    "Diffusion cannot count reliably. Any picture where an exact number of objects matters must be built by code (SVG or widget) or drawn by an artist.",
+    "Diffusion is allowed only for: style or background art, and single icons (one ball, one pencil, one leaf, one character) that code then tiles to the exact count.",
+    "Every visual must be checked by a person: the count shown must equal the stimulus in the question and the rubric answer key.",
+    "Animations are described as frames with exact counts per frame, so they can be built or generated and then checked frame by frame.",
+    "Visual explanations are valid only when the asset exists (pipeline doc, Planner rules)."
+  ],
+  "extensions_beyond_pipeline_doc": [
+    "schema_version",
+    "grade",
+    "subject",
+    "standards",
+    "misconceptions",
+    "assets_required",
+    "activities_not_tutorable",
+    "review_flags",
+    "origin (per item)",
+    "visual_generation_rules",
+    "assets_required.* visual spec fields",
+    "assets_required.*.generation_caption"
+  ],
+  "language_profile": {
+    "policy_id": "young-learners-eal-1.0",
+    "supported_grade": 2,
+    "language": "English",
+    "sentence_word_review_threshold": 18,
+    "not_a_developmental_norm": true,
+    "profile_id": "grade2-math-eal-1.0"
+  },
+  "prior_learning": [
+    {
+      "id": "readiness_1",
+      "description": "Read a table and place zero on a number line.",
+      "evidence_status": "external_unassessed"
+    },
+    {
+      "id": "readiness_2",
+      "description": "Read a one-unit bar scale.",
+      "evidence_status": "external_unassessed"
+    }
+  ],
+  "lesson_boundaries": {
+    "number_and_content_scope": "Draw labelled bar graphs in either orientation from a table.",
+    "assumed_skills": [
+      "Read a table and place zero on a number line.",
+      "Read a one-unit bar scale."
+    ],
+    "if_readiness_missing": "Record external readiness as unassessed. Use the approved lesson demonstrations and checkpoints.",
+    "out_of_scope": [
+      "Do not infer an unshown strategy, retained learning, or English comprehension from a final number.",
+      "Use one unit per picture. Use the exact stated scale for each bar graph."
+    ]
+  },
+  "vocabulary": [
+    {
+      "term": "title",
+      "child_friendly_meaning": "The name above a graph."
+    },
+    {
+      "term": "scale",
+      "child_friendly_meaning": "The numbers that tell the value at each line."
+    }
+  ],
+  "script_agent_brief": {
+    "format_version": "math-adaptive-teaching-1.0",
+    "main_focus": "Draw a bar graph to represent a given data set.",
+    "opening_invitation": "Let’s build a bar graph from a table.",
+    "read_order": [
+      "lesson_boundaries",
+      "learning_outcomes",
+      "vocabulary",
+      "essential_math",
+      "teaching_sequence",
+      "assessment_checkpoints",
+      "objective.recap_text"
+    ],
+    "delivery_rules": [
+      "Use the ordered visual beats and their protected lines. Introduce maths words with the visible example.",
+      "Prepare all teaching and all authored branches before play. Let the runtime choose the active branch.",
+      "Ask only the matching assessment card's active response slot after its checkpoint. Never invent a question or score.",
+      "Use child-paced waiting. Keep the visual model stable and wait for actual display and action receipts."
+    ]
+  },
+  "essential_math": {
+    "statements_to_preserve": [
+      "The title tells what the graph is about.",
+      "Each category gets its own label. Follow the order in the table.",
+      "Now each label has its own space for the data.",
+      "This number line is the graph scale. It starts at zero.",
+      "Each space is worth 1. Count the spaces as you go.",
+      "Write the numbers on the lines after each space.",
+      "The scale starts at zero. Each box counts as one bug.",
+      "The table shows 5 bugs for beetles. We fill 5 boxes.",
+      "Fill the other bars from zero. Keep the boxes touching."
+    ],
+    "rewrite_rule": "Keep each mathematical line unchanged. Preserve the numbers, units and order of the worked steps."
+  },
+  "learning_outcomes": [
+    {
+      "id": "lo_label_graph",
+      "description": "Give the graph its table title and put the category labels in table order.",
+      "required": true,
+      "evidence_needed": "Two fresh independent checks after this teaching. Interpret only the recorded response slots."
+    },
+    {
+      "id": "lo_label_the_scale",
+      "description": "Label every tick from zero in equal one-unit steps.",
+      "required": true,
+      "evidence_needed": "Two fresh independent checks after this teaching. Interpret only the recorded response slots."
+    },
+    {
+      "id": "lo_fill_graph_from_table",
+      "description": "Place the correct contiguous marks in each graph band from the starting line.",
+      "required": true,
+      "evidence_needed": "Two fresh independent checks after this teaching. Interpret only the recorded response slots."
+    }
+  ],
+  "teaching_sequence": [
+    {
+      "id": "label_graph",
+      "learning_outcome_ref": "lo_label_graph",
+      "learning_target": "Give the graph its table title and put the category labels in table order.",
+      "teaching_refs": [
+        "exp_title_labels_scale",
+        "exp_horizontal_vertical",
+        "ex_birthdays"
+      ],
+      "visual_states": [
+        {
+          "asset_id": "adaptive_model_label_graph",
+          "required_state": "Show the exact starting model with 0 completed worked steps.",
+          "model": {
+            "contract": "grade2-math-model-1.0",
+            "type": "set_graph_labels",
+            "table": {
+              "title": "Garden bugs",
+              "labels": [
+                "beetles",
+                "butterflies",
+                "bees",
+                "ants"
+              ],
+              "counts": [
+                5,
+                14,
+                12,
+                7
+              ]
+            },
+            "style": "bar graph",
+            "direction": "up"
+          },
+          "completed_actions": []
+        }
+      ],
+      "demonstration_actions": [
+        {
+          "op": "show_graph_title",
+          "title": "Garden bugs"
+        },
+        {
+          "op": "copy_table_labels",
+          "labels": [
+            "beetles",
+            "butterflies",
+            "bees",
+            "ants"
+          ],
+          "direction": "up"
+        },
+        {
+          "op": "trace_graph_bands",
+          "labels": [
+            "beetles",
+            "butterflies",
+            "bees",
+            "ants"
+          ]
+        }
+      ],
+      "suggested_child_facing_lines": [
+        "The title tells what the graph is about.",
+        "Each category gets its own label. Follow the order in the table.",
+        "Now each label has its own space for the data."
+      ],
+      "presentation_beats": [
+        {
+          "id": "label_graph_beat_1",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_graph",
+              "required_state": "Show the exact starting model with 0 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "set_graph_labels",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up"
+              },
+              "completed_actions": []
+            }
+          ],
+          "actions": [
+            {
+              "op": "show_graph_title",
+              "title": "Garden bugs"
+            }
+          ],
+          "speech": [
+            "The title tells what the graph is about."
+          ],
+          "terms_introduced": [
+            "title"
+          ]
+        },
+        {
+          "id": "label_graph_beat_2",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_graph",
+              "required_state": "Show the exact starting model with 1 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "set_graph_labels",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up"
+              },
+              "completed_actions": [
+                {
+                  "op": "show_graph_title",
+                  "title": "Garden bugs"
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "copy_table_labels",
+              "labels": [
+                "beetles",
+                "butterflies",
+                "bees",
+                "ants"
+              ],
+              "direction": "up"
+            }
+          ],
+          "speech": [
+            "Each category gets its own label. Follow the order in the table."
+          ],
+          "terms_introduced": []
+        },
+        {
+          "id": "label_graph_beat_3",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_graph",
+              "required_state": "Show the exact starting model with 2 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "set_graph_labels",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up"
+              },
+              "completed_actions": [
+                {
+                  "op": "show_graph_title",
+                  "title": "Garden bugs"
+                },
+                {
+                  "op": "copy_table_labels",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "direction": "up"
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "trace_graph_bands",
+              "labels": [
+                "beetles",
+                "butterflies",
+                "bees",
+                "ants"
+              ]
+            }
+          ],
+          "speech": [
+            "Now each label has its own space for the data."
+          ],
+          "terms_introduced": []
+        }
+      ],
+      "essential_connection": "Give the graph its table title and put the category labels in table order.",
+      "prevent_confusion": "The learner may swap two category labels while copying the table.",
+      "optional_extension": false,
+      "completion_rule": "Wait for the last ordered beat to be delivered before assessment."
+    },
+    {
+      "id": "label_the_scale",
+      "learning_outcome_ref": "lo_label_the_scale",
+      "learning_target": "Label every tick from zero in equal one-unit steps.",
+      "teaching_refs": [
+        "exp_title_labels_scale",
+        "exp_scale_zero",
+        "exp_horizontal_vertical",
+        "ex_bugs"
+      ],
+      "visual_states": [
+        {
+          "asset_id": "adaptive_model_label_the_scale",
+          "required_state": "Show the exact starting model with 0 completed worked steps.",
+          "model": {
+            "contract": "grade2-math-model-1.0",
+            "type": "label_bar_scale",
+            "intervals": 14,
+            "direction": "up",
+            "step_note": 1
+          },
+          "completed_actions": []
+        }
+      ],
+      "demonstration_actions": [
+        {
+          "op": "label_scale_tick",
+          "position": 0,
+          "value": 0
+        },
+        {
+          "op": "highlight_scale_interval",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "op": "label_graph_scale",
+          "ticks": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "suggested_child_facing_lines": [
+        "This number line is the graph scale. It starts at zero.",
+        "Each space is worth 1. Count the spaces as you go.",
+        "Write the numbers on the lines after each space."
+      ],
+      "presentation_beats": [
+        {
+          "id": "label_the_scale_beat_1",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_the_scale",
+              "required_state": "Show the exact starting model with 0 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "label_bar_scale",
+                "intervals": 14,
+                "direction": "up",
+                "step_note": 1
+              },
+              "completed_actions": []
+            }
+          ],
+          "actions": [
+            {
+              "op": "label_scale_tick",
+              "position": 0,
+              "value": 0
+            }
+          ],
+          "speech": [
+            "This number line is the graph scale. It starts at zero."
+          ],
+          "terms_introduced": [
+            "scale"
+          ]
+        },
+        {
+          "id": "label_the_scale_beat_2",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_the_scale",
+              "required_state": "Show the exact starting model with 1 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "label_bar_scale",
+                "intervals": 14,
+                "direction": "up",
+                "step_note": 1
+              },
+              "completed_actions": [
+                {
+                  "op": "label_scale_tick",
+                  "position": 0,
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "highlight_scale_interval",
+              "start": 0,
+              "end": 1
+            }
+          ],
+          "speech": [
+            "Each space is worth 1. Count the spaces as you go."
+          ],
+          "terms_introduced": []
+        },
+        {
+          "id": "label_the_scale_beat_3",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_label_the_scale",
+              "required_state": "Show the exact starting model with 2 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "label_bar_scale",
+                "intervals": 14,
+                "direction": "up",
+                "step_note": 1
+              },
+              "completed_actions": [
+                {
+                  "op": "label_scale_tick",
+                  "position": 0,
+                  "value": 0
+                },
+                {
+                  "op": "highlight_scale_interval",
+                  "start": 0,
+                  "end": 1
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "label_graph_scale",
+              "ticks": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          ],
+          "speech": [
+            "Write the numbers on the lines after each space."
+          ],
+          "terms_introduced": []
+        }
+      ],
+      "essential_connection": "Label every tick from zero in equal one-unit steps.",
+      "prevent_confusion": "The learner may begin labelling the scale at one.",
+      "optional_extension": false,
+      "completion_rule": "Wait for the last ordered beat to be delivered before assessment."
+    },
+    {
+      "id": "fill_graph_from_table",
+      "learning_outcome_ref": "lo_fill_graph_from_table",
+      "learning_target": "Place the correct contiguous marks in each graph band from the starting line.",
+      "teaching_refs": [
+        "exp_title_labels_scale",
+        "exp_horizontal_vertical",
+        "exp_scale_zero",
+        "exp_unit_box",
+        "ex_bugs"
+      ],
+      "visual_states": [
+        {
+          "asset_id": "adaptive_model_fill_graph_from_table",
+          "required_state": "Show the exact starting model with 0 completed worked steps.",
+          "model": {
+            "contract": "grade2-math-model-1.0",
+            "type": "fill_unit_graph",
+            "table": {
+              "title": "Garden bugs",
+              "labels": [
+                "beetles",
+                "butterflies",
+                "bees",
+                "ants"
+              ],
+              "counts": [
+                5,
+                14,
+                12,
+                7
+              ]
+            },
+            "style": "bar graph",
+            "direction": "up",
+            "axis_cells": 15
+          },
+          "completed_actions": []
+        }
+      ],
+      "demonstration_actions": [
+        {
+          "op": "show_graph_unit",
+          "style": "bar graph",
+          "unit": "bug",
+          "value": 1
+        },
+        {
+          "op": "fill_graph_band",
+          "label": "beetles",
+          "cells": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "op": "fill_graph_bands",
+          "cells": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        }
+      ],
+      "suggested_child_facing_lines": [
+        "The scale starts at zero. Each box counts as one bug.",
+        "The table shows 5 bugs for beetles. We fill 5 boxes.",
+        "Fill the other bars from zero. Keep the boxes touching."
+      ],
+      "presentation_beats": [
+        {
+          "id": "fill_graph_from_table_beat_1",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_fill_graph_from_table",
+              "required_state": "Show the exact starting model with 0 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "fill_unit_graph",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up",
+                "axis_cells": 15
+              },
+              "completed_actions": []
+            }
+          ],
+          "actions": [
+            {
+              "op": "show_graph_unit",
+              "style": "bar graph",
+              "unit": "bug",
+              "value": 1
+            }
+          ],
+          "speech": [
+            "The scale starts at zero. Each box counts as one bug."
+          ],
+          "terms_introduced": [
+            "scale"
+          ]
+        },
+        {
+          "id": "fill_graph_from_table_beat_2",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_fill_graph_from_table",
+              "required_state": "Show the exact starting model with 1 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "fill_unit_graph",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up",
+                "axis_cells": 15
+              },
+              "completed_actions": [
+                {
+                  "op": "show_graph_unit",
+                  "style": "bar graph",
+                  "unit": "bug",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "fill_graph_band",
+              "label": "beetles",
+              "cells": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ],
+          "speech": [
+            "The table shows 5 bugs for beetles. We fill 5 boxes."
+          ],
+          "terms_introduced": []
+        },
+        {
+          "id": "fill_graph_from_table_beat_3",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_fill_graph_from_table",
+              "required_state": "Show the exact starting model with 2 completed worked steps.",
+              "model": {
+                "contract": "grade2-math-model-1.0",
+                "type": "fill_unit_graph",
+                "table": {
+                  "title": "Garden bugs",
+                  "labels": [
+                    "beetles",
+                    "butterflies",
+                    "bees",
+                    "ants"
+                  ],
+                  "counts": [
+                    5,
+                    14,
+                    12,
+                    7
+                  ]
+                },
+                "style": "bar graph",
+                "direction": "up",
+                "axis_cells": 15
+              },
+              "completed_actions": [
+                {
+                  "op": "show_graph_unit",
+                  "style": "bar graph",
+                  "unit": "bug",
+                  "value": 1
+                },
+                {
+                  "op": "fill_graph_band",
+                  "label": "beetles",
+                  "cells": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "fill_graph_bands",
+              "cells": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              ]
+            }
+          ],
+          "speech": [
+            "Fill the other bars from zero. Keep the boxes touching."
+          ],
+          "terms_introduced": []
+        }
+      ],
+      "essential_connection": "Place the correct contiguous marks in each graph band from the starting line.",
+      "prevent_confusion": "The learner may show the right number of marks one space away from the start.",
+      "optional_extension": false,
+      "completion_rule": "Wait for the last ordered beat to be delivered before assessment."
+    }
+  ],
+  "assessment_checkpoints": [
+    {
+      "id": "after_label_graph",
+      "after_step_id": "label_graph",
+      "taught_outcome_refs": [
+        "lo_label_graph"
+      ],
+      "assessment_question_ids": [
+        "aq_label_graph_entry"
+      ],
+      "handoff_rule": "Ask only the runtime-selected active slot."
+    },
+    {
+      "id": "after_label_the_scale",
+      "after_step_id": "label_the_scale",
+      "taught_outcome_refs": [
+        "lo_label_the_scale"
+      ],
+      "assessment_question_ids": [
+        "aq_label_the_scale_entry"
+      ],
+      "handoff_rule": "Ask only the runtime-selected active slot."
+    },
+    {
+      "id": "after_fill_graph_from_table",
+      "after_step_id": "fill_graph_from_table",
+      "taught_outcome_refs": [
+        "lo_fill_graph_from_table"
+      ],
+      "assessment_question_ids": [
+        "aq_fill_graph_from_table_entry"
+      ],
+      "handoff_rule": "Ask only the runtime-selected active slot."
+    }
+  ],
+  "teaching_review": {
+    "revision_date": "2026-12-02",
+    "status": "editorially_revised_draft",
+    "source_fidelity": "Source teaching references and original question, rubric and hint banks retained.",
+    "educational_review": "Teacher review and learner usability pending."
+  }
+}

@@ -1,0 +1,1031 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 4,
+  "status": "draft",
+  "subject": "english",
+  "grade": 1,
+  "assessment_card_id": "english_g1_m1_l2_letter_sounds.assessment.v4",
+  "linked_concept": {
+    "id": "english_g1_m1_l2_letter_sounds",
+    "card_version": 2,
+    "sha256": "878f0d2f6b609e2a20f82914e1e4bd08e69ca5ccfab70c52d68e37fbbcbb62c8"
+  },
+  "checkpoint_id": "english_g1_m1_l2_letter_sounds_check",
+  "after_beat_id": "listen_n",
+  "skill_type": "pronunciation",
+  "measures": "A reviewer hears the actual sound the child makes for each shown letter and distinguishes it from the letter name.",
+  "does_not_establish": [
+    "Letter-name fluency",
+    "The sounds of other letters",
+    "Spelling",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Recognise the letter shapes for s and n.",
+      "if_unverified": "Show and point to each target letter during the first teaching beat for that letter. Keep orientation unscored."
+    }
+  ],
+  "evidence_coverage": "Require both /s/ and /n/ before reporting coverage of both sounds. New words are fresh contexts for the same two sounds.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [
+      {
+        "id": "model_sound_s",
+        "target": "/s/",
+        "locator": "assets/sun-first-sound-reviewed.wav",
+        "status": "missing",
+        "requires_human_approval": true
+      },
+      {
+        "id": "model_sound_n",
+        "target": "/n/",
+        "locator": "assets/nest-first-sound-reviewed.wav",
+        "status": "missing",
+        "requires_human_approval": true
+      }
+    ],
+    "access_conditions": [
+      "Verified /s/ and /n/ audio models",
+      "Reviewer of the child's actual response"
+    ],
+    "mode_evidence": [
+      "spoken_human_review"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "name_for_sound",
+      "observed_response_pattern": "Says the name ess when the sound for s is requested.",
+      "possible_explanation": "The letter name and sound may be mixed up.",
+      "reteach_example_id": "s_sun",
+      "threshold": "Two distinct independent signatures for this sound, including a same-sound diagnostic."
+    },
+    {
+      "id": "name_for_sound_n",
+      "observed_response_pattern": "Says the name en when the sound for n is requested.",
+      "possible_explanation": "The child may give the letter name instead of the sound.",
+      "reteach_example_id": "n_nest",
+      "threshold": "Two distinct independent signatures for this sound, including a same-sound diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "s_sun",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [
+    "/s/",
+    "/n/"
+  ],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:sock",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "sock",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnose_same_sound",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:net",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "net",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnose_same_sound",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:seed",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "seed",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "initial_sound:sun",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "sun",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:sand",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "sand",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:nap",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "nap",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "initial_sound:sing",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "sing",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "initial_sound:nut",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "nut",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnose_same_sound",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "initial_sound:sit",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "sit",
+        "marked_index": 0,
+        "target": "s"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /s/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name ess instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_s",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "initial_sound:nod",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "nod",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support_n",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "initial_sound:nest",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "nest",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic_n",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "initial_sound:neck",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "neck",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic_n",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "initial_sound:nip",
+      "stimulus": {
+        "kind": "marked_initial",
+        "printed_word": "nip",
+        "marked_index": 0,
+        "target": "n"
+      },
+      "private_rubric": {
+        "kind": "human_review",
+        "criteria": [
+          "Hear production of the first consonant sound /n/ in the actual response.",
+          "Accept reasonable pronunciation variation that preserves the consonant identity.",
+          "An added vowel must be noted separately if it obscures the consonant."
+        ],
+        "error_signature": "The child says the letter name en instead of the sound.",
+        "allowed_outcomes": [
+          "meets_criteria",
+          "observed_error",
+          "unclear"
+        ],
+        "required_record": [
+          "reviewer_id",
+          "review_method",
+          "item_id",
+          "outcome",
+          "evidence_reference"
+        ]
+      },
+      "prompts": {
+        "spoken_human_review": "Say the sound of the marked letter."
+      },
+      "rephrase": {
+        "spoken_human_review": "Say the sound the marked letter makes."
+      },
+      "correct_feedback": "That is the sound of the marked letter.",
+      "worked_solution": [
+        {
+          "action": "play_reviewed_sound_model",
+          "asset_id": "model_sound_n",
+          "repeat_gate": true,
+          "speech": "Now try the sound you heard."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ],
+  "prior_readiness_handoff": {
+    "from_concept_id": "english_g1_m1_l1_alphabet_names",
+    "required_targets": [
+      "s",
+      "n"
+    ],
+    "prior_evidence_limit": "Use only the written letter forms actually observed in Lesson 1. Matching other pairs leaves s and n readiness unverified. Matching is separate from sound production.",
+    "if_unverified": "Show and point to each target letter during the first teaching beat for that letter. Keep orientation unscored.",
+    "if_prior_gap": "If the same learner has a valid unresolved Lesson 1 verdict, offer its matched-letter worked review and fresh visual checks first. Carry a remaining matching gap forward separately from pronunciation.",
+    "skill_type": "letter_recognition",
+    "capture_mode": "selection"
+  },
+  "diagnostic_selection": {
+    "route": "diagnose_same_sound",
+    "basis": "trigger_item_target",
+    "items_by_target": {
+      "s": [
+        "diagnostic",
+        "reserve_diagnostic"
+      ],
+      "n": [
+        "diagnostic_n",
+        "reserve_diagnostic_n"
+      ]
+    },
+    "on_exhausted": "insufficient_evidence"
+  },
+  "revision_examples_by_target": {
+    "s": "s_sun",
+    "n": "n_nest"
+  },
+  "support_selection": {
+    "basis": "latest_observed_error_item_target",
+    "fallback_item": "support",
+    "support_items_by_target": {
+      "s": "support",
+      "n": "support_n"
+    }
+  }
+}

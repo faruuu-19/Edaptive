@@ -1,0 +1,198 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l6_dictation_alphabet",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Write a letter you hear",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_9"
+  },
+  "skill": {
+    "type": "letter_name_dictation",
+    "outcome": "Hear a familiar letter name and produce the matching lowercase letter.",
+    "evidence": "After an approved recording names one letter, enter the exact lowercase form or show it in a reviewed written sample.",
+    "evidence_modes": [
+      "typed_text",
+      "written_work_human_review"
+    ],
+    "out_of_scope": [
+      "Sound production",
+      "Handwriting quality when typing",
+      "Whole words"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Match familiar capital and small letter forms.",
+      "if_unverified": "Show a familiar capital and small pair during warm-up. Keep the written answer hidden during the audio part of the independent check."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 7; src_book_07; english_g1_m1_l6_dictation_alphabet",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "letter_name",
+      "term": "letter name",
+      "child_meaning": "What we call a letter."
+    }
+  ],
+  "examples": [
+    {
+      "id": "m_example",
+      "text": "m",
+      "role": "model",
+      "explanation": "Play the name of M with the answer hidden; then show small m as this is guided practice.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "v_example",
+      "text": "v",
+      "role": "model",
+      "explanation": "Play the name of V with the answer hidden; then show small v as this is guided practice.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "writes_sound_word",
+      "observed_response_pattern": "Writes em as two letters after hearing the name of M.",
+      "possible_explanation": "The child may try to spell how the letter name sounds instead of writing its symbol.",
+      "reteach_example_id": "m_example"
+    }
+  ],
+  "assets": [
+    {
+      "id": "name_m",
+      "kind": "audio",
+      "locator": "assets/letter-name-m-reviewed.wav",
+      "status": "missing"
+    },
+    {
+      "id": "name_v",
+      "kind": "audio",
+      "locator": "assets/letter-name-v-reviewed.wav",
+      "status": "missing"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "get_ready",
+      "action": "explain",
+      "example_ids": [],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "Listen for one letter at a time."
+      ],
+      "fallback_speech": [
+        "Listen for one letter."
+      ]
+    },
+    {
+      "id": "listen_m",
+      "action": "play_audio",
+      "example_ids": [],
+      "asset_ids": [
+        "name_m"
+      ],
+      "introduces_terms": [
+        "letter_name"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "Think of the small letter you heard."
+      ],
+      "fallback_speech": [
+        "Think of the small letter."
+      ]
+    },
+    {
+      "id": "show_m",
+      "action": "show_text",
+      "example_ids": [
+        "m_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "letter_name"
+      ],
+      "speech": [
+        "You heard the name of the letter M.",
+        "Write just one letter. This is small m."
+      ],
+      "fallback_speech": [
+        "You heard the name of the letter M.",
+        "Write just one letter. This is small m."
+      ],
+      "protected_speech": [
+        "You heard the name of the letter M.",
+        "Write just one letter. This is small m."
+      ]
+    },
+    {
+      "id": "listen_v",
+      "action": "play_audio",
+      "example_ids": [],
+      "asset_ids": [
+        "name_v"
+      ],
+      "introduces_terms": [],
+      "uses_terms": [
+        "letter_name"
+      ],
+      "speech": [
+        "Think of the small letter you heard."
+      ],
+      "fallback_speech": [
+        "Think of the small letter."
+      ]
+    },
+    {
+      "id": "show_v",
+      "action": "show_text",
+      "example_ids": [
+        "v_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "letter_name"
+      ],
+      "speech": [
+        "You heard the name of the letter V.",
+        "Write just one letter. This is small v."
+      ],
+      "fallback_speech": [
+        "You heard the name of the letter V.",
+        "Write just one letter. This is small v."
+      ],
+      "protected_speech": [
+        "You heard the name of the letter V.",
+        "Write just one letter. This is small v."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l6_dictation_alphabet_check",
+    "after_beat_id": "show_v",
+    "skill_type": "letter_name_dictation",
+    "required_term_ids": [
+      "letter_name"
+    ]
+  },
+  "recap": [
+    "Listen to the whole letter name. Write the one letter it names."
+  ]
+}

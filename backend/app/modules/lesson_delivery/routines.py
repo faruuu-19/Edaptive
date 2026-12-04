@@ -48,12 +48,29 @@ def routine_snapshot(routine):
     )
 
 
-def math_slot(card, at, lead, required=None):
+SUBJECT_TITLES = {"math": "Maths", "science": "Science", "english": "English"}
+OTHER_SUBJECTS = ("science", "english")
+
+
+def subject_of(card):
+    return card.get("subject", "math")
+
+
+def runnable(cards):
+    """Lessons the app can run now: the runtime host marks the rest not deliverable."""
+    return [c for c in cards if c.get("deliverable", True)]
+
+
+def maths_only(cards):
+    return [c for c in runnable(cards) if subject_of(c) == "math"]
+
+
+def lesson_slot(subject, card, at, lead, required=None):
     slot = {
         "id": str(uuid.uuid4()),
         "kind": "unavailable",
-        "subject": "math",
-        "title": "Maths",
+        "subject": subject,
+        "title": SUBJECT_TITLES[subject],
         "start_ms": at,
         "end_ms": at + 20 * 60000,
         "status": "coming_soon",
@@ -67,8 +84,8 @@ def math_slot(card, at, lead, required=None):
             title=card["title"],
             concept_id=card["id"],
             card_version=card["card_version"],
-            module=int(card["id"].split("_")[2][1:]),
-            lesson=int(card["id"].split("_")[3][1:]),
+            module=card.get("module") or int(card["id"].split("_")[2][1:]),
+            lesson=card.get("lesson") or int(card["id"].split("_")[3][1:]),
             job_id=str(uuid.uuid4()),
             prepare_at_ms=at - lead * 60000,
             status="planned",
@@ -81,6 +98,35 @@ def math_slot(card, at, lead, required=None):
             },
         )
     return slot
+
+
+def math_slot(card, at, lead, required=None):
+    return lesson_slot("math", card, at, lead, required)
+
+
+def closed_concepts(db, student_id, household_id):
+    """Lessons already held (finished or left unfinished); they are never planned again."""
+    rows = db.scalars(
+        select(Timetable).where(Timetable.student_id == student_id, Timetable.household_id == household_id)
+    )
+    return {
+        s["concept_id"]
+        for row in rows
+        for s in row.state["slots"]
+        if s["kind"] == "lesson" and s["status"] in {"completed", "unfinished"}
+    }
+
+
+def next_in_subject(cards, subject, grade, closed):
+    """The first runnable lesson of a subject for this grade, in catalog order. Never another grade."""
+    return next(
+        (
+            c
+            for c in runnable(cards)
+            if subject_of(c) == subject and c.get("grade") == grade and c["id"] not in closed
+        ),
+        None,
+    )
 
 
 def add_break(slots, at):
@@ -132,9 +178,10 @@ def append_coming_soon(state):
     state["daily_layout_version"] = 2
 
 
-def make_timetable(db, routine, cards, start, required=None):
+def make_timetable(db, routine, cards, start, required=None, others=None):
+    """Maths first, then Science and English, each after a short break, then Physical class."""
     allow_drafts = os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") == "1"
-    lead = sum(c.get("recommended_prepare_minutes", 15) for c in cards)
+    lead = sum(c.get("recommended_prepare_minutes", 15) for c in cards) or 15
     at = start.timestamp() * 1000
     slots = []
     for i, card in enumerate(cards or [None]):
@@ -143,6 +190,25 @@ def make_timetable(db, routine, cards, start, required=None):
         slot = math_slot(card, at, lead, required)
         slots.append(slot)
         at = slot["end_ms"]
+    for subject in OTHER_SUBJECTS:
+        card = (others or {}).get(subject)
+        at = add_break(slots, at)
+        slot = lesson_slot(subject, card, at, card.get("recommended_prepare_minutes", 15) if card else lead)
+        slots.append(slot)
+        at = slot["end_ms"]
+    at = add_break(slots, at)
+    slots.append(
+        {
+            "id": str(uuid.uuid4()),
+            "kind": "unavailable",
+            "subject": "physical",
+            "title": "Physical class",
+            "start_ms": at,
+            "end_ms": at + 20 * 60000,
+            "status": "coming_soon",
+            "timing": {"minutes": 20, "buffer_seconds": 180, "basis": "provisional", "estimated": True},
+        }
+    )
     state = {
         "slots": slots,
         "break_minutes": BREAK_MINUTES,
@@ -151,8 +217,8 @@ def make_timetable(db, routine, cards, start, required=None):
         "voice": "af_heart",
         "school_date": start.date().isoformat(),
         "planning_policy": "available_grade_order",
+        "daily_layout_version": 2,
     }
-    append_coming_soon(state)
     row = Timetable(student_id=routine.student_id, household_id=routine.household_id, state=state)
     db.add(row)
     db.flush()
@@ -192,7 +258,7 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
                 (
                     i
                     for i, s in enumerate(state["slots"])
-                    if s["subject"] == "math" and s["kind"] == "lesson" and s["status"] == "planned"
+                    if s["kind"] == "lesson" and s["status"] == "planned"
                 ),
                 None,
             )
@@ -229,7 +295,7 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
                         routine.household_id,
                         routine.student_id,
                         profile.grade,
-                        (cards_loader or (lambda: voice_request("/catalog")["cards"]))(),
+                        maths_only((cards_loader or (lambda: voice_request("/catalog")["cards"]))()),
                     )
                 except (OSError, ValueError):
                     pass
@@ -245,13 +311,21 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         routine.status = "waiting_for_service"
         routine.message = "Start time saved. Planning will retry automatically."
         return active
-    progress = synchronize(db, routine.household_id, routine.student_id, profile.grade, cards)
+    drafts_allowed = os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") == "1"
+    maths = maths_only(cards)
+    progress = synchronize(db, routine.household_id, routine.student_id, profile.grade, maths)
     required = progress["next_required"]
-    bank = {c["id"]: c for c in cards}
+    bank = {c["id"]: c for c in maths}
+    closed = closed_concepts(db, routine.student_id, routine.household_id)
+    others = {}
+    for subject in OTHER_SUBJECTS:
+        other = next_in_subject(cards, subject, profile.grade, closed)
+        if other and (other.get("ready_for_delivery") or drafts_allowed):
+            others[subject] = other
     card = bank.get(required["concept_id"]) if required and required["matched"] else None
     routine.status = "scheduled"
     routine.message = "Your daily timetable is planned by the system."
-    if card and not card.get("ready_for_delivery") and os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") != "1":
+    if card and not card.get("ready_for_delivery") and not drafts_allowed:
         card = None
         routine.status = "awaiting_review"
         routine.message = "The next Maths lesson needs content review before delivery."
@@ -259,17 +333,23 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         routine.status = "content_unavailable"
         routine.message = "No further reviewed Maths lesson pairs are available for this grade yet."
     if active:
-        if card:
-            state = copy.deepcopy(active.state)
-            index = next(i for i, s in enumerate(state["slots"]) if s["subject"] == "math")
+        state = copy.deepcopy(active.state)
+        changed_any = False
+        for subject, chosen in [("math", card), *((s, others.get(s)) for s in OTHER_SUBJECTS)]:
+            if not chosen:
+                continue
+            index = next((i for i, s in enumerate(state["slots"]) if s["subject"] == subject), None)
+            if index is None or state["slots"][index]["kind"] == "lesson":
+                continue
             previous = state["slots"][index]
-            lead = card.get("recommended_prepare_minutes", 15)
-            slot = math_slot(card, previous["start_ms"], lead, required)
+            lead = chosen.get("recommended_prepare_minutes", 15)
+            needed = required if subject == "math" else None
+            slot = lesson_slot(subject, chosen, previous["start_ms"], lead, needed)
             slot["id"] = previous["id"]
             state["slots"][index] = slot
-            state.update(
-                prepare_minutes=lead, allow_drafts=os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") == "1"
-            )
+            changed_any = True
+        if changed_any:
+            state.update(allow_drafts=drafts_allowed)
             active.state = state
         return active
     return make_timetable(
@@ -278,6 +358,7 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         [card] if card else [],
         next_start(routine.start_time, now, routine.last_school_date),
         required,
+        others,
     )
 
 

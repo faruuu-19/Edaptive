@@ -68,10 +68,7 @@ def test_prepared_script_keeps_twenty_minute_class_and_later_breaks(plan):
     runtime.apply_prepared(
         state,
         0,
-        {
-            "segments": [{"id": "s1"}],
-            "timing": {"minutes": 31, "buffer_seconds": 180, "basis": "prepared_script"},
-        },
+        {"deliverable": True, "teaching_total": 4, "estimated_minutes": 31},
         {"status": "ready", "percent": 100},
     )
     assert state["slots"][0]["end_ms"] - state["slots"][0]["start_ms"] == 20 * 60000

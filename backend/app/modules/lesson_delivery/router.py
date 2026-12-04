@@ -16,8 +16,7 @@ from app.core.db import DbSession, get_engine
 from app.core.household import get_active_profile
 from app.core.identity import CurrentActor, ParentActor, ensure_student_access
 
-from . import runtime
-from .curriculum import coordinates
+from . import runtime, turns
 from .models import LearningProgress, SchoolRoutine, Timetable
 from .routines import refresh_routine, routine_snapshot
 from .runtime import (
@@ -42,26 +41,74 @@ class RoutineInput(BaseModel):
 class ActionInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot_id: str
-    action: Literal["start", "borrow", "position", "finish", "cancel", "heartbeat", "exit", "rejoin"]
-    position: int | None = None
+    action: Literal["start", "borrow", "finish", "cancel", "heartbeat", "exit", "rejoin"]
 
 
 class NarrateInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot_id: str
-    segment_id: str
+    turn_id: str = Field(min_length=1, max_length=200)
     voice: Literal["af_heart", "am_michael"]
+
+
+class ReceiptInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    turn_id: str = Field(min_length=1, max_length=200)
+    audio_finished: bool = False
+    visual_ready: bool = False
+    actions_finished: bool = False
+
+
+Answer = int | str | list[int] | list[str] | dict[str, int | list[int]] | None
+
+
+class RespondInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    turn_id: str = Field(min_length=1, max_length=200)
+    type: Literal[
+        "submit",
+        "help",
+        "show_me",
+        "repeat",
+        "another_way",
+        "skip",
+        "pause",
+        "more_time",
+        "unclear",
+        "tick",
+        "resume",
+    ]
+    capture_method: str | None = Field(default=None, max_length=60)
+    payload: Answer = None
+    submitted: bool = False
+    seconds: int | None = Field(default=None, ge=1, le=60)
+    idle_seconds: int | None = Field(default=None, ge=0, le=3600)
+    child_busy: bool = False
+    utterance: str | None = Field(default=None, max_length=200)
+
+
+class ReviewInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    turn_id: str = Field(min_length=1, max_length=200)
+    outcome: str = Field(min_length=1, max_length=60)
+    signature_observed: bool = False
 
 
 def available():
     return voice_request("/catalog")["cards"]
 
 
+SUBJECTS = ("math", "science", "english")
+
+
 def catalog_sort_key(card):
-    position = coordinates(card["id"])
-    if position is None or position[:2] != (card["grade"], card["module"]):
+    subject = card.get("subject", "math")
+    if subject not in SUBJECTS or not card["id"].startswith(f"{subject}_g{card['grade']}_"):
         raise ValueError("Invalid lesson catalog identity.")
-    return card["module"], position[2]
+    return SUBJECTS.index(subject), card["module"], card.get("lesson", 0)
 
 
 def cards_loader_before_lock():
@@ -103,9 +150,13 @@ def catalog(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
     return {
         "cards": cards,
         "subjects": [
-            {"id": "math", "status": "available"},
-            {"id": "science", "status": "coming_soon"},
-            {"id": "english", "status": "coming_soon"},
+            {
+                "id": subject,
+                "status": "available"
+                if any(c.get("subject", "math") == subject and c.get("deliverable", True) for c in cards)
+                else "coming_soon",
+            }
+            for subject in SUBJECTS
         ],
     }
 
@@ -212,9 +263,7 @@ def action(key: uuid.UUID, body: ActionInput, actor: CurrentActor, db: DbSession
             if reserved_job:
                 runtime.voice_request("/jobs/" + reserved_job + "/reserve", {}, RELOAD_TIMEOUT)
         row = owned(db, actor, key, True)
-        result = act(
-            db, row, body.slot_id, body.action, body.position, voice_reserved=reserved_job is not None
-        )
+        result = act(db, row, body.slot_id, body.action, voice_reserved=reserved_job is not None)
         if body.action == "cancel":
             for slot in row.state["slots"]:
                 if slot["kind"] == "lesson":
@@ -250,46 +299,137 @@ def active_slot(row, slot_id):
 def lesson(key: uuid.UUID, slot_id: str, actor: CurrentActor, db: DbSession):
     row = owned(db, actor, key)
     slot = active_slot(row, slot_id)
+    return {
+        "concept_id": slot["concept_id"],
+        "card_version": slot["card_version"],
+        "subject": slot.get("subject", "math"),
+        "title": slot.get("title", ""),
+        "teaching_total": slot.get("teaching_total", 0),
+        "voice": turns.voice_for(row, slot),
+        "preview_only": True,
+    }
+
+
+def locked_active(db, actor, key, slot_id):
+    row = owned(db, actor, key, True)
+    state = copy.deepcopy(row.state)
+    slot = next((s for s in state["slots"] if s["id"] == slot_id and s["kind"] == "lesson"), None)
+    if row.status != "active" or not slot or slot["status"] != "started":
+        raise HTTPException(409, "The scheduled class is not active.")
+    return row, state, slot
+
+
+def save_step(db, row, state, slot, out=None):
+    """Store one runtime step; end the class when the runtime gives its final verdict."""
+    if out is not None:
+        turns.apply(slot, out)
+    finished = turns.after_step(row, state, slot)
+    slot["last_seen_ms"] = time.time() * 1000
+    row.state = state
+    db.flush()
+    if finished:
+        act(db, row, slot["id"], "finish")
+    return turns.public(row, slot)
+
+
+def lesson_step(db, actor, key, slot_id, work):
     try:
-        prepared = voice_request("/jobs/" + slot["job_id"] + "/lesson")
-        return {
-            **prepared,
-            "position": slot["position"],
-            "voice": row.state["voice"],
-            "preview_only": row.state["allow_drafts"],
-        }
-    except (OSError, ValueError):
-        raise HTTPException(503, "The prepared lesson service is unavailable.") from None
+        row, state, slot = locked_active(db, actor, key, slot_id)
+        return save_step(db, row, state, slot, work(row, state, slot))
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(409, str(error) or "That part of the lesson is not available.") from None
+    except OSError:
+        raise HTTPException(503, "The local lesson service is unavailable.") from None
+
+
+@router.get("/{key}/turn/{slot_id}")
+def turn(key: uuid.UUID, slot_id: str, actor: CurrentActor, db: DbSession):
+    if actor.role != "student":
+        row = owned(db, actor, key)
+        return turns.public(row, active_slot(row, slot_id))
+
+    def start(row, state, slot):
+        if (slot.get("runtime") or {}).get("state"):
+            return None
+        turns.begin(db, row, slot)
+        return None
+
+    return lesson_step(db, actor, key, slot_id, start)
+
+
+def student_only(actor):
+    if actor.role != "student":
+        raise HTTPException(403, "Lesson playback belongs to the student.")
+
+
+@router.post("/{key}/receipt")
+def receipt(key: uuid.UUID, body: ReceiptInput, actor: CurrentActor, db: DbSession):
+    student_only(actor)
+    return lesson_step(
+        db,
+        actor,
+        key,
+        body.slot_id,
+        lambda row, state, slot: turns.receipt(slot, body.model_dump()),
+    )
+
+
+@router.post("/{key}/respond")
+def respond(key: uuid.UUID, body: RespondInput, actor: CurrentActor, db: DbSession):
+    student_only(actor)
+    return lesson_step(
+        db,
+        actor,
+        key,
+        body.slot_id,
+        lambda row, state, slot: turns.respond(slot, body.model_dump()),
+    )
+
+
+@router.get("/reviews/{student_id}")
+def reviews(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
+    ensure_student_access(actor, student_id)
+    if not get_active_profile(db, actor.household_id, student_id):
+        raise HTTPException(404, "Profile not found.")
+    rows = db.scalars(
+        select(Timetable).where(
+            Timetable.student_id == student_id,
+            Timetable.household_id == actor.household_id,
+            Timetable.status == "active",
+        )
+    )
+    return {"reviews": turns.pending_reviews(rows)}
+
+
+@router.post("/{key}/review")
+def record_review(key: uuid.UUID, body: ReviewInput, actor: ParentActor, db: DbSession):
+    return lesson_step(
+        db,
+        actor,
+        key,
+        body.slot_id,
+        lambda row, state, slot: turns.review(slot, body.model_dump()),
+    )
 
 
 @router.post("/{key}/narrate")
 def narrate(key: uuid.UUID, body: NarrateInput, actor: CurrentActor, db: DbSession):
-    if actor.role != "student":
-        raise HTTPException(403, "Lesson playback belongs to the student.")
+    student_only(actor)
     row = owned(db, actor, key)
     slot = active_slot(row, body.slot_id)
     try:
-        prepared = voice_request("/jobs/" + slot["job_id"] + "/lesson")
-        if not isinstance(prepared, dict):
-            raise HTTPException(409, "The prepared lesson changed. Ask a grown-up to check it.")
-        segments = prepared.get("segments")
-        position = slot["position"]
-        if (
-            prepared.get("concept_id") != slot["concept_id"]
-            or not isinstance(segments, list)
-            or not isinstance(position, int)
-            or not 0 <= position < len(segments)
-            or not isinstance(segments[position], dict)
-        ):
-            raise HTTPException(409, "The prepared lesson changed. Ask a grown-up to check it.")
-        if body.segment_id != segments[position].get("id"):
-            raise HTTPException(409, "Narrate the current lesson part.")
-        voice_request("/jobs/" + slot["job_id"] + "/reserve", {}, RELOAD_TIMEOUT)
+        current = turns.current_turn(slot, body.turn_id)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from None
+    lines = current.get("lines") or []
+    if not lines:
+        raise HTTPException(409, "This part of the lesson has nothing to say aloud.")
+    job_id = slot["job_id"]
+    try:
+        voice_request("/jobs/" + job_id + "/reserve", {}, RELOAD_TIMEOUT)
         request = Request(
-            VOICE + "/narrate",
-            data=json.dumps(
-                {"job_id": slot["job_id"], "segment_id": body.segment_id, "voice": body.voice}
-            ).encode(),
+            VOICE + "/runtime/narrate",
+            data=json.dumps({"turn_id": body.turn_id, "lines": lines, "voice": body.voice}).encode(),
             headers={"Content-Type": "application/json"},
         )
         stream = urlopen(request, timeout=120)
@@ -302,17 +442,8 @@ def narrate(key: uuid.UUID, body: NarrateInput, actor: CurrentActor, db: DbSessi
             if not saved or saved.status != "active":
                 return False
             state = copy.deepcopy(saved.state)
-            saved_slot = next((s for s in state["slots"] if s["id"] == body.slot_id), None)
-            if not (
-                saved_slot
-                and saved_slot["status"] == "started"
-                and saved_slot.get("job_id") == slot["job_id"]
-                and saved_slot.get("position") == position
-            ):
+            if not turns.acknowledge_narration(state, body.slot_id, job_id, body.turn_id):
                 return False
-            saved_slot["narrated_positions"] = list(
-                set(saved_slot.get("narrated_positions", []) + [position])
-            )
             saved.state = state
             return True
 
@@ -321,12 +452,12 @@ def narrate(key: uuid.UUID, body: NarrateInput, actor: CurrentActor, db: DbSessi
             # The same connection checks every frame, without holding a transaction or a row lock.
             with get_engine().connect().execution_options(isolation_level="AUTOCOMMIT") as current_db:
                 for line in stream:
-                    current = current_db.scalar(
+                    status = current_db.scalar(
                         select(Timetable.status).where(
                             Timetable.id == key, Timetable.household_id == actor.household_id
                         )
                     )
-                    if current != "active":
+                    if status != "active":
                         return
                     try:
                         done = json.loads(line).get("type") == "done"

@@ -51,7 +51,7 @@ def test_same_name_recreation_starts_at_lesson_one(parent_client, school, db):
     old, day, _ = school
     row = db.get(Timetable, uuid.UUID(day["id"]))
     state = copy.deepcopy(row.state)
-    state["slots"][0].update(status="completed", narrated_positions=[0], started_at_ms=1)
+    state["slots"][0].update(status="completed", started_at_ms=1)
     row.state, row.status = state, "completed"
     db.flush()
     assert (
@@ -87,7 +87,7 @@ def test_two_active_profiles_with_the_same_name_keep_independent_progress(parent
 
 
 def test_unknown_lesson_length_does_not_invent_attendance():
-    assert runtime.attendance_of({"narrated_positions": []}) == (0, False)
+    assert runtime.attendance_of({"runtime": {"teaching_heard": []}}) == (0, False)
 
 
 def test_finishing_a_later_lesson_does_not_reopen_a_closed_earlier_lesson(parent_client, school, db):
@@ -106,7 +106,7 @@ def test_not_joining_a_ready_class_records_absence_and_advances(parent_client, s
     profile, day, cards = school
     row = db.get(Timetable, uuid.UUID(day["id"]))
     state = copy.deepcopy(row.state)
-    state["slots"][0].update(preparation={"status": "ready", "percent": 100}, segment_count=3)
+    state["slots"][0].update(preparation={"status": "ready", "percent": 100}, teaching_total=3)
     row.state = state
     db.flush()
     monkeypatch.setattr(routines, "clock_now", lambda: datetime(2026, 10, 20, 3, tzinfo=UTC))
@@ -164,7 +164,7 @@ def test_a_ready_job_for_the_wrong_lesson_is_never_published(monkeypatch):
     def service(path, payload=None):
         if path == "/jobs":
             return {"status": "ready", "percent": 100}
-        return {"concept_id": SECOND, "grade": 1, "segments": [{"id": "s1"}], "timing": {"minutes": 15}}
+        return {"concept_id": SECOND, "grade": 1, "deliverable": True, "teaching_total": 3}
 
     monkeypatch.setattr(runtime, "voice_request", service)
     with pytest.raises(ValueError, match="identity"):
@@ -221,6 +221,11 @@ def test_narration_reuses_one_connection_but_checks_every_frame(monkeypatch):
         "job_id": str(uuid.uuid4()),
         "concept_id": FIRST,
         "position": 0,
+        "runtime": {
+            "turn_id": "t1",
+            "turn": {"turn_id": "t1", "teaching": True, "lines": [{"caption": "Hi.", "spoken": "Hi."}]},
+            "teaching_heard": [],
+        },
     }
     row = SimpleNamespace(status="active", state={"slots": [slot]})
     actor = SimpleNamespace(role="student", household_id=household)
@@ -261,11 +266,9 @@ def test_narration_reuses_one_connection_but_checks_every_frame(monkeypatch):
     monkeypatch.setattr(router, "owned", lambda *args: row)
     monkeypatch.setattr(router, "get_engine", lambda: Engine())
     monkeypatch.setattr(router, "urlopen", lambda *args, **kwargs: stream)
-    monkeypatch.setattr(
-        router, "voice_request", lambda *args, **kwargs: {"concept_id": FIRST, "segments": [{"id": "s1"}]}
-    )
+    monkeypatch.setattr(router, "voice_request", lambda *args, **kwargs: {"reserved": True})
     response = router.narrate(
-        key, router.NarrateInput(slot_id="slot", segment_id="s1", voice="af_heart"), actor, None
+        key, router.NarrateInput(slot_id="slot", turn_id="t1", voice="af_heart"), actor, None
     )
 
     async def read_frames():
@@ -285,7 +288,11 @@ def test_narration_is_saved_before_done_reaches_child(monkeypatch):
         "job_id": str(uuid.uuid4()),
         "concept_id": FIRST,
         "position": 0,
-        "narrated_positions": [],
+        "runtime": {
+            "turn_id": "t1",
+            "turn": {"turn_id": "t1", "teaching": True, "lines": [{"caption": "Hi.", "spoken": "Hi."}]},
+            "teaching_heard": [],
+        },
     }
     row = SimpleNamespace(status="active", state={"slots": [slot]})
     actor = SimpleNamespace(role="student", household_id=household)
@@ -338,17 +345,18 @@ def test_narration_is_saved_before_done_reaches_child(monkeypatch):
     monkeypatch.setattr(router, "get_engine", lambda: Engine())
     monkeypatch.setattr(router, "Session", SaveSession)
     monkeypatch.setattr(router, "urlopen", lambda *args, **kwargs: Stream())
-    monkeypatch.setattr(
-        router, "voice_request", lambda *args, **kwargs: {"concept_id": FIRST, "segments": [{"id": "s1"}]}
-    )
+    monkeypatch.setattr(router, "voice_request", lambda *args, **kwargs: {"reserved": True})
     response = router.narrate(
-        key, router.NarrateInput(slot_id="slot", segment_id="s1", voice="af_heart"), actor, None
+        key, router.NarrateInput(slot_id="slot", turn_id="t1", voice="af_heart"), actor, None
     )
 
     async def read_frames():
         async for line in response.body_iterator:
             assert line == b'{"type":"done"}\n'
-            assert saved and 0 in row.state["slots"][0]["narrated_positions"]
+            runtime_block = row.state["slots"][0]["runtime"]
+            assert (
+                saved and runtime_block["narrated_turn"] == "t1" and runtime_block["teaching_heard"] == ["t1"]
+            )
 
     asyncio.run(read_frames())
 
@@ -415,7 +423,7 @@ def test_worker_calls_voice_outside_transactions_and_discards_stale_results(monk
             if replace_job:
                 row.state["slots"][0]["job_id"] = new_job
             return {"status": "ready", "percent": 100}
-        return {"concept_id": FIRST, "segments": [{"id": "s1"}], "timing": {"minutes": 15}}
+        return {"concept_id": FIRST, "deliverable": True, "teaching_total": 3, "estimated_minutes": 15}
 
     monkeypatch.setattr(runtime, "Session", FakeSession)
     monkeypatch.setattr(runtime, "get_engine", lambda: None)

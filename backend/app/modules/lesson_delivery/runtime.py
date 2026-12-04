@@ -19,7 +19,10 @@ from app.session_log import append
 
 from .models import Timetable
 
-VOICE = "http://127.0.0.1:8766"
+# The local voice and lesson service. Another loopback port can be chosen when 8766 is taken.
+VOICE = os.environ.get("EDAPTIVE_VOICE_URL", "http://127.0.0.1:8766")
+if not VOICE.startswith(("http://127.0.0.1:", "http://localhost:")):
+    raise RuntimeError("EDAPTIVE_VOICE_URL must be a loopback address.")
 # The teacher voice is unloaded between classes; reserving it may have to load the model again.
 RELOAD_TIMEOUT = 60
 

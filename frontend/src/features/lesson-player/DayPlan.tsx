@@ -5,6 +5,7 @@ import styles from './timetable.module.css';
 import { isWaitingToPrepare, prepareTimeText } from './prepare-time';
 import { needsMemoryHelp, preparationMessage, preparationPercent } from './preparation-message';
 
+const SUBJECT_NAMES: Record<string, string> = { math: 'Maths', science: 'Science', english: 'English' };
 const time = (ms: number) => new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' }).format(ms);
 const date = (ms: number) => new Date(ms + 5 * 3600000).toISOString().slice(0, 10);
 export function chooseDay(rows: SavedTimetable[]) {
@@ -27,7 +28,7 @@ export function DayPlan({ timetable, simple = false }: { timetable: SavedTimetab
       const childStatus = slot.kind === 'break' ? 'Time to rest' : slot.kind === 'unavailable' ? 'Coming soon' : slot.class_phase === 'completed' ? 'Lesson delivered' : slot.class_phase === 'started' ? 'In class' : '';
       return <li key={slot.id} data-subject={slot.subject} data-kind={slot.kind} className={`${styles.slot} ${slot.kind === 'break' ? styles.breakSlot : ''} ui-slot`}>
         <SubjectBadge subject={slot.subject} />
-        <div className="stack" style={{ gap: 6 }}><strong>{slot.subject === 'math' ? 'Maths' : slot.title}{!simple && slot.module ? ` · Module ${slot.module}, Lesson ${slot.lesson}` : ''}</strong>
+        <div className="stack" style={{ gap: 6 }}><strong>{SUBJECT_NAMES[slot.subject] ?? slot.title}{!simple && slot.module ? ` · ${slot.subject === 'science' ? 'Unit' : 'Module'} ${slot.module}, Lesson ${slot.lesson}` : ''}</strong>
           {slot.kind === 'lesson' && <span>{slot.title}</span>}</div>
         <div className={`${styles.slotTime} ui-slot-time`}><span>{time(slot.start_ms)} – {time(slot.end_ms)}</span><span>{minutes} minutes</span></div>
         {simple

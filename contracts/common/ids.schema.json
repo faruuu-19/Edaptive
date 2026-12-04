@@ -23,9 +23,9 @@
       "pattern": "^(math|english|science)_g[1-5]_m[1-9][0-9]*$"
     },
     "ConceptId": {
-      "description": "One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers",
+      "description": "One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01",
       "type": "string",
-      "pattern": "^(math|english|science)_g[1-5]_m[1-9][0-9]*_l[1-9][0-9]*_[a-z0-9]+(_[a-z0-9]+)*$"
+      "pattern": "^((math|english|science)_g[1-5]_m[1-9][0-9]*_l[1-9][0-9]*_[a-z0-9]+(_[a-z0-9]+)*|science_g[1-5]_u[1-9][0-9]*_l(0[1-9]|[1-9][0-9]))$"
     },
     "AssessmentCardId": {
       "description": "A lesson's assessment card: assess_<concept_id>, e.g. assess_math_g1_m1_l1_embedded_numbers (no version suffix)",

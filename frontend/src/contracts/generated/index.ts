@@ -66,7 +66,7 @@ export interface LessonAttendanceRecordedV1 {
   timetable_id: string;
   slot_id: string;
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id: string;
   /**
@@ -94,7 +94,7 @@ export interface LessonDeliveryChangedV1 {
   slot_id: string;
   action: "start" | "borrow" | "position" | "finish" | "cancel" | "exit" | "rejoin";
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id: string;
   /**
@@ -125,7 +125,7 @@ export interface SessionStartedV1 {
    */
   entry: "scheduled" | "free_practice";
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id?: string;
   /**

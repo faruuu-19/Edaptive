@@ -87,6 +87,8 @@ def _id_valid(definition: str, value: str) -> bool:
         ("ModuleId", "math_g3_m5"),
         ("ConceptId", "math_g1_m1_l1_embedded_numbers"),
         ("ConceptId", "math_g3_m5_l1_partition_whole_unit_fractions_concrete"),
+        ("ConceptId", "science_g1_u1_l01"),  # Science cards are numbered by unit
+        ("ConceptId", "science_g5_u12_l10"),
         ("AssessmentCardId", "assess_math_g1_m1_l1_embedded_numbers"),
         ("ModuleAssessmentId", "math_g1_m1_end_of_module_assessment"),
     ],
@@ -102,6 +104,13 @@ def test_content_ids_accept_the_curriculum_format(definition, value):
         ("ConceptId", "math_g2_m1_make_ten_take_from_ten"),  # no lesson number
         ("ConceptId", "math_g6_m1_l1_too_high"),  # grade out of range
         ("ConceptId", "Math_G1_M1_L1_caps"),
+        ("ConceptId", "math_g1_u1_l01"),  # only Science lessons are numbered by unit
+        ("ConceptId", "english_g1_u1_l01"),
+        ("ConceptId", "science_g1_u1_l00"),
+        ("ConceptId", "science_g1_u1_l1"),
+        ("ConceptId", "science_g1_u0_l01"),
+        ("ConceptId", "science_g6_u1_l01"),
+        ("ConceptId", "science_g1_u1_l01_extra"),
         ("ModuleId", "math_g3"),
     ],
 )

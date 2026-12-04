@@ -4,19 +4,26 @@ import Link from 'next/link';
 import type { PreparedSlot, SavedTimetable, LearningProgress, MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { needsMemoryHelp, preparationPercent } from './preparation-message';
 import { ModuleRoadmap } from './ModuleRoadmap';
+import { SUBJECT_NAMES } from './slot-status';
 import { Pip } from '@/features/theme';
 import styles from './timetable.module.css';
 
 const clock = (ms: number) =>
   new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' }).format(ms);
 
-function MathsMark() {
-  return <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M7 4v6M4 7h6" /><path d="M14 7h6" /><path d="M4.5 15.5l5 5M9.5 15.5l-5 5" /><path d="M14 16h6M14 20h6" />
+const MARKS: Record<string, React.ReactNode> = {
+  math: <><path d="M7 4v6M4 7h6" /><path d="M14 7h6" /><path d="M4.5 15.5l5 5M9.5 15.5l-5 5" /><path d="M14 16h6M14 20h6" /></>,
+  english: <><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z" /><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" /></>,
+  science: <><path d="M9 3h6" /><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3" /><path d="M7 15h10" /></>,
+};
+
+/** The class card's picture: the subject of this class. */
+function SubjectMark({ subject }: { subject?: string }) {
+  return <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {MARKS[subject ?? ''] ?? MARKS.math}
   </svg>;
 }
 
-const SUBJECT_NAMES: Record<string, string> = { math: 'Maths', science: 'Science', english: 'English' };
 
 type Props = {
   grade?: number;
@@ -59,7 +66,7 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     body = <p className={styles.childNote} role="status">Your lesson isn’t ready yet.</p>;
   } else if (slot.class_phase === 'exited') {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
       <h2 className={styles.classTitle}>You left {subject} class</h2>
       <p className={styles.classLine}>You can come back until {clock(slot.end_ms)}. Your place is saved.</p>
@@ -69,14 +76,14 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     </section>;
   } else if (slot.class_phase === 'unfinished') {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
       <h2 className={styles.classTitle}>{subject} class has finished for today</h2>
       <p className={styles.classLine}>Tomorrow you’ll start your next {subject} lesson.</p>
     </section>;
   } else if (slot.class_phase === 'ringing') {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="alert" aria-label={`${subject} class`}>
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
       <h2 className={styles.classTitle}>It’s time for {subject}!</h2>
       <p className={styles.classLine}>{ready ? 'Your lesson is ready.' : 'Your teacher is almost ready.'}</p>
@@ -92,7 +99,7 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     </section>;
   } else {
     body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
       <h2 className={styles.classTitle}>{subject} starts at {clock(slot.start_ms)}</h2>
       {ready && <p className={styles.classLine} role="status">Your lesson is ready.</p>}
@@ -108,7 +115,7 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     </header>
     <h1>A day of learning</h1>
     {body}
-    {grade && <ModuleRoadmap grade={grade} modules={mathsModules[grade] ?? []} progress={progress} currentModule={slot?.module} />}
+    {grade && <ModuleRoadmap grade={grade} modules={mathsModules[grade] ?? []} progress={progress} currentModule={slot?.subject === 'math' ? slot.module : undefined} />}
     {error && <p className="error" role="alert">{error}</p>}
   </div>;
 }

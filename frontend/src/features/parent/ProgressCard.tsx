@@ -1,24 +1,14 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { getTimetables, type LearningProgress } from '@/lib/lesson-delivery-api';
+import { useSchoolDay } from '@/features/lesson-player';
 import styles from './parent.module.css';
 
 const STATUS = { completed: 'Delivered', in_progress: 'Learning', yet_to_learn: 'Yet to learn' } as Record<string, string>;
 
 /** Real delivery progress for one child. A new profile has none until its first class. */
 export function ProgressCard({ studentId, name }: { studentId: string; name: string }) {
-  const [state, setState] = useState<{ progress: LearningProgress | null } | null>(null);
-  useEffect(() => {
-    let active = true; let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try { const result = await getTimetables(studentId); if (active) setState({ progress: result.learning_progress }); }
-      catch { /* keep what we last showed */ }
-      if (active) timer = setTimeout(poll, 10000);
-    }
-    void poll();
-    return () => { active = false; clearTimeout(timer); };
-  }, [studentId]);
+  const school = useSchoolDay(studentId);
+  const state = school.loaded ? { progress: school.learning_progress } : null;
   const progress = state?.progress;
   const delivered = progress?.modules.reduce((sum, m) => sum + m.delivered_lessons, 0) ?? 0;
   const unfinished = progress?.modules.reduce((sum, m) => sum + (m.unfinished_lessons ?? 0), 0) ?? 0;

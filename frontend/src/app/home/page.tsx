@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuthStatus } from "@/features/auth";
-import { PrepProgress, TodaysTimetable } from "@/features/lesson-player";
+import { SubjectProgress, TodaysTimetable, chooseDay, subjectSlot, useSchoolDay } from "@/features/lesson-player";
 import { ChildHome } from "@/features/home-profile";
 import { Meadow } from "@/features/theme";
 import { getProfile, type Profile } from "@/lib/api";
@@ -24,5 +24,12 @@ export default function Home() {
   }, [status, router]);
 
   const currentProfile = status?.actor?.role === 'student' && profile?.id === status.actor.student_id ? profile : null;
-  return <main className="page">{currentProfile && <ChildHome key={currentProfile.id} profile={currentProfile} mathsHref="/timetable" mathsNote={<PrepProgress studentId={currentProfile.id} />} aside={<TodaysTimetable studentId={currentProfile.id} />} />}{currentProfile && <Meadow />}</main>;
+  // Every card reads the same shared school day as the timetable and class pages.
+  const school = useSchoolDay(currentProfile?.id);
+  const day = chooseDay(school.timetables);
+  const next = day?.slots.find(s => s.id === day.current_slot_id && s.kind === 'lesson');
+  const subjects = ["math", "english", "science"];
+  const notes = currentProfile ? Object.fromEntries(subjects.map(key => [key, <SubjectProgress key={key} studentId={currentProfile.id} subject={key} />])) : {};
+  const hrefs = Object.fromEntries(subjects.filter(key => subjectSlot(day, key)?.kind === 'lesson').map(key => [key, "/timetable"]));
+  return <main className="page">{currentProfile && <ChildHome key={currentProfile.id} profile={currentProfile} notes={notes} hrefs={hrefs} currentSubject={next?.subject ?? "math"} aside={<TodaysTimetable studentId={currentProfile.id} />} />}{currentProfile && <Meadow />}</main>;
 }

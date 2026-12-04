@@ -22,13 +22,15 @@ function load(file, overrides = {}) {
 
 const preparation = load('src/features/lesson-player/preparation-message.ts');
 const time = load('src/features/lesson-player/prepare-time.ts');
+const status = load('src/features/lesson-player/slot-status.ts', { './preparation-message': preparation, './prepare-time': time });
 const { describeClass } = load('src/features/parent/ClassStatus.tsx', {
-  '@/features/lesson-player': { ...preparation, ...time },
+  '@/features/lesson-player': { ...preparation, ...time, ...status },
   '@/lib/lesson-delivery-api': {},
 });
 const { ChildClass } = load('src/features/lesson-player/ChildClass.tsx', {
   'next/link': ({ children }) => React.createElement('a', null, children),
   './preparation-message': preparation,
+  './slot-status': status,
   './ModuleRoadmap': { ModuleRoadmap: () => null },
   '@/features/theme': { Pip: () => null },
 });

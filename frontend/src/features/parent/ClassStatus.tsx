@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { isWaitingToPrepare, needsMemoryHelp, prepareTimeText } from '@/features/lesson-player';
-import { getTimetables, type SavedTimetable } from '@/lib/lesson-delivery-api';
+import { SUBJECT_NAMES, chooseDay, isWaitingToPrepare, needsMemoryHelp, prepareTimeText, useSchoolDay } from '@/features/lesson-player';
+import type { SavedTimetable } from '@/lib/lesson-delivery-api';
 import styles from './parent.module.css';
 
 const clock = (ms: number) =>
   new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' }).format(ms);
-
-const SUBJECT_NAMES: Record<string, string> = { math: 'Maths', science: 'Science', english: 'English' };
 
 export type ClassSummary = { headline: string; detail: string; attention: boolean };
 
@@ -17,13 +14,14 @@ export function describeClass(name: string, day: SavedTimetable | undefined): Cl
   const slot = day?.slots.find(s => s.id === day.current_slot_id) ?? day?.slots.find(s => s.kind === 'lesson');
   if (!day || !slot || slot.kind !== 'lesson') return { headline: 'No class is scheduled yet', detail: 'Set a daily start time below.', attention: false };
   const prep = slot.preparation;
+  const subject = SUBJECT_NAMES[slot.subject] ?? 'Maths';
   const waiting = slot.class_phase === 'waiting' || slot.class_phase === 'ringing';
   if (waiting && prep && prep.status !== 'ready') {
     if (needsMemoryHelp(prep)) {
-      return { headline: `${name}’s Maths lesson is paused`, detail: 'This computer is low on memory. Please close other browser tabs and apps; the lesson will carry on preparing by itself.', attention: true };
+      return { headline: `${name}’s ${subject} lesson is paused`, detail: 'This computer is low on memory. Please close other browser tabs and apps; the lesson will carry on preparing by itself.', attention: true };
     }
     if (prep.status === 'failed') {
-      return { headline: `${name}’s Maths lesson needs a check`, detail: 'The lesson did not pass its final checks. It will be checked again after the lesson content or preparation software is corrected.', attention: true };
+      return { headline: `${name}’s ${subject} lesson needs a check`, detail: 'The lesson did not pass its final checks. It will be checked again after the lesson content or preparation software is corrected.', attention: true };
     }
     if (/unavailable/i.test(prep.message ?? '')) {
       return { headline: 'The lesson teacher is not responding', detail: 'Edaptive will keep trying. If this stays, restart Edaptive.', attention: true };
@@ -31,7 +29,6 @@ export function describeClass(name: string, day: SavedTimetable | undefined): Cl
   }
   const heard = slot.runtime?.heard ?? slot.position ?? 0;
   const part = slot.teaching_total ? `${Math.min(heard, slot.teaching_total)} of ${slot.teaching_total} teaching parts heard` : 'the start';
-  const subject = SUBJECT_NAMES[slot.subject] ?? 'Maths';
   switch (slot.class_phase) {
     case 'completed':
       return { headline: `${subject} finished`, detail: `${name} completed today’s ${subject} lesson.`, attention: false };
@@ -73,20 +70,10 @@ export function describeClass(name: string, day: SavedTimetable | undefined): Cl
 }
 
 export function ClassStatus({ studentId, name }: { studentId: string; name: string }) {
-  const [day, setDay] = useState<SavedTimetable | undefined | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
-  useEffect(() => {
-    let active = true; let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try {
-        const result = await getTimetables(studentId);
-        if (active) { setDay(result.timetables.find(t => t.status === 'active') ?? result.timetables[0]); setUnavailable(false); }
-      } catch { if (active) setUnavailable(true); }
-      if (active) timer = setTimeout(poll, 4000);
-    }
-    void poll();
-    return () => { active = false; clearTimeout(timer); };
-  }, [studentId]);
+  // The same shared, synchronised timetable the child's pages read.
+  const school = useSchoolDay(studentId);
+  const day = school.loaded ? chooseDay(school.timetables) ?? undefined : null;
+  const unavailable = !!school.error;
   if (day === null) return <section className="card" aria-label="Today’s class"><p role="status" className="muted">{unavailable ? 'Class status is unavailable right now.' : 'Checking today’s class…'}</p></section>;
   const summary = describeClass(name, day);
   return <section className={`card stack ${summary.attention ? styles.classAttention : ''}`} aria-labelledby="class-status-title">

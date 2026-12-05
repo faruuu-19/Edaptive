@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import DbSession
 from app.core.household import get_household
-from app.core.identity import Actor, install_actor_resolver, install_pin_confirmer
+from app.core.identity import Actor, ParentActor, install_actor_resolver, install_pin_confirmer
 from app.modules.auth import service
 from app.modules.auth.pin import PIN_PATTERN
 from app.session_log import append
@@ -40,6 +40,11 @@ Pin = Annotated[str, Field(pattern=PIN_PATTERN.pattern, description="4-6 digits"
 
 class PinBody(BaseModel):
     pin: Pin
+
+
+class ChangePinBody(BaseModel):
+    current_pin: Pin
+    new_pin: Pin
 
 
 class StudentBody(BaseModel):
@@ -87,6 +92,13 @@ def setup(body: PinBody, response: Response, db: DbSession) -> None:
 @router.post("/parent", status_code=status.HTTP_204_NO_CONTENT)
 def unlock_parent(body: PinBody, response: Response, db: DbSession) -> None:
     _set_cookie(response, _run(lambda: service.sign_in_parent(db, body.pin)))
+
+
+@router.post("/pin", status_code=status.HTTP_204_NO_CONTENT)
+def change_pin(body: ChangePinBody, actor: ParentActor, response: Response, db: DbSession) -> None:
+    """Parent only. Changes the PIN, signs out every other device and keeps this one signed in."""
+    token = _run(lambda: service.change_pin(db, actor.household_id, body.current_pin, body.new_pin))
+    _set_cookie(response, token)
 
 
 @router.post("/student", status_code=status.HTTP_204_NO_CONTENT)

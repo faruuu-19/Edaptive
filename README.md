@@ -51,7 +51,6 @@ Camera images/video are neither recorded nor uploaded by this application. Local
 
 ## Credits and licenses
 
-- Project credit: [@amnacpp](https://github.com/amnacpp).
 - Glasses classifier: [FrameFind by Jorge Mora](https://github.com/moraxh/FrameFind), MIT. Included license and checksum are under `open-source-gaze/hybrid/weights/`.
 - Gaze model: Zhang, Sugano, Fritz, Bulling, *It's Written All Over Your Face: Full-Face Appearance-Based Gaze Estimation*, CVPRW 2017, [DOI](https://doi.org/10.1109/CVPRW.2017.284). Original [code/model source](https://www.collaborative-ai.org/research/datasets/MPIIFaceGaze/) uses CC BY-NC-SA 4.0 terms. This is a research/noncommercial prototype; preserve the upstream attribution and terms.
 - [MediaPipe](https://github.com/google-ai-edge/mediapipe) supplies face/iris landmarks. Its upstream code is Apache-2.0; retain upstream asset terms for the landmark model.

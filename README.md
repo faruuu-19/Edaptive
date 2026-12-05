@@ -1,6 +1,6 @@
 # Hybrid gaze monitoring
 
-A local Windows webcam prototype that automatically selects between two gaze estimators using a pretrained binary glasses classifier. Project credit: [@amnacpp](https://github.com/amnacpp).
+A local Windows webcam prototype that automatically selects between two gaze estimators using a pretrained binary glasses classifier.  ref to : [@amnacpp](https://github.com/amnacpp).
 
 ## How it works
 

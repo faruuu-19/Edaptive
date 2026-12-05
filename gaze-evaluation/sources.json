@@ -1,0 +1,12 @@
+{
+  "dataset_and_method_page": "https://www.mpi-inf.mpg.de/departments/computer-vision-and-machine-learning/research/gaze-based-human-computer-interaction/its-written-all-over-your-face-full-face-appearance-based-gaze-estimation",
+  "authors_download_page": "https://www.collaborative-ai.org/research/datasets/MPIIFaceGaze/",
+  "dataset": "https://datasets.d2.mpi-inf.mpg.de/MPIIGaze/MPIIFaceGaze.zip",
+  "code": "https://datasets.d2.mpi-inf.mpg.de/MPIIGaze/GazeApp.zip",
+  "model": "https://datasets.d2.mpi-inf.mpg.de/MPIIGaze/caffeModel.zip",
+  "paper": "Zhang, Sugano, Fritz, Bulling. It's Written All Over Your Face: Full-Face Appearance-Based Gaze Estimation. CVPR Workshops, 2017.",
+  "doi": "10.1109/CVPRW.2017.284",
+  "dataset_and_code_license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0",
+  "pretraining_evidence": "authors/GazeApp/README.md, Model selection; authors/GazeApp/default.cfg.example",
+  "implementation_note": "Original released weights are used without training. C++ normalization and DSPP inference equations are implemented in Python/OpenCV DNN. Original OpenFace detector is replaced by supplied dataset pose annotations for this offline authors-model test. This is not an exact end-to-end GazeApp reproduction."
+}

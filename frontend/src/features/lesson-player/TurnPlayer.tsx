@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LiveNarrator, type NarrationSink } from "@/features/voice";
 import type { LessonSlot } from "@/features/lesson-interruption";
 import { TeacherAvatar } from "@/features/avatar";
@@ -44,7 +44,11 @@ function Lines({ turn, caption }: { turn: PublicTurn; caption: number }) {
   </div>;
 }
 
-export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished, onLeave, interruption }: Props) {
+export function TurnPlayer({ delivery: given, studentId, autoStart = false, onFinished, onLeave, interruption }: Props) {
+  // The timetable re-renders on every poll with a fresh `delivery` object. Only a different lesson counts as new;
+  // otherwise the turn was reloaded every few seconds and the child's typed answer was wiped.
+  const { timetableId, slotId } = given;
+  const delivery = useMemo(() => ({ timetableId, slotId }), [timetableId, slotId]);
   const [view, setView] = useState<TurnView | null>(null);
   const [status, setStatus] = useState<TurnStatus>("loading");
   const [error, setError] = useState("");
@@ -90,7 +94,7 @@ export function TurnPlayer({ delivery, studentId, autoStart = false, onFinished,
 
   useEffect(() => {
     const controller = new AbortController();
-    getTurn(delivery, controller.signal).then(next => { setStatus("idle"); settle(next); }, e => { if (!controller.signal.aborted) fail(e); });
+    getTurn(delivery, controller.signal).then(next => { setStatus(s => (s === "loading" ? "idle" : s)); settle(next); }, e => { if (!controller.signal.aborted) fail(e); });
     return () => controller.abort();
   }, [delivery, settle, fail]);
 

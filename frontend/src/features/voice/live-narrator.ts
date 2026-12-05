@@ -91,7 +91,9 @@ export class LiveNarrator {
   }
 
   async speak(segmentId: string, voice: string, callbacks: NarrationCallbacks, delivery?: DeliveryContext) {
-    await this.context.resume();
+    // A turn can be replaced before it starts speaking; its context is then closed and must not be touched.
+    if (this.stopped) return;
+    await this.context.resume().catch(error => { if (!this.stopped) throw error; });
     if (this.stopped) return;
     let sinkReady = false;
     let sinkFinished = false;
@@ -173,8 +175,9 @@ export class LiveNarrator {
     }
   }
 
-  async pause() { if (!this.stopped) { this.sink?.pause(); await this.context.suspend(); } }
-  async resume() { if (!this.stopped) { this.sink?.resume(); await this.context.resume(); } }
+  // Pausing can race with the turn changing (which closes the context): a closed context needs nothing more.
+  async pause() { if (!this.stopped) { this.sink?.pause(); await this.context.suspend().catch(() => undefined); } }
+  async resume() { if (!this.stopped) { this.sink?.resume(); await this.context.resume().catch(() => undefined); } }
   /** `interrupt` is false only when the part finished by itself, so the sink can play its last sound out. */
   cancel(interrupt = true) {
     if (interrupt) this.sink?.stop();

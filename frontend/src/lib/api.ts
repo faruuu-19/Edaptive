@@ -53,7 +53,7 @@ async function authPost(path: string, body?: unknown) {
   await post<void>(path, body);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
-    try { localStorage.setItem(AUTH_CHANGED_EVENT, crypto.randomUUID()); } catch { /* storage may be disabled */ }
+    try { localStorage.setItem(AUTH_CHANGED_EVENT, `${Date.now()}-${Math.random()}`); } catch { /* storage may be disabled */ }
   }
 }
 

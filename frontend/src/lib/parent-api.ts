@@ -12,3 +12,19 @@ export type AttendanceRecord = {
 };
 export type Attendance = { student_id: string; threshold_percent: number; summary: { present: number; absent: number }; records: AttendanceRecord[] };
 export const getAttendance = (studentId: string) => request<Attendance>(`/api/attendance/${studentId}`);
+
+export type LessonHeadline = 'doing_well' | 'getting_there' | 'needs_practice' | 'not_enough';
+export type LessonFindings = {
+  headline: LessonHeadline;
+  summary: string;
+  mistakes: { text: string; times: number }[];
+  next_step: string | null;
+};
+export type LessonEvaluation = {
+  slot_id: string; title: string; subject: 'math' | 'science' | 'english';
+  school_date: string | null; attendance: 'completed' | 'unfinished';
+  report: (LessonFindings & { revisions: (LessonFindings & { title: string })[] }) | null;
+};
+export type LessonEvaluationPage = { evaluations: LessonEvaluation[]; next_page: number | null };
+export const getLessonEvaluations = (studentId: string, page: number, signal?: AbortSignal) =>
+  request<LessonEvaluationPage>(`/api/lesson_delivery/evaluations/${studentId}?page=${page}`, { signal });

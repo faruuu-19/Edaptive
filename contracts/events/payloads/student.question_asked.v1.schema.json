@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudentQuestionAskedV1",
+  "description": "A child asked the teacher a question in the middle of a lesson and got an answer. The question's words are never recorded, only what kind of answer was given and where it came from.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timetable_id",
+    "slot_id",
+    "concept_id",
+    "card_version",
+    "turn_id",
+    "answer_kind",
+    "answer_source"
+  ],
+  "properties": {
+    "timetable_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "slot_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "concept_id": {
+      "$ref": "../../common/ids.schema.json#/$defs/ConceptId"
+    },
+    "card_version": {
+      "$ref": "../../common/ids.schema.json#/$defs/CardVersion"
+    },
+    "turn_id": {
+      "description": "The lesson part the child was on when they asked.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "answer_kind": {
+      "description": "answer: explained from the lesson. meaning: a word's meaning from the card. repeat: said the part again. hint: a clue instead of the answer to the current question. dont_know: the question was not about the lesson. grown_up: the child was told to talk to a trusted grown-up.",
+      "type": "string",
+      "enum": ["answer", "meaning", "repeat", "hint", "dont_know", "grown_up"]
+    },
+    "answer_source": {
+      "description": "card: words from the lesson cards. model: written by the local model and checked by code. fixed: a fixed sentence.",
+      "type": "string",
+      "enum": ["card", "model", "fixed"]
+    }
+  }
+}

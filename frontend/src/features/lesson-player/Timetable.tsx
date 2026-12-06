@@ -10,6 +10,7 @@ import { SUBJECT_NAMES, subjectSlot } from './slot-status';
 import { childMessage } from '@/lib/friendly-error';
 import { LessonPlayer } from './LessonPlayer';
 import { AskQuestion } from '@/features/lesson-interruption';
+import { askAndSpeak } from './spoken-answer';
 import styles from './timetable.module.css';
 import { ChildClass } from './ChildClass';
 import { DayPlan, chooseDay } from './DayPlan';
@@ -88,7 +89,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {}, sub
   if (!parent && status.actor.student_id !== student) return <p>Loading your learning day…</p>;
 
   if (!parent && slot?.class_phase === 'started') return <div className="stack">
-    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} />} />
+    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} answer={(question, _context, signal) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, question, signal)} />} />
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 

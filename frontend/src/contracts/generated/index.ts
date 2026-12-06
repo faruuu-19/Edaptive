@@ -133,3 +133,33 @@ export interface SessionStartedV1 {
    */
   card_version?: number;
 }
+/**
+ * A child asked the teacher a question in the middle of a lesson and got an answer. The question's words are never recorded, only what kind of answer was given and where it came from.
+ *
+ * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "StudentQuestionAskedV1".
+ */
+export interface StudentQuestionAskedV1 {
+  timetable_id: string;
+  slot_id: string;
+  /**
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
+   */
+  concept_id: string;
+  /**
+   * Version of a concept or assessment card. Events record the exact version a child saw.
+   */
+  card_version: number;
+  /**
+   * The lesson part the child was on when they asked.
+   */
+  turn_id: string;
+  /**
+   * answer: explained from the lesson. meaning: a word's meaning from the card. repeat: said the part again. hint: a clue instead of the answer to the current question. dont_know: the question was not about the lesson. grown_up: the child was told to talk to a trusted grown-up.
+   */
+  answer_kind: "answer" | "meaning" | "repeat" | "hint" | "dont_know" | "grown_up";
+  /**
+   * card: words from the lesson cards. model: written by the local model and checked by code. fixed: a fixed sentence.
+   */
+  answer_source: "card" | "model" | "fixed";
+}

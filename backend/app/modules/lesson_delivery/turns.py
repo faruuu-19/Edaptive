@@ -12,6 +12,8 @@ import uuid
 
 from sqlalchemy import select
 
+from app.core.household import get_active_profile
+
 from . import runtime
 from .models import Timetable
 
@@ -61,9 +63,9 @@ def history_for(db, row, slot):
             ):
                 at = earlier.get("started_at_ms", earlier["start_ms"])
                 if earlier["concept_id"] not in entries or entries[earlier["concept_id"]][0] < at:
-                    entries[earlier["concept_id"]] = (at, saved)
+                    entries[earlier["concept_id"]] = (at, saved, earlier["status"])
     ordered = sorted(entries.items(), key=lambda item: item[1][0])[-HISTORY_LIMIT:]
-    return [{"concept_id": cid, "state": saved} for cid, (_, saved) in ordered]
+    return [{"concept_id": cid, "state": saved, "status": status} for cid, (_, saved, status) in ordered]
 
 
 def call(slot, op, body=None, history=None):
@@ -125,7 +127,9 @@ def begin(db, row, slot):
         "teaching_heard": [],
         "narrated_turn": None,
     }
-    out = call(slot, "start", history=history_for(db, row, slot))
+    profile = get_active_profile(db, row.household_id, row.student_id)
+    opening = {"student_name": profile.display_name} if profile else {}
+    out = call(slot, "start", opening, history=history_for(db, row, slot))
     slot["runtime"]["history"] = out.get("history")
     apply(slot, out)
 

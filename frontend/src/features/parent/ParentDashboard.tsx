@@ -10,6 +10,7 @@ import { getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine } from '@/lib
 import { getPermissions, setPermission, type PermissionKind, type Permissions } from '@/lib/parent-api';
 import { AttendanceLog } from './AttendanceLog';
 import { ClassStatus } from './ClassStatus';
+import { LessonEvaluations } from './LessonEvaluations';
 import { Reviews } from './Reviews';
 import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
@@ -75,6 +76,7 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
     <ClassStatus studentId={studentId} name={profile.display_name} />
     <Reviews studentId={studentId} name={profile.display_name} />
     <AttendanceLog studentId={studentId} name={profile.display_name} />
+    <LessonEvaluations key={studentId} studentId={studentId} />
     <div className={styles.grid}>
       <ProgressCard studentId={studentId} name={profile.display_name} />
       <section className="card stack" aria-labelledby="school-time-title">
@@ -87,10 +89,6 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
           {routine && <p className="muted">{routine.message}</p>}
         </form>
         <Link className="btn" href={`/timetable?student=${studentId}`}>See {profile.display_name}’s day</Link>
-      </section>
-      <section className="card stack" aria-labelledby="evaluations-title">
-        <h2 id="evaluations-title">Evaluations</h2>
-        <p role="status"><strong>No evaluations yet.</strong> Results will appear here once {profile.display_name} has been assessed.</p>
       </section>
       <section className="card stack" aria-labelledby="permissions-title">
         <h2 id="permissions-title">Permissions</h2>

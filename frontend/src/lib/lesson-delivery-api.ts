@@ -67,6 +67,9 @@ export const sendReceipt = (context: DeliveryContext, turnId: string, flags: { a
   request<TurnView>(`${base(context)}/receipt`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, turn_id: turnId, ...flags }) });
 export const respond = (context: DeliveryContext, turnId: string, response: LessonResponse) =>
   request<TurnView>(`${base(context)}/respond`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, turn_id: turnId, ...response }) });
+/** A mid-lesson question, answered from the running lesson's own cards. The question is not stored. */
+export const askLessonQuestion = (context: DeliveryContext, question: string, signal?: AbortSignal) =>
+  request<{ kind: string; text: string; check: boolean; speech: string }>(`${base(context)}/question`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, question }), signal });
 export const pictureUrl = (context: DeliveryContext, token: string) => `${base(context)}/media/${context.slotId}/${token}`;
 
 /* ---- A grown-up judges some English answers; no recording of the child is kept. ---- */

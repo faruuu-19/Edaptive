@@ -49,10 +49,10 @@ def host():
 class Learner:
     """A scripted child and app: plays every turn and answers from the private card."""
 
-    def __init__(self, concept_id, session="sess-1", student="learner-1", history=None):
+    def __init__(self, concept_id, session="sess-1", student="learner-1", history=None, name=None):
         self.h = host()
         self.base = {"concept_id": concept_id, "session_id": session, "student_ref": student}
-        self.last = self.call("start", history=history)
+        self.last = self.call("start", {"student_name": name}, history=history)
 
     def call(self, op, body=None, history=None):
         request = {**self.base, "op": op, "body": body or {},
@@ -171,6 +171,7 @@ class CatalogTests(unittest.TestCase):
 class MathTests(unittest.TestCase):
     def test_first_turn_is_teaching_with_spoken_words(self):
         child = Learner(MATH)
+        child.present()
         turn = child.turn
         self.assertEqual(child.last["phase"], "active")
         self.assertEqual(turn["kind"], "teaching")
@@ -286,6 +287,7 @@ class MathTests(unittest.TestCase):
         self.assertEqual(second.last["history"]["earlier_lessons"], 1)
         self.assertEqual(second.last["phase"], "active")
         self.assertGreaterEqual(second.last["history"]["revision_turns"], 1)
+        second.present()
         self.assertTrue(second.turn["revision"])
         self.assertEqual(second.turn["kind"], "support")
         seen = first.player().core.seen
@@ -319,6 +321,7 @@ class MathTests(unittest.TestCase):
 class ScienceTests(unittest.TestCase):
     def test_correct_run_and_pictures(self):
         child = Learner(SCIENCE)
+        child.present()
         self.assertTrue(child.turn["visual"]["images"])
         token = child.turn["visual"]["images"][0]
         data, kind = host().media(token)
@@ -377,6 +380,7 @@ class EnglishTests(unittest.TestCase):
 
     def test_lesson_two_opens_with_a_readiness_check(self):
         child = Learner("english_g1_m1_l2_letter_sounds")
+        child.present()
         self.assertTrue(child.turn["revision"])
         self.assertEqual(child.turn["kind"], "question")
 
@@ -387,6 +391,208 @@ class EnglishTests(unittest.TestCase):
                 break
             child.present()
         self.assertEqual(child.last["phase"], "blocked")
+
+
+class ClassroomFlowTests(unittest.TestCase):
+    def test_personal_opening_review_and_goodbye_are_delivered_in_order(self):
+        cases = [
+            (MATH_NEXT, "Add three numbers", "Find two groups that make ten", "right"),
+            (SCIENCE_NEXT, "Use a model", "It is day on the light side", "right"),
+            (SCIENCE_NEXT, "Use a model", "It is day on the light side", "wrong"),
+        ]
+        if HAS_JSONSCHEMA:
+            cases.append((ENGLISH, "Choose the small letter", "letter", "right"))
+        for concept, goal, recap, answer in cases:
+            with self.subTest(concept=concept, answer=answer):
+                child = Learner(concept, name="Zara")
+                opening = " ".join(line["caption"] for line in child.turn["lines"])
+                self.assertTrue(opening.startswith("Hi, Zara! How are you doing today?"))
+                self.assertNotIn("In the previous lesson", opening)
+                self.assertIn(goal, opening)
+                self.assertTrue(opening.endswith("Let's get started."))
+                child.call("turn")
+                self.assertEqual(child.turn["turn_id"], "classroom-opening")
+                child.present()
+                self.assertNotIn("Zara", json.dumps(child.last["state"]))
+                heard = []
+                for _ in range(200):
+                    turn = child.turn
+                    heard.extend(line["caption"] for line in turn["lines"])
+                    if turn["turn_id"] == "classroom-farewell":
+                        break
+                    child.present()
+                    if turn["kind"] == "question" and child.turn["turn_id"] == turn["turn_id"]:
+                        child.submit(*(child.right_answer() if answer == "right" else child.wrong_answer()))
+                self.assertEqual(child.last["phase"], "active")
+                self.assertEqual(child.turn["turn_id"], "classroom-farewell")
+                review = " ".join(heard).split("Today we learnt this.")
+                self.assertEqual(len(review), 2)
+                summary = review[-1]
+                self.assertIn(recap, summary)
+                self.assertTrue(summary.endswith(
+                    "I hope you will practice that at home. Goodbye, see you tomorrow!"
+                ))
+                child.call("receipt", {"turn_id": child.turn["turn_id"], "audio_finished": False})
+                self.assertEqual(child.last["phase"], "active")
+                child.present()
+                self.assertEqual(child.last["phase"], "finished")
+                self.assertEqual(child.last["verdict"]["report_kind"], "final")
+
+    def test_opening_recaps_the_saved_previous_lesson_before_introducing_today(self):
+        cases = [(MATH, MATH_NEXT, "All the beads together make the whole."),
+                 (SCIENCE, SCIENCE_NEXT, host().package(SCIENCE)["source_cards"]["assessment"]["handoff"]["claim"])]
+        if HAS_JSONSCHEMA:
+            cases.append((ENGLISH, "english_g1_m1_l2_letter_sounds",
+                          "Big and small forms of the same letter go together."))
+        for previous_id, current_id, recap in cases:
+            with self.subTest(concept=current_id):
+                previous = Learner(previous_id, session="previous")
+                end = previous.run()
+                self.assertEqual(end["phase"], "finished")
+                history = [{"concept_id": previous_id, "status": "completed", "state": end["state"]}]
+                current = Learner(current_id, session="current", name="Zara", history=history)
+                opening = " ".join(line["caption"] for line in current.turn["lines"])
+                self.assertIn(f"In the previous lesson, we learnt this. {recap}", opening)
+                self.assertLess(opening.index(recap), opening.index("Here is what we will do today."))
+                current.present()
+                self.assertNotIn("previous_concept", current.last["state"]["classroom"])
+
+    def test_unfinished_lesson_is_not_described_as_learned(self):
+        previous = Learner(SCIENCE, session="unfinished")
+        history = [{"concept_id": SCIENCE, "status": "unfinished", "state": previous.last["state"]}]
+        current = Learner(SCIENCE_NEXT, session="current", history=history)
+        self.assertNotIn("In the previous lesson", " ".join(line["caption"] for line in current.turn["lines"]))
+
+
+class WalkthroughPilotTests(unittest.TestCase):
+    PILOT = (
+        (MATH_AFTER, "▰", "math_g1_m5_l1_shape_attributes"),
+        ("science_g1_u1_l03", "■", "science_g1_u1_l04"),
+        ("english_g1_m1_l4_trace_copy_letters", "dotted letters", "english_g1_m1_l5_write_alphabet_order"),
+    )
+
+    def play(self, concept, route, mark):
+        child = Learner(concept, session=f"pilot-{route}")
+        questions = teaching = 0
+        checked_access = False
+        for _ in range(150):
+            if child.last["phase"] == "finished":
+                return child, teaching, questions
+            self.assertEqual(child.last["phase"], "active")
+            turn = child.turn
+            if turn["turn_id"] == "classroom-farewell":
+                self.assertIn("At home", " ".join(line["caption"] for line in turn["lines"]))
+            teaching += bool(turn["teaching"])
+            child.present()
+            if turn["kind"] != "question":
+                continue
+            questions += 1
+            if not checked_access:
+                self.assertEqual(turn["visual"]["images"], [])
+                self.assertIn(mark, " ".join(turn["visual"]["facts"]))
+                if route == "help":
+                    # An unclear response is recoverable and has no scored outcome.
+                    child.call("event", {"turn_id": turn["turn_id"], "type": "unclear"})
+                    self.assertEqual(child.last["phase"], "active")
+                    self.assertNotIn((child.last["result"] or {}).get("outcome"), {"incorrect", "observed_error"})
+                    child.present()
+                    child.call("event", {"turn_id": child.turn["turn_id"], "type": "help"})
+                checked_access = True
+                if route == "help":
+                    continue
+            if turn["subject"] == "english":
+                child.submit(turn["control"]["capture_method"], "synthetic-paper-work")
+                review = child.call("review_request")["review"]
+                outcome = "observed_error" if route == "wrong" else "meets_criteria"
+                child.call("review", {"turn_id": review["turn_id"], "outcome": outcome,
+                                      "signature_observed": route == "wrong"})
+            else:
+                child.submit(*(child.wrong_answer() if route == "wrong" else child.right_answer()))
+        self.fail(f"{concept} did not close on {route}")
+
+    def test_pilot_routes_finish_with_a_useful_handoff(self):
+        for concept, mark, following in self.PILOT:
+            if concept.startswith("english_") and not HAS_JSONSCHEMA:
+                continue
+            for route in ("right", "help", "wrong"):
+                with self.subTest(concept=concept, route=route):
+                    child, teaching, questions = self.play(concept, route, mark)
+                    self.assertGreaterEqual(teaching, 3)
+                    self.assertGreaterEqual(questions, 2)
+                    report = child.last["verdict"]
+                    self.assertEqual(report["report_kind"], "final")
+                    if route == "right":
+                        self.assertEqual(child.last["completion"], "finished")
+                    elif route == "wrong":
+                        self.assertEqual(child.last["completion"], "practice_again")
+                        next_class = Learner(following, session="pilot-following", history=[
+                            {"concept_id": concept, "state": child.last["state"], "status": "completed"}
+                        ])
+                        self.assertGreater(next_class.last["history"]["revision_turns"], 0)
+                        self.assertEqual(next_class.last["phase"], "active")
+
+    def test_parent_evaluation_projects_evidence_and_specific_practice(self):
+        science, _, _ = self.play("science_g1_u1_l03", "wrong", "■")
+        report = science.h.evaluations([{**science.base, "state": science.last["state"]}])[0]
+        self.assertEqual(set(report), {"headline", "summary", "mistakes", "next_step", "evidence", "revisions"})
+        self.assertEqual(report["headline"], "needs_practice")
+        self.assertEqual(report["summary"], "Got 0 of 2 questions right without help. Answered 1 more with help.")
+        self.assertEqual(report["mistakes"], [{"text": "Thinks a later sunset always means more daylight.", "times": 2}])
+        self.assertIn("starts and ends later", report["next_step"])
+        self.assertNotIn("resume_state", json.dumps(report))
+
+        math, _, _ = self.play(MATH_AFTER, "wrong", "▰")
+        report = math.h.evaluations([{**math.base, "state": math.last["state"]}])[0]
+        self.assertEqual(report["headline"], "needs_practice")
+        self.assertEqual(report["mistakes"], [])
+        self.assertIn("Each stick has ten cubes", report["next_step"])
+
+        math, _, _ = self.play(MATH_AFTER, "right", "▰")
+        report = math.h.evaluations([{**math.base, "state": math.last["state"]}])[0]
+        self.assertEqual(report["headline"], "doing_well")
+        self.assertEqual(report["summary"], "Got 6 of 6 questions right without help.")
+
+        if HAS_JSONSCHEMA:
+            english, _, _ = self.play("english_g1_m1_l4_trace_copy_letters", "wrong", "dotted letters")
+            report = english.h.evaluations([{**english.base, "state": english.last["state"]}])[0]
+            self.assertEqual(report["evidence"]["adult_reviewed"], 3)
+            self.assertEqual(report["mistakes"][0]["times"], 2)
+            self.assertIn("capital L and small l", report["next_step"])
+            self.assertNotIn("synthetic-paper-work", json.dumps(report))
+
+    def test_parent_evaluation_names_a_general_mistake_pattern(self):
+        # Two counts that stop one ten too soon: the card's own signature does not describe this mistake.
+        child = Learner(MATH_AFTER, session="pattern-stops-early")
+        sequences = 0
+        for _ in range(300):
+            if child.last["phase"] != "active":
+                break
+            turn = child.turn
+            child.present()
+            if turn["kind"] == "question" and child.last["phase"] == "active" and child.turn["turn_id"] == turn["turn_id"]:
+                method, payload = child.right_answer()
+                numbers = payload if isinstance(payload, list) else str(payload).split(", ")
+                if method in ("sequence_tiles", "spoken_number_sequence") and len(numbers) > 1 and sequences < 2:
+                    numbers, sequences = numbers[:-1], sequences + 1
+                    payload = numbers if isinstance(payload, list) else ", ".join(numbers)
+                child.submit(method, payload)
+        self.assertEqual(sequences, 2)
+        report = child.h.evaluations([{**child.base, "state": child.last["state"]}])[0]
+        self.assertIn({"text": "Stops counting too soon.", "times": 2}, report["mistakes"])
+        self.assertIn("keep going until every one is counted", report["next_step"])
+
+    def test_parent_evaluation_does_not_score_an_unanswered_question(self):
+        child = Learner(SCIENCE_NEXT)
+        while child.turn["kind"] != "question":
+            child.present()
+        child.present()
+        child.call("event", {"turn_id": child.turn["turn_id"], "type": "unclear"})
+        record = {**child.base, "state": child.last["state"]}
+        evaluation, mismatched = child.h.evaluations([record, {**record, "student_ref": "other-learner"}])
+        self.assertEqual(evaluation["evidence"]["independent_total"], 0)
+        self.assertEqual(evaluation["headline"], "not_enough")
+        self.assertEqual(evaluation["mistakes"], [])
+        self.assertIsNone(mismatched)
 
 
 class FakeNarrator:
@@ -433,12 +639,12 @@ class ServiceTests(unittest.TestCase):
         return response.status, payload, kind
 
     def test_step_media_and_narration(self):
+        context = {"concept_id": SCIENCE, "session_id": "http-1", "student_ref": "learner-1"}
         status, body, _ = self.send("POST", "/runtime/step", {
-            "concept_id": SCIENCE, "session_id": "http-1", "student_ref": "learner-1", "op": "start"})
+            **context, "op": "start", "body": {"student_name": "Zara"}})
         self.assertEqual(status, 200)
-        turn = json.loads(body)["turn"]
-        status, data, kind = self.send("GET", "/runtime/media/" + turn["visual"]["images"][0])
-        self.assertEqual((status, kind), (200, "image/png"))
+        started = json.loads(body)
+        turn = started["turn"]
         status, body, _ = self.send("POST", "/runtime/narrate", {
             "turn_id": turn["turn_id"], "lines": turn["lines"], "voice": "af_heart"})
         self.assertEqual(status, 200)
@@ -446,6 +652,14 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(frames[0], "start")
         self.assertEqual(frames[-1], "done")
         self.assertEqual(self.narrator.calls[0][1], [line["spoken"] for line in turn["lines"]])
+        self.assertIn("Zara", self.narrator.calls[0][1][0])
+        status, body, _ = self.send("POST", "/runtime/step", {
+            **context, "op": "receipt", "state": started["state"],
+            "body": {"turn_id": turn["turn_id"], "audio_finished": True}})
+        self.assertEqual(status, 200)
+        image = json.loads(body)["turn"]["visual"]["images"][0]
+        status, _, kind = self.send("GET", "/runtime/media/" + image)
+        self.assertEqual((status, kind), (200, "image/png"))
 
     def test_bad_requests_are_refused(self):
         self.assertEqual(self.send("POST", "/runtime/step", {"concept_id": "nope", "session_id": "a",
@@ -458,6 +672,18 @@ class ServiceTests(unittest.TestCase):
                                                                "text": "anything"})[0], 400)
         self.assertEqual(self.send("GET", "/runtime/media/unknown")[0], 404)
         self.assertEqual(self.send("POST", "/runtime/step", {"concept_id": MATH}, {"Origin": "https://example.com"})[0], 403)
+        self.assertEqual(self.narrator.calls, [])
+
+    def test_evaluations_read_saved_state_without_returning_it(self):
+        child = Learner(SCIENCE)
+        child.run()
+        status, body, _ = self.send("POST", "/runtime/evaluations", {
+            "records": [{**child.base, "state": child.last["state"]}]})
+        self.assertEqual(status, 200)
+        (report,) = json.loads(body)["evaluations"]
+        self.assertEqual(report["evidence"]["independent_correct"], 2)
+        self.assertNotIn("player", report)
+        self.assertNotIn("student_ref", report)
         self.assertEqual(self.narrator.calls, [])
 
 

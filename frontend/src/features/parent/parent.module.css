@@ -29,3 +29,16 @@
 .reviews { border-color: var(--mustard); }
 .reviews ul { margin: 0; padding-left: 22px; }
 .small { font-size: .9rem; color: var(--muted); margin: 0; }
+.evaluation { border-top: 2px dashed var(--rule); padding: 14px 0 0; }
+.evaluation summary { cursor: pointer; margin-bottom: 10px; }
+.evaluation summary span { display: block; font-size: .9rem; }
+.evaluation summary strong { overflow-wrap: anywhere; }
+.findingList { margin: 0; padding-left: 22px; }
+.findingList li + li { margin-top: 6px; }
+.homePractice { padding: 12px; }
+.result { margin: 0; }
+.headline { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+.doing_well { background: var(--teal-soft); }
+.getting_there { background: var(--mustard-soft); }
+.needs_practice { background: var(--tomato-soft); }
+.not_enough { background: var(--paper-2); }

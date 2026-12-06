@@ -19,7 +19,8 @@ import re
 import uuid
 from pathlib import Path
 
-from .speech_prep import prepare_segment
+from .evaluations import project
+from .speech_prep import number_to_words, prepare_segment
 
 # Answer controls the green app can draw today. Structured manipulatives (counters,
 # arrays, clocks, coins, shape pieces ...) need lesson pictures and are future work.
@@ -43,6 +44,7 @@ HUMAN_REVIEW_METHODS = {"adult_observation", "spoken_human_review", "written_wor
 # One trusted adult per household reviews English work; the backend checks that the
 # person recording a review is the signed-in parent before it calls this module.
 HOUSEHOLD_REVIEWER = "household-adult"
+CURRENT_RECAP_OPENING = "Today we learnt this."
 
 SCHEMAS = {
     "science-adaptive-script-1.0": "science",
@@ -182,12 +184,31 @@ def math_groups(stimulus):
     return [group["count"] for group in groups if type(group.get("count")) is int]
 
 
+def daylight_marks(stimulus):
+    """A countable duration strip that uses the same scale for both days."""
+    return [
+        f"{label} bar: " + "■ " * (row["sunset_hour"] - row["sunrise_hour"])
+        for label, row in zip(("Top", "Bottom"), stimulus["series"], strict=True)
+    ]
+
+
+def daylight_clock(hour):
+    time = hour % 12 or 12
+    part = "morning" if hour < 12 else "afternoon" if hour < 18 else "evening"
+    return f"{time} in the {part}"
+
+
 def question_preview(subject, turn):
     """A short sentence for the question types that have one, or None to use the picture facts."""
     stimulus = turn.get("visual") if subject == "science" else turn.get("stimulus")
     stimulus = stimulus or {}
     kind = stimulus.get("kind")
     if subject == "math":
+        if stimulus.get("preview_kind") == "countable_cubes":
+            facts = ["Sticks: " + "▰ " * stimulus["ten_sticks"]]
+            if stimulus["loose_cubes"]:
+                facts.append("Single cubes: " + "● " * stimulus["loose_cubes"])
+            return facts
         slot = turn["control"]
         groups = math_groups(stimulus)
         if slot["response_type"] == "unordered_number_pair" and len(groups) >= 2:
@@ -210,6 +231,10 @@ def question_preview(subject, turn):
             return [f"Word: {word}", f"Marked letter: {word[position]}"]
         if kind == "audio_letter_name":
             return []
+        if kind == "trace_copy_pair" and stimulus.get("paper_guide"):
+            capital, small = stimulus["exact_text"]
+            return [f"Big letter: {capital}    Small letter: {small}",
+                    "If you need a guide, ask a grown-up to make dotted letters on paper."]
         return None
     if kind == "moon_day_belief":
         return []
@@ -218,6 +243,12 @@ def question_preview(subject, turn):
     if kind == "turning_earth":
         return [f"The lamp is on the {stimulus['lamp_side']}. The dot starts on the {stimulus['marker_side']}.",
                 "The ball will turn halfway."]
+    if kind == "daylight_bars":
+        bars = daylight_marks(stimulus)
+        for i, row in enumerate(stimulus["series"]):
+            start, end = daylight_clock(row["sunrise_hour"]), daylight_clock(row["sunset_hour"])
+            bars[i] += f" (Sun up at {start}, down at {end})"
+        return bars
     return None
 
 
@@ -630,6 +661,34 @@ class RuntimeHost:
         return {"earlier_lessons": 1, "revision_turns": len(player.revisions)}
 
     # ------------------------------------------------------------ step
+    def evaluations(self, records):
+        """Read saved evaluations without advancing or re-scoring a lesson."""
+        if not isinstance(records, list) or len(records) > 16:
+            raise ValueError("Send up to sixteen saved lessons.")
+        results = []
+        for record in records:
+            try:
+                cid = record["concept_id"]
+                player = self._restore(cid, record["state"], record["session_id"], record["student_ref"])
+                report = player.verdict()
+                subject = self.subject_of(player.package)
+                evaluation = project(subject, player.package, report)
+            except (KeyError, ValueError, TypeError, AttributeError, IndexError):
+                results.append(None)
+                continue
+            revisions = []
+            for revision in report.get("revision_reports", ()):
+                prior = revision.get("concept_id") or revision.get("concept_ref", {}).get("id")
+                if prior not in self.catalog.pairs or self.catalog.pairs[prior]["subject"] != subject:
+                    continue
+                try:
+                    reviewed = project(subject, self.package(prior), revision)
+                except (KeyError, ValueError, TypeError, AttributeError, IndexError):
+                    continue
+                revisions.append({"title": self.catalog.pairs[prior]["title"], **reviewed})
+            results.append({**evaluation, "revisions": revisions})
+        return results
+
     def step(self, request: dict) -> dict:
         """Apply one operation and return ``{result, turn, phase, state, verdict?}``.
 
@@ -650,8 +709,14 @@ class RuntimeHost:
             if request.get("state"):
                 raise ValueError("This lesson has already started.")
             player = self._new_player(concept_id, session_id, student_ref)
-            history = self._attach_history(player, concept_id, student_ref, request.get("history"))
-            wrapper = {"clock": 0, "player": None}
+            earlier = request.get("history") or []
+            history = self._attach_history(player, concept_id, student_ref, earlier)
+            name = body.get("student_name")
+            name = " ".join(name.split())[:30] if isinstance(name, str) else ""
+            wrapper = {
+                "clock": 0, "player": None,
+                "classroom": {"greet": name, "previous_concept": self._previous_completed(concept_id, earlier)},
+            }
         else:
             wrapper = request.get("state")
             if not isinstance(wrapper, dict) or "player" not in wrapper:
@@ -659,10 +724,16 @@ class RuntimeHost:
             player = self._restore(concept_id, wrapper, session_id, student_ref)
         subject = self.subject_of(player.package)
         raw = player.next_turn()
-        if op in ("start", "turn"):
+        classroom = wrapper.get("classroom")
+        classroom_turn = self._classroom_turn(player, subject, raw, classroom)
+        if classroom_turn:
+            result = self._present_classroom_turn(op, body, classroom, classroom_turn)
+        elif op in ("start", "turn"):
             pass
         elif op == "receipt":
             result = self._receipt(player, raw, body)
+            if classroom is not None and self._is_classroom_recap(subject, raw) and result.get("acknowledged"):
+                classroom["recap_heard"] = True
         elif op == "event":
             result, wrapper = self._event(player, subject, raw, body, wrapper)
         elif op == "resume":
@@ -676,12 +747,21 @@ class RuntimeHost:
         raw = player.next_turn()
         report = player.verdict()
         phase = self._phase(raw, report)
-        envelope = self.envelope(player, subject, raw) if phase in ("active", "waiting_review") else None
+        classroom_turn = self._classroom_turn(player, subject, raw, classroom, phase)
+        if classroom_turn:
+            phase = "paused" if classroom.get("paused") else "active"
+        envelope = classroom_turn or (
+            self.envelope(player, subject, raw) if phase in ("active", "waiting_review") else None
+        )
+        if classroom is not None and envelope and self._is_classroom_recap(subject, raw) and not classroom_turn:
+            envelope["lines"] = speech_lines([CURRENT_RECAP_OPENING]) + envelope["lines"]
+        if phase == "paused":
+            envelope = None
         response = {
             "result": self._public_result(result),
             "turn": envelope,
             "phase": phase,
-            "state": {"clock": wrapper.get("clock", 0), "player": self._pack(player.snapshot())},
+            "state": {**wrapper, "player": self._pack(player.snapshot())},
             "status": report.get("status"),
             "completion": self._completion(phase, subject, report),
         }
@@ -690,6 +770,94 @@ class RuntimeHost:
         if phase != "active" and phase != "waiting_review":
             response["verdict"] = report
         return response
+
+    def _previous_completed(self, concept_id, history):
+        subject = self.catalog.pairs[concept_id]["subject"]
+        course = self.catalog.order[subject]
+        earlier_ids = set(course[:course.index(concept_id)])
+        # The backend sends saved lessons in time order, oldest first.
+        return next((
+            entry["concept_id"] for entry in reversed(history)
+            if entry.get("status") == "completed" and entry.get("concept_id") in earlier_ids
+        ), None)
+
+    @staticmethod
+    def _recap_lines(package, subject):
+        concept = package["source_cards"]["concept"]
+        if subject == "math":
+            return [concept["objective"]["recap_text"]]
+        if subject == "english":
+            return concept["recap"]
+        return [package["source_cards"]["assessment"]["handoff"]["claim"]]
+
+    def _classroom_turn(self, player, subject, raw, classroom, phase=None):
+        if classroom is None:
+            return None
+        concept = player.package["source_cards"]["concept"]
+        if "greet" in classroom:
+            name = classroom["greet"]
+            greeting = f"Hi, {name}! How are you doing today?" if name else "Hi! How are you doing today?"
+            if subject == "math":
+                goal = re.sub(r"\b([1-9]\d*00)s\b", lambda match: number_to_words(int(match[1])) + "s",
+                              concept["objective"]["text"])
+            elif subject == "english":
+                goal = concept["skill"]["outcome"]
+            else:
+                goal = concept["learning_target"]
+            kind, turn_id = "opening", "classroom-opening"
+            lines = [greeting]
+            if previous_id := classroom.get("previous_concept"):
+                lines.extend(["In the previous lesson, we learnt this.", *self._recap_lines(
+                    self.package(previous_id), subject
+                )])
+            lines.extend(["Here is what we will do today.", goal, "Let’s get started."])
+        elif raw is None and not classroom.get("farewell_heard") and (
+            phase or self._phase(raw, player.verdict())
+        ) == "finished":
+            kind, turn_id = "closing", "classroom-farewell"
+            lines = []
+            if not classroom.get("recap_heard"):
+                lines.extend([CURRENT_RECAP_OPENING, *self._recap_lines(player.package, subject)])
+            assignment = player.package["source_cards"]["assessment"].get("home_practice")
+            if assignment:
+                lines.append(assignment)
+            lines.extend(["I hope you will practice that at home.", "Goodbye, see you tomorrow!"])
+        else:
+            return None
+        return {
+            "subject": subject, "kind": PUBLIC_KIND[kind], "turn_id": turn_id,
+            "revision": False, "teaching": False, "preview": True,
+            "lines": speech_lines(lines),
+            "visual": {"placeholder": True, "facts": [], "steps": [], "images": []},
+            "needs": {"visual": False, "actions": False}, "control": None, "waiting": None,
+        }
+
+    @staticmethod
+    def _is_classroom_recap(subject, turn):
+        # Science recaps from earlier lessons also use "recap". Only its final claim belongs here.
+        return turn is not None and turn["type"] == ("closing" if subject == "science" else "recap")
+
+    @staticmethod
+    def _present_classroom_turn(op, body, classroom, turn):
+        if op in ("start", "turn"):
+            return None
+        if op == "resume" and classroom.pop("paused", False):
+            return {"status": "resumed"}
+        if body.get("turn_id") != turn["turn_id"]:
+            return {"ignored": "stale_turn"}
+        if op == "event" and body.get("type") == "pause":
+            classroom["paused"] = True
+            return {"status": "paused"}
+        if op != "receipt" or classroom.get("paused"):
+            return {"ignored": "not_available_in_this_lesson"}
+        if body.get("audio_finished") is not True:
+            return {"await_presentation": True}
+        if turn["turn_id"] == "classroom-opening":
+            classroom.pop("greet")
+            classroom.pop("previous_concept", None)
+        else:
+            classroom["farewell_heard"] = True
+        return {"acknowledged": True}
 
     @staticmethod
     def _completion(phase, subject, report):
@@ -981,8 +1149,11 @@ class RuntimeHost:
             env["visual"]["facts"] = picture_facts(turn["visual"])
         if turn.get("visual"):
             env["visual"]["title"] = _words(turn["visual"].get("kind", "picture"))
-        if turn.get("chart"):
-            env["visual"]["facts"] += picture_facts(turn["chart"] if isinstance(turn["chart"], dict) else {"chart": turn["chart"]})
+        if chart := turn.get("chart"):
+            if isinstance(chart, dict) and chart.get("display") == "daylight_marks":
+                env["visual"]["facts"] += daylight_marks(chart)
+            else:
+                env["visual"]["facts"] += picture_facts(chart if isinstance(chart, dict) else {"chart": chart})
         if turn.get("action"):
             env["visual"]["steps"] = [step_text(turn["action"])]
         env["needs"] = {

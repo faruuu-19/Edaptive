@@ -1,11 +1,15 @@
 import copy
+import hashlib
+import hmac
 import json
+import secrets
 import time
 import uuid
-from typing import Literal
+from datetime import UTC, datetime
+from typing import Annotated, Literal
 from urllib.request import Request, urlopen
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi import Request as HttpRequest
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -16,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.core.db import DbSession, get_engine
 from app.core.household import get_active_profile
 from app.core.identity import CurrentActor, ParentActor, confirm_parent_pin, ensure_student_access
+from app.session_log import append
 
 from . import runtime, turns
 from .models import LearningProgress, SchoolRoutine, Timetable
@@ -90,6 +95,45 @@ class RespondInput(BaseModel):
     utterance: str | None = Field(default=None, max_length=200)
 
 
+class QuestionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    question: str = Field(min_length=1, max_length=500)
+
+
+class SpeakAnswerInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    slot_id: str
+    text: str = Field(min_length=1, max_length=700)
+    speech: str = Field(min_length=1, max_length=100)
+
+
+# Below the question panel's own 20-second limit, so a slow answer still reaches the child as a clear message.
+QUESTION_TIMEOUT = 18
+ANSWER_KINDS = {"answer", "meaning", "repeat", "hint", "dont_know", "grown_up"}
+ANSWER_SOURCES = {"card", "model", "fixed"}
+# After a real answer the teacher checks the child understood; a yes goes back to the lesson where it stopped.
+# Off-topic and worrying questions end with their own sentence instead.
+CHECK_UNDERSTANDING = "Did you get it now?"
+CHECKS_UNDERSTANDING = {"answer", "meaning", "repeat", "hint"}
+# Spoken answers: the teacher may only say an answer this server gave, to this class, for a few minutes.
+SPEECH_KEY = secrets.token_bytes(32)
+SPEECH_SECONDS = 300
+
+
+def speech_token(key, slot_id, text, expires=None):
+    expires = int(expires if expires is not None else time.time() + SPEECH_SECONDS)
+    message = f"{key}|{slot_id}|{expires}|{text}".encode()
+    return f"{expires}." + hmac.new(SPEECH_KEY, message, hashlib.sha256).hexdigest()
+
+
+def speech_allowed(key, slot_id, text, token):
+    expires, _, _ = token.partition(".")
+    if not expires.isdigit() or int(expires) < time.time():
+        return False
+    return hmac.compare_digest(speech_token(key, slot_id, text, int(expires)), token)
+
+
 class ReviewInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot_id: str
@@ -103,11 +147,11 @@ class GrownUpCheck(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     slot_id: str
-    pin: str = Field(min_length=4, max_length=12)
+    pin: str = Field(default="", max_length=12)
 
 
 class GrownUpReview(ReviewInput):
-    pin: str = Field(min_length=4, max_length=12)
+    pin: str = Field(default="", max_length=12)
 
 
 def available():
@@ -399,6 +443,101 @@ def respond(key: uuid.UUID, body: RespondInput, actor: CurrentActor, db: DbSessi
     )
 
 
+@router.post("/{key}/question")
+def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: DbSession):
+    """Answer the child's mid-lesson question from this lesson's cards. Only the kind of answer is logged."""
+    student_only(actor)
+    row = owned(db, actor, key)
+    slot = active_slot(row, body.slot_id)
+    rt = slot.get("runtime") or {}
+    if not rt.get("state") or not rt.get("turn"):
+        raise HTTPException(409, "The lesson has not started yet.")
+    request = {
+        "concept_id": slot["concept_id"],
+        "session_id": rt["session_id"],
+        "student_ref": rt["student_ref"],
+        "state": rt["state"],
+        "turn": rt["turn"],
+        "question": body.question,
+    }
+    try:
+        out = voice_request("/runtime/question", request, timeout=QUESTION_TIMEOUT)
+    except ValueError as error:
+        raise HTTPException(409, str(error) or "That question could not be answered.") from None
+    except OSError:
+        raise HTTPException(503, "The local lesson service is unavailable.") from None
+    if (
+        not isinstance(out, dict)
+        or out.get("kind") not in ANSWER_KINDS
+        or out.get("source") not in ANSWER_SOURCES
+        or not isinstance(out.get("text"), str)
+        or not out["text"].strip()
+    ):
+        raise HTTPException(503, "The lesson service gave an unexpected answer.")
+    text = " ".join(out["text"].split())[:600]
+    check = out["kind"] in CHECKS_UNDERSTANDING
+    if check:
+        text += " " + CHECK_UNDERSTANDING
+    # Which kind of answer was given, never the question's words.
+    append(
+        db,
+        {
+            "event_id": str(uuid.uuid4()),
+            "event_type": "student.question_asked",
+            "event_version": 1,
+            "occurred_at": datetime.now(UTC).isoformat(),
+            "source": "lesson_delivery",
+            "session_id": slot.get("session_id"),
+            "student_id": str(row.student_id),
+            "payload": {
+                "timetable_id": str(row.id),
+                "slot_id": slot["id"],
+                "concept_id": slot["concept_id"],
+                "card_version": slot["card_version"],
+                "turn_id": str(rt["turn"].get("turn_id", ""))[:64] or "unknown",
+                "answer_kind": out["kind"],
+                "answer_source": out["source"],
+            },
+        },
+    )
+    return {
+        "kind": out["kind"],
+        "text": text,
+        "check": check,
+        "speech": speech_token(row.id, slot["id"], text),
+    }
+
+
+@router.post("/{key}/question/speak")
+def speak_answer(key: uuid.UUID, body: SpeakAnswerInput, actor: CurrentActor, db: DbSession):
+    """The teacher says the answer she just gave, in the class voice. Any other words are refused."""
+    student_only(actor)
+    row = owned(db, actor, key)
+    if not speech_allowed(row.id, body.slot_id, body.text, body.speech):
+        raise HTTPException(403, "The teacher can only say the answer she gave.")
+    slot = active_slot(row, body.slot_id)
+    try:
+        voice_request("/jobs/" + slot["job_id"] + "/reserve", {}, RELOAD_TIMEOUT)
+        request = Request(
+            VOICE + "/runtime/speak",
+            data=json.dumps({"text": body.text, "voice": turns.voice_for(row, slot)}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        stream = urlopen(request, timeout=120)
+    except (OSError, ValueError):
+        raise HTTPException(503, "The local teacher voice is unavailable.") from None
+
+    def frames():
+        try:
+            yield from stream
+        finally:
+            stream.close()
+
+    return StreamingResponse(
+        frames(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"}
+    )
+
+
 @router.get("/reviews/{student_id}")
 def reviews(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
     ensure_student_access(actor, student_id)
@@ -412,6 +551,64 @@ def reviews(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
         )
     )
     return {"reviews": turns.pending_reviews(rows)}
+
+
+@router.get("/evaluations/{student_id}")
+def evaluations(
+    student_id: uuid.UUID,
+    actor: ParentActor,
+    db: DbSession,
+    page: Annotated[int, Query(ge=0)] = 0,
+):
+    ensure_student_access(actor, student_id)
+    if not get_active_profile(db, actor.household_id, student_id):
+        raise HTTPException(404, "Profile not found.")
+    page_size = 4
+    rows = list(
+        db.scalars(
+            select(Timetable)
+            .where(Timetable.student_id == student_id, Timetable.household_id == actor.household_id)
+            .order_by(Timetable.created_at.desc(), Timetable.id.desc())
+            .offset(page * page_size)
+            .limit(page_size + 1)
+        )
+    )
+    results, records, indexes = [], [], []
+    for row in rows[:page_size]:
+        for slot in reversed(row.state.get("slots", [])):
+            if slot["kind"] != "lesson" or slot["status"] not in {"completed", "unfinished"}:
+                continue
+            rt = slot.get("runtime") or {}
+            if rt.get("state") and rt.get("session_id"):
+                indexes.append(len(results))
+                records.append(
+                    {
+                        "concept_id": slot["concept_id"],
+                        "session_id": rt["session_id"],
+                        "student_ref": turns.student_ref(student_id),
+                        "state": rt["state"],
+                    }
+                )
+            results.append(
+                {
+                    "slot_id": slot["id"],
+                    "title": slot["title"],
+                    "subject": slot.get("subject", "math"),
+                    "school_date": row.state.get("school_date"),
+                    "attendance": slot["status"],
+                    "report": None,
+                }
+            )
+    if records:
+        try:
+            projected = voice_request("/runtime/evaluations", {"records": records}, timeout=10)["evaluations"]
+            if len(projected) != len(indexes):
+                raise ValueError("Evaluation response does not match the saved lessons.")
+        except (OSError, ValueError, TypeError, KeyError):
+            raise HTTPException(503, "Lesson evaluations are unavailable. Try again shortly.") from None
+        for index, report in zip(indexes, projected, strict=True):
+            results[index]["report"] = report
+    return {"evaluations": results, "next_page": page + 1 if len(rows) > page_size else None}
 
 
 @router.post("/{key}/review")

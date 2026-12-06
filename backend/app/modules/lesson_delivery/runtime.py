@@ -451,6 +451,8 @@ def apply_prepared(state, index, lesson, status):
     delta = slot["start_ms"] + CLASS_MINUTES * 60000 - slot["end_ms"]
     slot["end_ms"] += delta
     slot.update(timing=timing, teaching_total=lesson["teaching_total"], preparation=status)
+    if type(lesson.get("card_version")) is int:
+        slot["card_version"] = lesson["card_version"]
     shift(state, index + 1, delta)
 
 

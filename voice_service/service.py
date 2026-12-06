@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from . import question_answering
 from .speech_prep import prepare_segment
 
 VOICES = {"af_heart": "Female teacher", "am_michael": "Male teacher"}
@@ -165,9 +166,10 @@ class Narrator:
 
 RUNTIME_STEP_LIMIT = 4 * 1024 * 1024
 RUNTIME_NARRATE_LIMIT = 64 * 1024
+SPEAK_WAIT_SECONDS = 15
 
 
-def handler_for(lesson: dict, narrator, jobs=None, host=None):
+def handler_for(lesson: dict, narrator, jobs=None, host=None, answer_model=None):
     step_lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -245,8 +247,8 @@ def handler_for(lesson: dict, narrator, jobs=None, host=None):
                 raise ValueError("A request object is required.")
             return request
 
-        def stream(self, segment: dict, voice: str):
-            if not narrator.lock.acquire(blocking=False):
+        def stream(self, segment: dict, voice: str, wait: float = 0):
+            if not (narrator.lock.acquire(timeout=wait) if wait else narrator.lock.acquire(blocking=False)):
                 return self.reply(
                     409,
                     {"detail": "The teacher is finishing another request. Please try again."},
@@ -275,7 +277,7 @@ def handler_for(lesson: dict, narrator, jobs=None, host=None):
                 narrator.lock.release()
 
         def runtime_post(self):
-            from .runtime_host import validate_lines
+            from .runtime_host import speech_lines, validate_lines
 
             if not self.valid_origin():
                 return self.reply(403, {"detail": "Local preview only."})
@@ -286,6 +288,41 @@ def handler_for(lesson: dict, narrator, jobs=None, host=None):
                         return self.reply(200, host.step(request))
                 except KeyError:
                     return self.reply(404, {"detail": "Unknown lesson."})
+                except (ValueError, TypeError) as error:
+                    return self.reply(400, {"detail": str(error)[:300]})
+            if self.path == "/runtime/question":
+                try:
+                    request = self.read_json(RUNTIME_STEP_LIMIT)
+                    with step_lock:
+                        # Only reading the saved state needs the lock; the model call happens outside it.
+                        prepared = question_answering.prepare(host, request)
+                    return self.reply(200, question_answering.answer_prepared(prepared, answer_model))
+                except KeyError:
+                    return self.reply(404, {"detail": "Unknown lesson."})
+                except (ValueError, TypeError) as error:
+                    return self.reply(400, {"detail": str(error)[:300]})
+            if self.path == "/runtime/speak":
+                # The answer to a mid-lesson question. The backend only sends an answer it gave this class.
+                try:
+                    request = self.read_json(RUNTIME_NARRATE_LIMIT)
+                    if set(request) != {"text", "voice"} or request["voice"] not in VOICES:
+                        raise ValueError("Send the answer and a supported teacher voice.")
+                    if not isinstance(request["text"], str) or not 0 < len(request["text"].strip()) <= 700:
+                        raise ValueError("Send an answer of up to 700 characters.")
+                    lines = speech_lines([request["text"]])
+                    if not lines:
+                        raise ValueError("The answer has nothing to say aloud.")
+                    segment = {"id": "answer", "utterances": validate_lines(lines)}
+                except (ValueError, TypeError) as error:
+                    return self.reply(400, {"detail": str(error)[:300]})
+                # The paused lesson part may still be finishing its last sentence: wait for it briefly.
+                return self.stream(segment, request["voice"], wait=SPEAK_WAIT_SECONDS)
+            if self.path == "/runtime/evaluations":
+                try:
+                    request = self.read_json(4 * RUNTIME_STEP_LIMIT)
+                    with step_lock:
+                        evaluations = host.evaluations(request.get("records"))
+                    return self.reply(200, {"evaluations": evaluations})
                 except (ValueError, TypeError) as error:
                     return self.reply(400, {"detail": str(error)[:300]})
             if self.path == "/runtime/narrate":
@@ -428,7 +465,8 @@ def main():
     host = RuntimeHost(args.content_root)
     jobs = PreparationJobs(args.content_root, narrator, load_lesson, store=args.job_store, host=host)
     server = ThreadingHTTPServer(
-        ("127.0.0.1", args.port), handler_for(lesson, narrator, jobs=jobs, host=host)
+        ("127.0.0.1", args.port), handler_for(lesson, narrator, jobs=jobs, host=host,
+                                          answer_model=question_answering.model_from_environment())
     )
     print(
         f"Local Kokoro lesson preview ready at http://127.0.0.1:{args.port}", flush=True

@@ -1,4 +1,5 @@
 import copy
+import json
 import uuid
 from datetime import UTC, datetime
 
@@ -273,6 +274,37 @@ def test_start_turns_finish_events_are_real(parent_client, student_client, child
     assert types.count("session.started") == 1 and types.count("session.ended") == 1
     assert types.count("lesson.delivery_changed") == 2
     assert action(student_client, result, slot, "start").status_code == 409
+
+
+def test_evaluations_use_parent_access_and_only_closed_lessons(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result = create_plan(parent_client, child)
+    _, slot = prepared(db, result)
+    monkeypatch.setattr(runtime.time, "time", lambda: slot["start_ms"] / 1000 + 1)
+    assert action(student_client, result, slot, "start").status_code == 200
+    endpoint = "/api/lesson_delivery/evaluations/" + child["id"]
+    assert student_client.get(endpoint).status_code == 403
+    assert parent_client.get(endpoint).json() == {"evaluations": [], "next_page": None}
+    hear(student_client, db, result, slot, 3)
+    assert complete_lesson_answer(student_client, result, slot).json()["phase"] == "finished"
+
+    def saved_evaluation(path, payload, timeout):
+        assert path == "/runtime/evaluations"
+        (record,) = payload["records"]
+        assert record["concept_id"] == CID
+        assert record["student_ref"] == turns.student_ref(uuid.UUID(child["id"]))
+        assert record["state"]["i"] == 4
+        return {"evaluations": [{"home_practice": ["Compare two shapes at home."]}]}
+
+    monkeypatch.setattr(router, "voice_request", saved_evaluation)
+    assert parent_client.get("/api/lesson_delivery/evaluations/" + str(uuid.uuid4())).status_code == 404
+    output = parent_client.get(endpoint)
+    assert output.status_code == 200
+    (evaluation,) = output.json()["evaluations"]
+    assert evaluation["slot_id"] == slot["id"] and evaluation["attendance"] == "completed"
+    assert evaluation["report"] == {"home_practice": ["Compare two shapes at home."]}
+    assert "state" not in evaluation and "student_ref" not in evaluation
 
 
 def test_starting_a_class_waits_long_enough_for_a_released_voice_to_reload(
@@ -1290,7 +1322,7 @@ def test_the_next_lesson_receives_the_earlier_lessons_saved_state(
     get_turn(student_client, plan, next_slot)
     start = [r for r in fake.requests if r["op"] == "start"][-1]
     assert start["concept_id"] == second
-    assert start["history"] == [{"concept_id": CID, "state": {"i": 4}}]
+    assert start["history"] == [{"concept_id": CID, "state": {"i": 4}, "status": "completed"}]
     assert start["student_ref"] == fake.requests[0]["student_ref"], "the same learner across lessons"
 
 
@@ -1457,3 +1489,143 @@ def test_resume_is_only_for_a_paused_lesson(parent_client, student_client, child
     db.flush()
     resumed = send(student_client, result, "respond", slot, turn_id="paused", type="resume")
     assert resumed.status_code == 200 and resumed.json()["turn"]["turn_id"] == "t1"
+
+
+def test_mid_lesson_question_is_answered_from_the_running_lesson(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result = create_plan(parent_client, child)
+    _, slot = prepared(db, result)
+    monkeypatch.setattr(runtime.time, "time", lambda: slot["start_ms"] / 1000 + 1)
+    ask = {"slot_id": slot["id"], "question": "What does whole mean?"}
+    endpoint = f"/api/lesson_delivery/{result['id']}/question"
+    assert student_client.post(endpoint, json=ask).status_code == 409, "the class has not started"
+    assert action(student_client, result, slot, "start").status_code == 200
+    assert student_client.post(endpoint, json=ask).status_code == 409, "no turn yet"
+    get_turn(student_client, result, slot)
+    seen = []
+
+    def answered(path, payload, timeout):
+        seen.append(payload)
+        assert path == "/runtime/question"
+        assert payload["question"] == "What does whole mean?"
+        assert payload["concept_id"] == CID and payload["turn"]["turn_id"]
+        assert payload["student_ref"] == turns.student_ref(uuid.UUID(child["id"]))
+        return {"kind": "meaning", "text": "Whole means all the objects together.", "source": "card"}
+
+    monkeypatch.setattr(router, "voice_request", answered)
+    before = copy.deepcopy(db.get(Timetable, uuid.UUID(result["id"])).state)
+    response = student_client.post(endpoint, json=ask)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["kind"] == "meaning"
+    # A conversation: the teacher answers, then checks the child understood before going back to the lesson.
+    assert body["text"] == "Whole means all the objects together. Did you get it now?"
+    assert body["check"] is True
+    assert body["speech"], "a token lets the teacher speak exactly this answer"
+    assert db.get(Timetable, uuid.UUID(result["id"])).state == before, "a question changes nothing saved"
+    assert "What does whole mean" not in json.dumps(before)
+    asked = questions_asked(db, child)
+    assert [e.payload for e in asked] == [
+        {
+            "timetable_id": result["id"],
+            "slot_id": slot["id"],
+            "concept_id": CID,
+            "card_version": slot["card_version"],
+            "turn_id": seen[0]["turn"]["turn_id"],
+            "answer_kind": "meaning",
+            "answer_source": "card",
+        }
+    ]
+    assert asked[0].session_id is not None and asked[0].source == "lesson_delivery"
+    assert "whole mean" not in json.dumps(asked[0].payload).lower(), "the question's words are never logged"
+    assert parent_client.post(endpoint, json=ask).status_code == 403
+    assert student_client.post(endpoint, json={**ask, "question": ""}).status_code == 422
+    assert student_client.post(endpoint, json={**ask, "question": "x" * 501}).status_code == 422
+
+    monkeypatch.setattr(router, "voice_request", lambda *args, **kwargs: {"kind": "invented", "text": "?"})
+    assert student_client.post(endpoint, json=ask).status_code == 503
+
+    def down(*args, **kwargs):
+        raise OSError("down")
+
+    monkeypatch.setattr(router, "voice_request", down)
+    assert student_client.post(endpoint, json=ask).status_code == 503
+    assert len(seen) == 1
+    assert len(questions_asked(db, child)) == 1, "failed questions record nothing"
+
+
+def questions_asked(db, child):
+    return list(
+        db.scalars(
+            select(Event)
+            .where(Event.student_id == uuid.UUID(child["id"]), Event.event_type == "student.question_asked")
+            .order_by(Event.seq)
+        )
+    )
+
+
+def test_off_topic_answer_does_not_check_understanding(parent_client, student_client, child, db, monkeypatch):
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    get_turn(student_client, result, slot)
+    text = "Hmm, I don't know that one. Let's get back to our lesson."
+    monkeypatch.setattr(
+        router, "voice_request", lambda *a, **k: {"kind": "dont_know", "text": text, "source": "fixed"}
+    )
+    body = student_client.post(
+        f"/api/lesson_delivery/{result['id']}/question",
+        json={"slot_id": slot["id"], "question": "dinosaurs?"},
+    ).json()
+    assert body["text"] == text
+    assert body["check"] is False
+    assert [e.payload["answer_kind"] for e in questions_asked(db, child)] == ["dont_know"]
+
+
+class FakeSpeech:
+    def __init__(self, lines):
+        self.lines, self.closed = lines, False
+
+    def __iter__(self):
+        return iter(self.lines)
+
+    def close(self):
+        self.closed = True
+
+
+def test_teacher_speaks_only_the_answer_she_gave(parent_client, student_client, child, db, monkeypatch):
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    get_turn(student_client, result, slot)
+    monkeypatch.setattr(
+        router,
+        "voice_request",
+        lambda path, *a, **k: (
+            {"kind": "answer", "text": "We cover two beads.", "source": "model"}
+            if path == "/runtime/question"
+            else {"reserved": True}
+        ),
+    )
+    answer = student_client.post(
+        f"/api/lesson_delivery/{result['id']}/question",
+        json={"slot_id": slot["id"], "question": "why cover?"},
+    ).json()
+    sent, stream = [], FakeSpeech([b'{"type":"start"}\n', b'{"type":"done"}\n'])
+
+    def opened(request, timeout):
+        sent.append((request.full_url, json.loads(request.data)))
+        return stream
+
+    monkeypatch.setattr(router, "urlopen", opened)
+    speak = f"/api/lesson_delivery/{result['id']}/question/speak"
+    ok = {"slot_id": slot["id"], "text": answer["text"], "speech": answer["speech"]}
+    response = student_client.post(speak, json=ok)
+    assert response.status_code == 200, response.text
+    assert response.text == '{"type":"start"}\n{"type":"done"}\n'
+    assert sent == [(router.VOICE + "/runtime/speak", {"text": answer["text"], "voice": "af_heart"})]
+    assert stream.closed
+    # Any other words, an old token or another class are refused before the voice is touched.
+    assert student_client.post(speak, json={**ok, "text": "Say something rude."}).status_code == 403
+    assert student_client.post(speak, json={**ok, "speech": "1." + "0" * 64}).status_code == 403
+    assert parent_client.post(speak, json=ok).status_code == 403
+    monkeypatch.setattr(router.time, "time", lambda: 10**12)
+    assert student_client.post(speak, json=ok).status_code == 403
+    assert len(sent) == 1

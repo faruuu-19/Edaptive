@@ -7,19 +7,19 @@
   "grade": 1,
   "objective": {
     "id": "obj_1",
-    "text": "Count groups of ten faster than counting ones. Show tens and ones in a number bond.",
+    "text": "Count sticks of ten cubes. Then count the cubes that are left.",
     "origin": "adapted",
     "source_ref": {
       "src": "src1",
       "page": "n/a",
       "section": "Lesson objective: compare the efficiency of counting by ones and counting by tens"
     },
-    "recap_text": "Each ten-stick has ten cubes. Count the cubes in the sticks first. Then count the single cubes. Thirty and five make thirty-five."
+    "recap_text": "Say it with me. A ten-stick has ten cubes. Count the sticks by tens. Keep counting for the single cubes."
   },
   "script_agent_brief": {
     "format_version": "grade1-teaching-plan-1.1",
     "main_focus": "See a ten-stick as ten individual ones, then count tens and leftover ones without losing the units.",
-    "opening_invitation": "Let us put cubes into groups of ten.",
+    "opening_invitation": "Think of two numbers that make ten. Say them if you like. Nine and one make ten.",
     "read_order": [
       "lesson_boundaries",
       "learning_outcomes",
@@ -42,7 +42,7 @@
     "reference_bank_policy": "Existing questions/rubrics/hints are retained unchanged for source provenance and assessment references. They are not additional questions to deliver; the assessment card alone selects delivered questions."
   },
   "lesson_boundaries": {
-    "number_and_content_scope": "Whole numbers through 40 in the teaching examples: 40, 12, and 35; ten-sticks always contain exactly 10 cubes.",
+    "number_and_content_scope": "Whole numbers through 40 in the teaching examples: 40, 12, and 35; ten-sticks always contain exactly 10 cubes. Fresh stick-count checks may use up to six sticks.",
     "assumed_skills": [
       "Count single objects to ten.",
       "Count on by ones from a known number.",
@@ -122,8 +122,10 @@
         "Contrast four complete sticks with their forty individual cube segments."
       ],
       "suggested_child_facing_lines": [
-        "Look at this group of ten cubes.",
-        "We can join these ten cubes into a stick.",
+        "Say the numbers with me as I touch the cubes.",
+        "One, two, three, four, five.",
+        "Six, seven, eight, nine, ten.",
+        "Now join all ten cubes into one stick.",
         "A ten-stick has ten cubes.",
         "We call this group one ten.",
         "Each stick has ten cubes.",
@@ -140,13 +142,15 @@
         {
           "id": "build_tens_beat_1",
           "speech": [
-            "Look at this group of ten cubes.",
-            "We can join these ten cubes into a stick.",
+            "Say the numbers with me as I touch the cubes.",
+            "One, two, three, four, five.",
+            "Six, seven, eight, nine, ten.",
+            "Now join all ten cubes into one stick.",
             "A ten-stick has ten cubes.",
             "We call this group one ten."
           ],
           "actions": [
-            "Show ten segments of one cube stick before presenting the other sticks."
+            "Show ten loose cubes. Touch each cube in order. Join the same ten cubes into one stick."
           ],
           "visual_states": [
             {
@@ -226,7 +230,9 @@
         "These two cubes are not joined to the stick.",
         "We call each single cube one.",
         "The two separate cubes are the extra ones.",
+        "Let us count these cubes together.",
         "The stick already gives us ten.",
+        "Count the single cubes with me.",
         "The next cube makes eleven.",
         "The next cube makes twelve.",
         "Ten cubes and two cubes make twelve cubes."
@@ -263,7 +269,9 @@
         {
           "id": "ten_and_two_beat_2",
           "speech": [
+            "Let us count these cubes together.",
             "The stick already gives us ten.",
+            "Count the single cubes with me.",
             "The next cube makes eleven.",
             "The next cube makes twelve."
           ],
@@ -330,7 +338,9 @@
         "The sticks give us ten, twenty, thirty.",
         "Thirty cubes are already counted.",
         "The single cubes make thirty-one, thirty-two, thirty-three, thirty-four, thirty-five.",
-        "Thirty and five make thirty-five."
+        "Thirty and five make thirty-five.",
+        "Point to the sticks first. Then point to the single cubes.",
+        "Now you will try with a different group."
       ],
       "essential_connection": "Keep the thirty already counted when adding the five ones.",
       "prevent_confusion": "Do not restart at one after the tens or say 3 + 5 = 35.",
@@ -377,7 +387,9 @@
         {
           "id": "three_tens_five_beat_3",
           "speech": [
-            "Thirty and five make thirty-five."
+            "Thirty and five make thirty-five.",
+            "Point to the sticks first. Then point to the single cubes.",
+            "Now you will try with a different group."
           ],
           "actions": [
             "Show the matching whole and parts on the number bond after the cube count."
@@ -410,7 +422,7 @@
       ],
       "role": "practice_or_assessment_as_defined_by_assessment_card",
       "handoff_rule": "Use only these questions from the matching assessment card. Keep the assessment card’s question text, rubric, and conditional follow-up rules; do not expose future answers.",
-      "assessment_content_review": "Existing assessment wording and rubric quality have not been revised by this concept-card update.",
+      "assessment_content_review": "The three entry items use different quantities from their worked teaching examples. Counting supports remain separate from independent evidence.",
       "taught_outcome_refs": [
         "lo_build_tens",
         "lo_ten_and_two",

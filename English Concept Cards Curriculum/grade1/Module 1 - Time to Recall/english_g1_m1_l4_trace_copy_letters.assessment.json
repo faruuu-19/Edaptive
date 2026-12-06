@@ -1,14 +1,14 @@
 {
   "schema_version": "english-adaptive-assessment-1.0",
-  "card_version": 2,
+  "card_version": 3,
   "status": "draft",
   "subject": "english",
   "grade": 1,
-  "assessment_card_id": "english_g1_m1_l4_trace_copy_letters.assessment.v2",
+  "assessment_card_id": "english_g1_m1_l4_trace_copy_letters.assessment.3",
   "linked_concept": {
     "id": "english_g1_m1_l4_trace_copy_letters",
-    "card_version": 3,
-    "sha256": "220f279868b526bfd3bff619bd1c2b84f123b52fb5d0d30e0a044809b9f99797"
+    "card_version": 4,
+    "sha256": "84980fcaffa8ef432193d919bfbd205d9f03f7a9b1c0903c7fa42958cdcfb7b2"
   },
   "checkpoint_id": "english_g1_m1_l4_trace_copy_letters_check",
   "after_beat_id": "trace_and_copy",
@@ -27,7 +27,7 @@
       "if_unverified": "Show a short straight path and model tracing it with a finger. Collect written evidence only when the child has a usable guide."
     }
   ],
-  "evidence_coverage": "Report the capital-and-small pairs observed. Retain the need for fresh letter pairs for transfer.",
+  "evidence_coverage": "Report which pairs the learner traced and copied. A grown-up may supply a dotted model of the displayed pair without showing the child how to trace or copy it. A demonstration or a typed response does not establish handwriting evidence.",
   "policy": {
     "id": "english-adaptive-assessment-1.0",
     "max_presentations": 18,
@@ -168,7 +168,8 @@
         "exact_text": "Tt",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -191,14 +192,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -242,7 +243,8 @@
         "exact_text": "Cc",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -265,14 +267,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -316,7 +318,8 @@
         "exact_text": "Ii",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -339,14 +342,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -390,7 +393,8 @@
         "exact_text": "Ll",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -413,14 +417,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -464,7 +468,8 @@
         "exact_text": "Ff",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -487,14 +492,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -538,7 +543,8 @@
         "exact_text": "Ee",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -561,14 +567,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -612,7 +618,8 @@
         "exact_text": "Hh",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -635,14 +642,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -686,7 +693,8 @@
         "exact_text": "Jj",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -709,14 +717,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -760,7 +768,8 @@
         "exact_text": "Uu",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -783,14 +792,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -834,7 +843,8 @@
         "exact_text": "Yy",
         "trace_guide": "dotted_ruled",
         "copy_space": "empty_ruled",
-        "requires_reviewed_letterforms": true
+        "requires_reviewed_letterforms": true,
+        "paper_guide": true
       },
       "private_rubric": {
         "kind": "human_review",
@@ -857,14 +867,14 @@
         ]
       },
       "prompts": {
-        "written_work_human_review": "Trace the dots. Then copy the shapes in the empty space.",
-        "adult_observation": "Trace the dots. Then copy the shapes in the empty space."
+        "written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+        "adult_observation": "Trace both letters on paper. Then copy them next to the dots."
       },
       "rephrase": {
-        "written_work_human_review": "Go over the dots. Make the same shapes in the empty space.",
-        "adult_observation": "Go over the dots. Make the same shapes in the empty space."
+        "written_work_human_review": "Go over both dotted letters. Then make both shapes in an empty space.",
+        "adult_observation": "Go over both dotted letters. Then make both shapes in an empty space."
       },
-      "correct_feedback": "You kept the shapes I showed.",
+      "correct_feedback": "You followed the dots and kept the two letter shapes.",
       "worked_solution": [
         {
           "action": "trace_displayed_text",
@@ -897,5 +907,6 @@
         "pause": "save_and_pause"
       }
     }
-  ]
+  ],
+  "home_practice": "At home, ask a grown-up for two dotted letters. Trace them, then copy them next to the dots."
 }

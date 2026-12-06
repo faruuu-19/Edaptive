@@ -1,6 +1,6 @@
 {
   "schema_version": "science-concept-1.0",
-  "card_version": 1,
+  "card_version": 2,
   "status": "pilot_draft",
   "subject": "science",
   "grade": 1,
@@ -31,37 +31,29 @@
   "teaching_beats": [
     {
       "id": "same_clock",
-      "action": "Show both photos side by side. Point to the matching clock displays.",
-      "notice": "The clocks match, but one scene has less daylight.",
+      "action": "Tell a short story about going outside after supper on two different days.",
+      "notice": "At the same time on two days, the sky can look different.",
       "speech": [
-        "Both clocks show the same time.",
-        "One sky is bright.",
-        "The other sky is getting dark."
+        "Think back to Earth facing the Sun. It is day on that side.",
+        "Think about going outside after supper.",
+        "On one day, the sky is still bright.",
+        "On another day, it is getting dark.",
+        "It can get dark at different times."
       ],
-      "media": [
-        {
-          "pdf_page": 18,
-          "file": "page_018_img1.png",
-          "show": "Bright scene and clock."
-        },
-        {
-          "pdf_page": 19,
-          "file": "page_019_img1.png",
-          "show": "Darker scene and matching clock."
-        }
-      ],
+      "media": [],
       "introduces_terms": {},
       "uses_terms": []
     },
     {
       "id": "daylight_bars",
-      "action": "Draw two horizontal bars on one shared morning-to-evening scale. Mark both endpoints.",
+      "action": "Show one mark for each daylight hour. Follow the longer top bar with a finger.",
       "notice": "The longer yellow bar shows more time with daylight.",
       "speech": [
         "Daylight starts when the Sun comes up.",
         "It ends when the Sun goes down.",
-        "This yellow bar shows the time in between.",
-        "A longer bar shows more daylight."
+        "Each mark on a bar shows one hour of daylight.",
+        "The top bar has more marks.",
+        "That day had more time with daylight."
       ],
       "media": [],
       "introduces_terms": {
@@ -75,16 +67,53 @@
         "example_data": true,
         "series": [
           {
-            "label": "Day A",
+            "label": "Top",
             "sunrise_hour": 6,
-            "sunset_hour": 19
+            "sunset_hour": 18
           },
           {
-            "label": "Day B",
-            "sunrise_hour": 8,
+            "label": "Bottom",
+            "sunrise_hour": 10,
+            "sunset_hour": 15
+          }
+        ],
+        "display": "daylight_marks"
+      }
+    },
+    {
+      "id": "daylight_together",
+      "action": "Show a fresh pair of bars and follow the marks from left to right.",
+      "notice": "The bottom bar has more daylight in this example.",
+      "speech": [
+        "Let us read two new bars together.",
+        "Slide your finger across the marks, if you can.",
+        "The bottom bar goes farther.",
+        "The bottom day had more time with daylight.",
+        "Now try with two new days."
+      ],
+      "media": [],
+      "introduces_terms": {},
+      "uses_terms": [
+        "daylight"
+      ],
+      "chart": {
+        "title": "Time with daylight on two example days",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "example_data": true,
+        "series": [
+          {
+            "label": "Top",
+            "sunrise_hour": 9,
+            "sunset_hour": 16
+          },
+          {
+            "label": "Bottom",
+            "sunrise_hour": 6,
             "sunset_hour": 17
           }
-        ]
+        ],
+        "display": "daylight_marks"
       }
     }
   ],
@@ -92,16 +121,22 @@
     {
       "belief": "The same clock time always means the sky has the same amount of light.",
       "evidence": "Treats the matching clocks as proof of equal daylight.",
-      "reteach": "Point first to the two clocks, then compare the two sky backgrounds."
+      "reteach": "Compare the bright and dark after-supper scenes, then trace the full lengths of two bars."
+    },
+    {
+      "belief": "A day when the Sun goes down later always has more daylight.",
+      "evidence": "Selects the shorter time because the Sun went down later on that day.",
+      "reteach": "Show that a late start can make a bar shorter even with a late end."
     }
   ],
   "assessment_handoff": {
-    "after_beat_id": "daylight_bars",
+    "after_beat_id": "daylight_together",
     "evidence": "Select the record with the longer daylight interval. No clock arithmetic is required.",
-    "fresh_context": "Use new paired bars on the same scale with different start and end points. Put the longer bar second.",
+    "fresh_context": "Select the longer of two new daylight bars. Both start at the left and use one mark per hour.",
     "taught_beat_ids": [
       "same_clock",
-      "daylight_bars"
+      "daylight_bars",
+      "daylight_together"
     ]
   },
   "activity": {
@@ -113,7 +148,7 @@
       "View and point on screen."
     ],
     "limits": [
-      "Use pictures. Never ask the child to look directly at the Sun."
+      "Use the card model or talk about the sky. Never ask the child to look directly at the Sun."
     ]
   }
 }

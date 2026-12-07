@@ -6,7 +6,7 @@ import type { Observation } from './attention-state';
 import { CHECK_TARGETS, FIT_TARGETS, finishCalibration, medianFeatures } from './calibration-run';
 import { clearCalibration, loadCalibration, saveCalibration } from './calibration-store';
 import type { Features, Point } from './gaze-math';
-import { createFaceLandmarker, observe } from './landmarker';
+import { createFaceLandmarker, createFrameDetector, observe } from './landmarker';
 import styles from './attention.module.css';
 
 type Phase = 'ready' | 'running' | 'done' | 'failed';
@@ -41,10 +41,14 @@ export function AttentionCalibration({ camera, studentId }: { camera: DeviceInpu
       await new Promise(r => requestAnimationFrame(r)); // let the full-screen stage render first
       await stage.current?.requestFullscreen?.().catch(() => undefined);
       landmarker = await createFaceLandmarker();
+      const detect = createFrameDetector(landmarker);
       let lastTs = 0;
       frames.onFrame((video, now) => {
         const ts = Math.max(lastTs + 1, Math.round(now)); lastTs = ts;
-        try { latest.current = observe(landmarker!.detectForVideo(video, ts), video.videoWidth, video.videoHeight, now / 1000); }
+        try {
+          const result = detect(video, ts);
+          latest.current = result ? observe(result, video.videoWidth, video.videoHeight, now / 1000) : null;
+        }
         catch { latest.current = null; }
       });
 

@@ -5,7 +5,7 @@ import { createCameraFrameSource, type DeviceInputState } from '@/features/devic
 import { getAttentionSetting, sendAttentionSample, type AttentionSetting } from '@/lib/attention-api';
 import { AttentionWindow, CalibratedAttention, UncalibratedAttention, type AttentionLevel } from './attention-state';
 import { loadCalibration } from './calibration-store';
-import { createFaceLandmarker, observe } from './landmarker';
+import { createFaceLandmarker, createFrameDetector, observe } from './landmarker';
 
 export type AttentionMode = 'off' | 'simple' | 'calibrated';
 /** Where to log the numbers. Without it, attention still drives the border but nothing is sent. */
@@ -104,6 +104,7 @@ export function useAttention(camera: DeviceInputState, studentId: string | null,
     createFaceLandmarker().then(made => {
       if (!live) { made.close(); return; }
       landmarker = made;
+      const detect = createFrameDetector(made);
       frames = createCameraFrameSource(stream, { fps: FPS });
       off = frames.onFrame((video, now) => {
         if (!landmarker) return;
@@ -112,9 +113,12 @@ export function useAttention(camera: DeviceInputState, studentId: string | null,
         let reading: AttentionLevel = 'unknown';
         let face = false;
         try {
-          const o = observe(landmarker.detectForVideo(video, ts), video.videoWidth, video.videoHeight, now / 1000);
-          face = o.face;
-          reading = engine.update(o).level;
+          const result = detect(video, ts);
+          if (result) {
+            const o = observe(result, video.videoWidth, video.videoHeight, now / 1000);
+            face = o.face;
+            reading = engine.update(o).level;
+          }
         } catch { reading = 'unknown'; }
         lastFrame = performance.now();
         tally.add(now / 1000, reading, face);

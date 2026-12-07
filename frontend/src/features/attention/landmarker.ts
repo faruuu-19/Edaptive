@@ -8,7 +8,21 @@ import type { Observation } from './attention-state';
 export const MEDIAPIPE_WASM = '/mediapipe/wasm';
 export const FACE_MODEL = '/mediapipe/face_landmarker.task';
 
+// MediaPipe's wasm prints one start-up info line through console.error; it is not an error, and in
+// development Next's overlay counts it as an issue. Only that exact line is dropped.
+let quietInstalled = false;
+function quietStartupInfo() {
+  if (quietInstalled || typeof console === 'undefined') return;
+  quietInstalled = true;
+  const original = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === 'string' && args[0].startsWith('INFO: Created TensorFlow Lite XNNPACK delegate')) return;
+    original(...args);
+  };
+}
+
 export async function createFaceLandmarker(): Promise<FaceLandmarker> {
+  quietStartupInfo();
   const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
   const files = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
   // CPU on purpose: the teacher avatar already uses the GPU, and five frames a second is light.
@@ -19,6 +33,24 @@ export async function createFaceLandmarker(): Promise<FaceLandmarker> {
     outputFacialTransformationMatrixes: true,
     outputFaceBlendshapes: false,
   });
+}
+
+/**
+ * Runs the landmarker on the current camera frame. The frame is first copied into a small canvas:
+ * handed the hidden video element directly, MediaPipe found no face during class (with the teacher
+ * avatar's WebGL running) although the picture was clear; from a canvas copy it finds it reliably.
+ * The canvas lives only in memory and is overwritten every frame; nothing is kept.
+ */
+export function createFrameDetector(landmarker: FaceLandmarker) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return (video: HTMLVideoElement, timestampMs: number): FaceLandmarkerResult | null => {
+    const w = video.videoWidth, h = video.videoHeight;
+    if (!ctx || !w || !h) return null;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ctx.drawImage(video, 0, 0, w, h);
+    return landmarker.detectForVideo(canvas, timestampMs);
+  };
 }
 
 /** One frame's measurements, in the same form as Faryal's Tracker.read(). */

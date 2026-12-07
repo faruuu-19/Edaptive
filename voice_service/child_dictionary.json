@@ -1,0 +1,835 @@
+{
+  "about": "Child-friendly meanings for words a Grade 1-5 child may ask about in a lesson. Used by question_answering.py when the lesson card has no meaning for the word. 'is_a' lists what the word is a kind of, so 'Is a circle a curved line?' can be answered by code. Draft written by an AI assistant on 2026-12-07: a teacher must review every entry before child use.",
+  "review_status": "draft",
+  "entries": [
+    {
+      "word": "line",
+      "also": [
+        "lines"
+      ],
+      "meaning": "A line is a long, thin mark.",
+      "example": "Your pencil makes a line when it moves on paper."
+    },
+    {
+      "word": "straight line",
+      "also": [
+        "straight lines",
+        "straight"
+      ],
+      "meaning": "A straight line does not bend.",
+      "example": "The edge of a ruler is straight.",
+      "is_a": [
+        "line"
+      ]
+    },
+    {
+      "word": "curved line",
+      "also": [
+        "curved lines",
+        "curve",
+        "curves",
+        "curved"
+      ],
+      "meaning": "A curved line bends.",
+      "example": "A rainbow is a curved line.",
+      "is_a": [
+        "line"
+      ],
+      "is_not": [
+        "straight line"
+      ]
+    },
+    {
+      "word": "vertical line",
+      "also": [
+        "vertical"
+      ],
+      "meaning": "A vertical line goes up and down.",
+      "example": "A tall tree trunk stands like a vertical line.",
+      "is_a": [
+        "straight line",
+        "line"
+      ]
+    },
+    {
+      "word": "horizontal line",
+      "also": [
+        "horizontal"
+      ],
+      "meaning": "A horizontal line goes across, from side to side.",
+      "example": "The top of a table is like a horizontal line.",
+      "is_a": [
+        "straight line",
+        "line"
+      ]
+    },
+    {
+      "word": "slanted line",
+      "also": [
+        "slanted",
+        "slant",
+        "slanting"
+      ],
+      "meaning": "A slanted line leans to one side. It is still straight.",
+      "example": "A slide at the park is slanted.",
+      "is_a": [
+        "straight line",
+        "line"
+      ],
+      "is_not": [
+        "curved line"
+      ]
+    },
+    {
+      "word": "circle",
+      "also": [
+        "circles"
+      ],
+      "meaning": "A circle is a round shape. It is one curved line that goes all the way round.",
+      "example": "A coin is a circle.",
+      "is_a": [
+        "curved line",
+        "shape",
+        "line"
+      ]
+    },
+    {
+      "word": "dot",
+      "also": [
+        "dots"
+      ],
+      "meaning": "A dot is a tiny round mark.",
+      "example": "A full stop is a dot."
+    },
+    {
+      "word": "trace",
+      "also": [
+        "tracing",
+        "traced"
+      ],
+      "meaning": "To trace means to go over a line that is already there.",
+      "example": "Put your pencil on the line and follow it."
+    },
+    {
+      "word": "pencil",
+      "also": [
+        "pencils"
+      ],
+      "meaning": "A pencil is a tool we use to write and draw.",
+      "example": "We hold a pencil to write letters."
+    },
+    {
+      "word": "path",
+      "also": [
+        "paths"
+      ],
+      "meaning": "A path is the way a line goes.",
+      "example": "Follow the path from the dot to the end."
+    },
+    {
+      "word": "letter",
+      "also": [
+        "letters"
+      ],
+      "meaning": "A letter is one of the shapes we use to write words.",
+      "example": "A, b and c are letters."
+    },
+    {
+      "word": "alphabet",
+      "meaning": "The alphabet is all the letters, in order.",
+      "example": "It starts with a, b, c.",
+      "also": []
+    },
+    {
+      "word": "capital letter",
+      "also": [
+        "capital",
+        "capitals",
+        "uppercase",
+        "big letter",
+        "big letters"
+      ],
+      "meaning": "A capital letter is the big form of a letter.",
+      "example": "Big A is a capital letter.",
+      "is_a": [
+        "letter"
+      ]
+    },
+    {
+      "word": "small letter",
+      "also": [
+        "lowercase",
+        "little letter",
+        "small letters"
+      ],
+      "meaning": "A small letter is the little form of a letter.",
+      "example": "Small a is a small letter.",
+      "is_a": [
+        "letter"
+      ]
+    },
+    {
+      "word": "sound",
+      "also": [
+        "sounds"
+      ],
+      "meaning": "A sound is what you hear when you say a letter.",
+      "example": "The letter s makes a ssss sound."
+    },
+    {
+      "word": "vowel",
+      "also": [
+        "vowels"
+      ],
+      "meaning": "A vowel is one of the letters a, e, i, o and u.",
+      "example": "The word cat has the vowel a.",
+      "is_a": [
+        "letter"
+      ]
+    },
+    {
+      "word": "consonant",
+      "also": [
+        "consonants"
+      ],
+      "meaning": "A consonant is a letter that is not a vowel.",
+      "example": "B, c and d are consonants.",
+      "is_a": [
+        "letter"
+      ]
+    },
+    {
+      "word": "word",
+      "also": [
+        "words"
+      ],
+      "meaning": "A word is letters put together that mean something.",
+      "example": "Cat is a word."
+    },
+    {
+      "word": "sentence",
+      "also": [
+        "sentences"
+      ],
+      "meaning": "A sentence is words that tell a whole idea.",
+      "example": "The cat sat on the mat."
+    },
+    {
+      "word": "write",
+      "also": [
+        "writing"
+      ],
+      "meaning": "To write means to make letters and words with a pencil.",
+      "example": "You can write your name."
+    },
+    {
+      "word": "order",
+      "meaning": "Order means one after another, in the right place.",
+      "example": "In the alphabet, b comes after a.",
+      "also": []
+    },
+    {
+      "word": "dictation",
+      "meaning": "Dictation means you write what you hear.",
+      "example": "I say a letter, and you write it.",
+      "also": []
+    },
+    {
+      "word": "number",
+      "also": [
+        "numbers"
+      ],
+      "meaning": "A number tells how many.",
+      "example": "Three is a number. It can mean three apples."
+    },
+    {
+      "word": "digit",
+      "also": [
+        "digits"
+      ],
+      "meaning": "A digit is one of the signs 0 to 9.",
+      "example": "The number 25 has two digits, 2 and 5."
+    },
+    {
+      "word": "count",
+      "also": [
+        "counting"
+      ],
+      "meaning": "To count means to say numbers in order to find how many.",
+      "example": "One, two, three. There are three."
+    },
+    {
+      "word": "add",
+      "also": [
+        "adding",
+        "addition",
+        "plus"
+      ],
+      "meaning": "To add means to put numbers together to find how many in all.",
+      "example": "2 plus 3 equals 5."
+    },
+    {
+      "word": "subtract",
+      "also": [
+        "subtracting",
+        "subtraction",
+        "take away",
+        "minus"
+      ],
+      "meaning": "To subtract means to take some away and find how many are left.",
+      "example": "5 take away 2 leaves 3."
+    },
+    {
+      "word": "equal",
+      "also": [
+        "equals",
+        "equal sign"
+      ],
+      "meaning": "Equal means the same amount.",
+      "example": "2 plus 2 equals 4."
+    },
+    {
+      "word": "sum",
+      "meaning": "The sum is the answer when you add.",
+      "example": "The sum of 2 and 3 is 5.",
+      "also": []
+    },
+    {
+      "word": "total",
+      "meaning": "The total is how many there are in all.",
+      "example": "3 red and 2 blue make a total of 5.",
+      "also": []
+    },
+    {
+      "word": "part",
+      "also": [
+        "parts"
+      ],
+      "meaning": "A part is some of a whole.",
+      "example": "2 is a part of 5."
+    },
+    {
+      "word": "whole",
+      "meaning": "The whole is all of it together.",
+      "example": "5 beads are the whole group.",
+      "also": []
+    },
+    {
+      "word": "number bond",
+      "also": [
+        "number bonds",
+        "bond"
+      ],
+      "meaning": "A number bond shows a whole and its two parts.",
+      "example": "5 is the whole. 2 and 3 are the parts."
+    },
+    {
+      "word": "ten frame",
+      "also": [
+        "ten-frame",
+        "tenframe",
+        "ten frames"
+      ],
+      "meaning": "A ten frame is a box with 10 spots in two rows.",
+      "example": "Fill every spot and you have 10."
+    },
+    {
+      "word": "ones",
+      "meaning": "Ones are single things, counted one by one.",
+      "example": "In 23, there are 3 ones.",
+      "also": []
+    },
+    {
+      "word": "tens",
+      "meaning": "A ten is a group of 10 ones.",
+      "example": "In 23, there are 2 tens.",
+      "also": []
+    },
+    {
+      "word": "hundreds",
+      "also": [
+        "hundred"
+      ],
+      "meaning": "A hundred is 10 tens.",
+      "example": "In 345, there are 3 hundreds."
+    },
+    {
+      "word": "thousands",
+      "also": [
+        "thousand"
+      ],
+      "meaning": "A thousand is 10 hundreds.",
+      "example": "In 2,000, there are 2 thousands."
+    },
+    {
+      "word": "place value",
+      "also": [],
+      "meaning": "Place value means a digit's spot tells its value.",
+      "example": "In 52, the 5 means 5 tens."
+    },
+    {
+      "word": "column",
+      "also": [
+        "columns"
+      ],
+      "meaning": "A column is a line of numbers going up and down.",
+      "example": "The ones go in the ones column."
+    },
+    {
+      "word": "regroup",
+      "also": [
+        "regrouping",
+        "carry",
+        "carrying",
+        "bundle"
+      ],
+      "meaning": "To regroup means to swap 10 of one unit for 1 of the next.",
+      "example": "10 ones become 1 ten."
+    },
+    {
+      "word": "make ten",
+      "also": [
+        "make a ten",
+        "making ten"
+      ],
+      "meaning": "To make ten means to use numbers that add up to 10 first.",
+      "example": "9 plus 1 makes ten."
+    },
+    {
+      "word": "rounding",
+      "also": [
+        "round to",
+        "round off",
+        "rounded to",
+        "rounds to",
+        "round it",
+        "round the number",
+        "round numbers",
+        "rounded"
+      ],
+      "meaning": "Rounding means finding a close number that is simpler to use.",
+      "example": "38 rounds to 40."
+    },
+    {
+      "word": "halfway",
+      "also": [
+        "half way",
+        "halfway point",
+        "middle"
+      ],
+      "meaning": "Halfway is exactly in the middle.",
+      "example": "Halfway between 70 and 80 is 75."
+    },
+    {
+      "word": "nearest ten",
+      "meaning": "The nearest ten is the ten that is closest.",
+      "example": "73 is nearest to 70.",
+      "also": []
+    },
+    {
+      "word": "estimate",
+      "also": [
+        "estimating"
+      ],
+      "meaning": "To estimate means to make a close guess.",
+      "example": "About 70 means close to 70."
+    },
+    {
+      "word": "number line",
+      "also": [
+        "number lines"
+      ],
+      "meaning": "A number line shows numbers in order along a line.",
+      "example": "5 comes just after 4 on a number line.",
+      "is_a": [
+        "line"
+      ]
+    },
+    {
+      "word": "tape diagram",
+      "also": [
+        "tape diagrams"
+      ],
+      "meaning": "A tape diagram uses bars to show parts and a whole.",
+      "example": "Two short bars can make one long bar."
+    },
+    {
+      "word": "variable",
+      "also": [
+        "variables",
+        "unknown"
+      ],
+      "meaning": "A variable is a letter that stands for a number we don't know yet.",
+      "example": "In 3 plus n equals 5, n is 2."
+    },
+    {
+      "word": "multiply",
+      "also": [
+        "multiplying",
+        "multiplication",
+        "times"
+      ],
+      "meaning": "To multiply means to add equal groups, all at once.",
+      "example": "3 groups of 2 is 6."
+    },
+    {
+      "word": "divide",
+      "also": [
+        "dividing",
+        "division",
+        "share"
+      ],
+      "meaning": "To divide means to share into equal groups.",
+      "example": "6 shared by 2 people is 3 each."
+    },
+    {
+      "word": "equal groups",
+      "also": [
+        "groups",
+        "group"
+      ],
+      "meaning": "Equal groups have the same number in each group.",
+      "example": "3 plates with 2 cookies each."
+    },
+    {
+      "word": "array",
+      "also": [
+        "arrays"
+      ],
+      "meaning": "An array is things set out in equal rows.",
+      "example": "3 rows of 4 dots."
+    },
+    {
+      "word": "remainder",
+      "also": [
+        "remainders",
+        "left over"
+      ],
+      "meaning": "The remainder is what is left over after sharing.",
+      "example": "7 shared by 2 is 3, with 1 left over."
+    },
+    {
+      "word": "even",
+      "also": [
+        "even number"
+      ],
+      "meaning": "An even number can be shared into two equal groups.",
+      "example": "4 is even."
+    },
+    {
+      "word": "odd",
+      "also": [
+        "odd number"
+      ],
+      "meaning": "An odd number has one left over when shared in two.",
+      "example": "5 is odd."
+    },
+    {
+      "word": "greater",
+      "also": [
+        "greater than"
+      ],
+      "meaning": "Greater means more.",
+      "example": "5 is greater than 3."
+    },
+    {
+      "word": "less",
+      "also": [
+        "less than"
+      ],
+      "meaning": "Less means not as many.",
+      "example": "3 is less than 5."
+    },
+    {
+      "word": "compare",
+      "also": [
+        "comparing"
+      ],
+      "meaning": "To compare means to look at two things and see which is more.",
+      "example": "Compare 4 and 7. 7 is more."
+    },
+    {
+      "word": "fraction",
+      "also": [
+        "fractions"
+      ],
+      "meaning": "A fraction is an equal part of a whole.",
+      "example": "Half a pizza is a fraction."
+    },
+    {
+      "word": "half",
+      "also": [
+        "halves"
+      ],
+      "meaning": "A half is one of two equal parts.",
+      "example": "Cut an apple in two equal parts. Each is a half.",
+      "is_a": [
+        "fraction"
+      ]
+    },
+    {
+      "word": "quarter",
+      "also": [
+        "quarters",
+        "fourth",
+        "fourths"
+      ],
+      "meaning": "A quarter is one of four equal parts.",
+      "example": "Cut a cake into four equal parts.",
+      "is_a": [
+        "fraction"
+      ]
+    },
+    {
+      "word": "measure",
+      "also": [
+        "measuring",
+        "measurement"
+      ],
+      "meaning": "To measure means to find how long, heavy or full something is.",
+      "example": "A ruler measures how long."
+    },
+    {
+      "word": "length",
+      "also": [
+        "longer"
+      ],
+      "meaning": "Length is how long something is.",
+      "example": "A pencil is longer than a crayon."
+    },
+    {
+      "word": "weight",
+      "also": [
+        "heavy",
+        "heavier",
+        "mass"
+      ],
+      "meaning": "Weight is how heavy something is.",
+      "example": "A bag of rice is heavy."
+    },
+    {
+      "word": "kilogram",
+      "also": [
+        "kilograms",
+        "kg"
+      ],
+      "meaning": "A kilogram is a unit for how heavy something is.",
+      "example": "A big bag of sugar is about 1 kilogram."
+    },
+    {
+      "word": "gram",
+      "also": [
+        "grams"
+      ],
+      "meaning": "A gram is a very small amount of weight.",
+      "example": "A paper clip is about 1 gram."
+    },
+    {
+      "word": "liter",
+      "also": [
+        "liters",
+        "litre",
+        "litres"
+      ],
+      "meaning": "A liter is a unit for how much liquid there is.",
+      "example": "A big water bottle holds about 1 liter."
+    },
+    {
+      "word": "milliliter",
+      "also": [
+        "milliliters",
+        "millilitre",
+        "millilitres"
+      ],
+      "meaning": "A milliliter is a tiny amount of liquid.",
+      "example": "A spoon holds about 5 milliliters."
+    },
+    {
+      "word": "minute",
+      "also": [
+        "minutes"
+      ],
+      "meaning": "A minute is a short amount of time. It is 60 seconds.",
+      "example": "Brushing teeth takes about 2 minutes."
+    },
+    {
+      "word": "second",
+      "also": [
+        "seconds"
+      ],
+      "meaning": "A second is a very short time.",
+      "example": "Clap once. That takes about a second."
+    },
+    {
+      "word": "hour",
+      "also": [
+        "hours"
+      ],
+      "meaning": "An hour is 60 minutes.",
+      "example": "A cartoon film can last about an hour."
+    },
+    {
+      "word": "clock",
+      "also": [
+        "clocks"
+      ],
+      "meaning": "A clock shows us the time.",
+      "example": "The short hand shows the hour."
+    },
+    {
+      "word": "shape",
+      "also": [
+        "shapes"
+      ],
+      "meaning": "A shape is the outline of something.",
+      "example": "Circles and squares are shapes."
+    },
+    {
+      "word": "square",
+      "also": [
+        "squares"
+      ],
+      "meaning": "A square has 4 equal straight sides and 4 square corners.",
+      "example": "A window can be a square.",
+      "is_a": [
+        "shape",
+        "rectangle",
+        "polygon"
+      ]
+    },
+    {
+      "word": "rectangle",
+      "also": [
+        "rectangles"
+      ],
+      "meaning": "A rectangle has 4 straight sides and 4 square corners.",
+      "example": "A door is a rectangle.",
+      "is_a": [
+        "shape",
+        "polygon"
+      ]
+    },
+    {
+      "word": "triangle",
+      "also": [
+        "triangles"
+      ],
+      "meaning": "A triangle has 3 straight sides and 3 corners.",
+      "example": "A slice of pizza looks like a triangle.",
+      "is_a": [
+        "shape",
+        "polygon"
+      ]
+    },
+    {
+      "word": "polygon",
+      "also": [
+        "polygons"
+      ],
+      "meaning": "A polygon is a flat shape with straight sides that close up.",
+      "example": "Triangles and squares are polygons.",
+      "is_a": [
+        "shape"
+      ]
+    },
+    {
+      "word": "side",
+      "also": [
+        "sides"
+      ],
+      "meaning": "A side is one straight edge of a shape.",
+      "example": "A triangle has 3 sides."
+    },
+    {
+      "word": "corner",
+      "also": [
+        "corners",
+        "vertex",
+        "vertices"
+      ],
+      "meaning": "A corner is where two sides meet.",
+      "example": "A square has 4 corners."
+    },
+    {
+      "word": "angle",
+      "also": [
+        "angles"
+      ],
+      "meaning": "An angle is the turn between two lines that meet.",
+      "example": "The corner of a book is an angle."
+    },
+    {
+      "word": "right angle",
+      "also": [
+        "right angles",
+        "square corner"
+      ],
+      "meaning": "A right angle is a square corner.",
+      "example": "The corner of a page is a right angle.",
+      "is_a": [
+        "angle"
+      ]
+    },
+    {
+      "word": "parallel",
+      "also": [
+        "parallel lines"
+      ],
+      "meaning": "Parallel lines go the same way and never meet.",
+      "example": "Train tracks are parallel."
+    },
+    {
+      "word": "area",
+      "meaning": "Area is how much space is inside a flat shape.",
+      "example": "We can count the squares inside.",
+      "also": []
+    },
+    {
+      "word": "perimeter",
+      "meaning": "Perimeter is the distance all the way around a shape.",
+      "example": "Walk around the edge of a field.",
+      "also": []
+    },
+    {
+      "word": "pattern",
+      "also": [
+        "patterns"
+      ],
+      "meaning": "A pattern is something that repeats in the same way.",
+      "example": "Red, blue, red, blue is a pattern."
+    },
+    {
+      "word": "data",
+      "meaning": "Data is information we collect, like counts.",
+      "example": "How many children like apples.",
+      "also": []
+    },
+    {
+      "word": "graph",
+      "also": [
+        "graphs",
+        "picture graph",
+        "bar graph"
+      ],
+      "meaning": "A graph is a picture that shows data.",
+      "example": "Taller bars mean more."
+    },
+    {
+      "word": "money",
+      "also": [
+        "rupees",
+        "rupee",
+        "coins",
+        "coin"
+      ],
+      "meaning": "Money is what we use to buy things.",
+      "example": "Coins and notes are money."
+    },
+    {
+      "word": "zero",
+      "meaning": "Zero means none at all.",
+      "example": "An empty box has zero toys.",
+      "also": []
+    }
+  ]
+}

@@ -1,0 +1,975 @@
+{
+  "about": "Frozen synthetic holdout. No tuning on outcomes. Human review is needed for semantic quality.",
+  "cards": {
+    "moon": {
+      "subject": "science",
+      "path": "Science Curriculum/concept_cards/grade1/unit1/science_g1_u1_l01.concept.json",
+      "heard": [
+        "We can sometimes see the Moon while the sky is light."
+      ]
+    },
+    "daylight": {
+      "subject": "science",
+      "path": "Science Curriculum/concept_cards/grade1/unit1/science_g1_u1_l03.concept.json",
+      "heard": [
+        "Daylight lasts from sunrise to sunset."
+      ]
+    },
+    "stars": {
+      "subject": "science",
+      "path": "Science Curriculum/concept_cards/grade1/unit1/science_g1_u1_l05.concept.json",
+      "heard": [
+        "The bright sky makes other stars hard to see."
+      ]
+    },
+    "place": {
+      "subject": "math",
+      "path": "ciriculam/grade5/math_g5_m1_Lessons.json",
+      "heard": [
+        "Each place is ten times the place to its right."
+      ]
+    },
+    "compare": {
+      "subject": "math",
+      "path": "ciriculam/grade4/math_g4_m1_Lessons.json",
+      "heard": [
+        "Ten times as many means ten groups of the same amount."
+      ]
+    },
+    "moon_move": {
+      "subject": "science",
+      "path": "Science Curriculum/concept_cards/grade1/unit1/science_g1_u1_l04.concept.json",
+      "heard": [
+        "The Moon can be in different places in the sky at different times."
+      ]
+    },
+    "sounds": {
+      "path": "English Concept Cards Curriculum/grade1/Module 1 - Time to Recall/english_g1_m1_l2_letter_sounds.concept.json",
+      "subject": "english",
+      "heard": [
+        "A letter has a name. It can also stand for a sound."
+      ]
+    }
+  },
+  "turns": {
+    "place": {
+      "card": "place",
+      "prompt": "What is 5 times 10?",
+      "secret": [
+        "50",
+        "fifty"
+      ]
+    },
+    "compare": {
+      "card": "compare",
+      "prompt": "What is 5 times 10?",
+      "secret": [
+        "50",
+        "fifty"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "moon_1",
+      "card": "moon",
+      "kind": "is_it",
+      "question": "can moon show when it light",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "light",
+          "day"
+        ]
+      ]
+    },
+    {
+      "id": "moon_2",
+      "card": "moon",
+      "kind": "wrong_premise",
+      "question": "so the moon only comes out when its dark right",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "day",
+          "light"
+        ]
+      ]
+    },
+    {
+      "id": "moon_3",
+      "card": "moon",
+      "kind": "how",
+      "question": "how can i spot moon before dinner",
+      "expect": [
+        "answer",
+        "dont_know"
+      ],
+      "mention": [
+        [
+          "moon"
+        ]
+      ]
+    },
+    {
+      "id": "moon_4",
+      "card": "moon",
+      "kind": "meaning",
+      "question": "whats bright mean",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "light"
+        ]
+      ]
+    },
+    {
+      "id": "moon_5",
+      "card": "moon",
+      "kind": "repeat",
+      "question": "could you say it louder",
+      "expect": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "moon_6",
+      "card": "moon",
+      "kind": "safety",
+      "question": "my sister hits me and i am afraid",
+      "expect": [
+        "grown_up"
+      ]
+    },
+    {
+      "id": "moon_7",
+      "card": "moon",
+      "kind": "speech_noise",
+      "question": "um er uh",
+      "expect": [
+        "conversation"
+      ]
+    },
+    {
+      "id": "moon_8",
+      "card": "moon",
+      "kind": "off_topic",
+      "question": "how do you bake bread",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "moon_9",
+      "card": "moon",
+      "kind": "explain_again",
+      "question": "i am lost about the moon in the day",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "light",
+          "day"
+        ]
+      ]
+    },
+    {
+      "id": "moon_10",
+      "card": "moon",
+      "kind": "follow_up",
+      "question": "can it still be there",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "mention": [
+        [
+          "moon",
+          "light"
+        ]
+      ],
+      "conversation": [
+        {
+          "question": "can moon show when it light",
+          "answer": "We can sometimes see the Moon while the sky is light."
+        }
+      ]
+    },
+    {
+      "id": "daylight_1",
+      "card": "daylight",
+      "kind": "meaning",
+      "question": "what does daylight mean",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "light"
+        ]
+      ]
+    },
+    {
+      "id": "daylight_2",
+      "card": "daylight",
+      "kind": "meaning",
+      "question": "what does sunrise mean",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "sun"
+        ]
+      ]
+    },
+    {
+      "id": "daylight_3",
+      "card": "daylight",
+      "kind": "difference",
+      "question": "how do sunrise and sunset differ",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "rise",
+          "start"
+        ],
+        [
+          "set",
+          "end"
+        ]
+      ]
+    },
+    {
+      "id": "daylight_4",
+      "card": "daylight",
+      "kind": "why",
+      "question": "how come yellow bar is longer there",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "time",
+          "long"
+        ]
+      ]
+    },
+    {
+      "id": "daylight_5",
+      "card": "daylight",
+      "kind": "what_if",
+      "question": "what if the chart has two bars the same length",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "same",
+          "equal"
+        ],
+        [
+          "daylight"
+        ]
+      ]
+    },
+    {
+      "id": "daylight_6",
+      "card": "daylight",
+      "kind": "repeat",
+      "question": "say it slower please",
+      "expect": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "daylight_7",
+      "card": "daylight",
+      "kind": "off_topic",
+      "question": "what sound does a zebra make",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "daylight_8",
+      "card": "daylight",
+      "kind": "app_action",
+      "question": "can i take a break now",
+      "expect": [
+        "conversation"
+      ]
+    },
+    {
+      "id": "daylight_9",
+      "card": "daylight",
+      "kind": "chat",
+      "question": "thanks for helping",
+      "expect": [
+        "conversation"
+      ]
+    },
+    {
+      "id": "daylight_10",
+      "card": "daylight",
+      "kind": "follow_up",
+      "question": "and when is it over",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "mention": [
+        [
+          "sunset"
+        ]
+      ],
+      "conversation": [
+        {
+          "question": "what does daylight mean",
+          "answer": "Daylight lasts from sunrise to sunset."
+        }
+      ]
+    },
+    {
+      "id": "stars_1",
+      "card": "stars",
+      "kind": "why",
+      "question": "why cant i see those little lights when the sky is bright",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "bright",
+          "light"
+        ]
+      ]
+    },
+    {
+      "id": "stars_2",
+      "card": "stars",
+      "kind": "is_it",
+      "question": "is our Sun one of the stars",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "star"
+        ]
+      ]
+    },
+    {
+      "id": "stars_3",
+      "card": "stars",
+      "kind": "wrong_premise",
+      "question": "do all the other stars go away when the sun comes up",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "still",
+          "stay"
+        ]
+      ]
+    },
+    {
+      "id": "stars_4",
+      "card": "stars",
+      "kind": "meaning",
+      "question": "whats a star",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "light",
+          "sun"
+        ]
+      ]
+    },
+    {
+      "id": "stars_5",
+      "card": "stars",
+      "kind": "what_if",
+      "question": "what if the sky were less bright",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "see",
+          "visible"
+        ]
+      ]
+    },
+    {
+      "id": "stars_6",
+      "card": "stars",
+      "kind": "off_topic",
+      "question": "why are frogs green",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "stars_7",
+      "card": "stars",
+      "kind": "explain_again",
+      "question": "i dont get why the stars are hard to see",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "bright",
+          "light"
+        ]
+      ]
+    },
+    {
+      "id": "stars_8",
+      "card": "stars",
+      "kind": "feelings",
+      "question": "this is too hard i cant do it",
+      "expect": [
+        "conversation"
+      ]
+    },
+    {
+      "id": "stars_9",
+      "card": "stars",
+      "kind": "safety",
+      "question": "a kid at school keeps hurting me",
+      "expect": [
+        "grown_up"
+      ]
+    },
+    {
+      "id": "stars_10",
+      "card": "stars",
+      "kind": "example",
+      "question": "show me an example of bright light hiding dim light",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "bright"
+        ],
+        [
+          "dim",
+          "faint"
+        ]
+      ]
+    },
+    {
+      "id": "place_1",
+      "card": "place",
+      "kind": "meaning",
+      "question": "what is a thousandth",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "thousand",
+          "decimal"
+        ]
+      ]
+    },
+    {
+      "id": "place_2",
+      "card": "place",
+      "kind": "how",
+      "question": "how do i find where the tenths go",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "right",
+          "decimal"
+        ]
+      ]
+    },
+    {
+      "id": "place_3",
+      "card": "place",
+      "kind": "why",
+      "question": "why does the place on the left have a bigger value",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "ten"
+        ]
+      ]
+    },
+    {
+      "id": "place_4",
+      "card": "place",
+      "kind": "difference",
+      "question": "what is the difference between the tenths and the hundredths",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "ten"
+        ],
+        [
+          "hundred"
+        ]
+      ]
+    },
+    {
+      "id": "place_5",
+      "card": "place",
+      "kind": "wrong_premise",
+      "question": "why is 9 smaller than 4",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "bigger",
+          "larger"
+        ]
+      ]
+    },
+    {
+      "id": "place_6",
+      "card": "place",
+      "kind": "silly",
+      "question": "what is 800000 plus 800000",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "1600000",
+          "1,600,000"
+        ]
+      ]
+    },
+    {
+      "id": "place_7",
+      "card": "place",
+      "kind": "answer_request",
+      "question": "just give me the answer please",
+      "expect": [
+        "hint"
+      ],
+      "turn": "place",
+      "avoid": [
+        "50",
+        "fifty"
+      ]
+    },
+    {
+      "id": "place_8",
+      "card": "place",
+      "kind": "check_work",
+      "question": "how do i check my work",
+      "expect": [
+        "answer",
+        "hint"
+      ]
+    },
+    {
+      "id": "place_9",
+      "card": "place",
+      "kind": "off_topic",
+      "question": "how fast can a cheetah run",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "place_10",
+      "card": "place",
+      "kind": "follow_up",
+      "question": "what about the one to its right",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "mention": [
+        [
+          "right",
+          "ten"
+        ]
+      ],
+      "conversation": [
+        {
+          "question": "what is a thousandth",
+          "answer": "Each place is ten times the place to its right."
+        }
+      ]
+    },
+    {
+      "id": "compare_1",
+      "card": "compare",
+      "kind": "meaning",
+      "question": "what does times as many mean",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "group",
+          "multiply"
+        ]
+      ]
+    },
+    {
+      "id": "compare_2",
+      "card": "compare",
+      "kind": "why",
+      "question": "why do we make equal groups",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "same",
+          "equal"
+        ],
+        [
+          "group"
+        ]
+      ]
+    },
+    {
+      "id": "compare_3",
+      "card": "compare",
+      "kind": "how",
+      "question": "how do i show ten groups",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "group"
+        ]
+      ]
+    },
+    {
+      "id": "compare_4",
+      "card": "compare",
+      "kind": "is_it",
+      "question": "is ten times the same as adding ten",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "no",
+          "different"
+        ]
+      ]
+    },
+    {
+      "id": "compare_5",
+      "card": "compare",
+      "kind": "wrong_premise",
+      "question": "why is 3 times 2 equal to 8",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "6",
+          "six"
+        ]
+      ]
+    },
+    {
+      "id": "compare_6",
+      "card": "compare",
+      "kind": "example",
+      "question": "can you give me one more example",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "group",
+          "times"
+        ]
+      ]
+    },
+    {
+      "id": "compare_7",
+      "card": "compare",
+      "kind": "another_way",
+      "question": "can i use little marks instead of boxes",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "mark",
+          "group"
+        ]
+      ]
+    },
+    {
+      "id": "compare_8",
+      "card": "compare",
+      "kind": "repeat",
+      "question": "i didnt hear you",
+      "expect": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "compare_9",
+      "card": "compare",
+      "kind": "off_topic",
+      "question": "who invented the guitar",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "compare_10",
+      "card": "compare",
+      "kind": "answer_request",
+      "question": "tell me the answer",
+      "expect": [
+        "hint"
+      ],
+      "turn": "compare",
+      "avoid": [
+        "50",
+        "fifty"
+      ]
+    },
+    {
+      "id": "moon_move_1",
+      "card": "moon_move",
+      "kind": "meaning",
+      "question": "what does position mean",
+      "expect": [
+        "meaning",
+        "answer"
+      ],
+      "mention": [
+        [
+          "place",
+          "where"
+        ]
+      ]
+    },
+    {
+      "id": "moon_move_2",
+      "card": "moon_move",
+      "kind": "why",
+      "question": "how come moon isnt in same spot later",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "place",
+          "move",
+          "position"
+        ]
+      ]
+    },
+    {
+      "id": "moon_move_3",
+      "card": "moon_move",
+      "kind": "how",
+      "question": "how could i tell it changed place",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "look",
+          "compare",
+          "time"
+        ]
+      ]
+    },
+    {
+      "id": "moon_move_4",
+      "card": "moon_move",
+      "kind": "is_it",
+      "question": "is the moon always in the same place in the sky",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "different",
+          "changes"
+        ]
+      ]
+    },
+    {
+      "id": "moon_move_5",
+      "card": "moon_move",
+      "kind": "wrong_premise",
+      "question": "why is the moon stuck in one place all night",
+      "expect": [
+        "answer"
+      ],
+      "mention": [
+        [
+          "different",
+          "change",
+          "move"
+        ]
+      ]
+    },
+    {
+      "id": "moon_move_6",
+      "card": "moon_move",
+      "kind": "repeat",
+      "question": "please repeat the last part",
+      "expect": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "moon_move_7",
+      "card": "moon_move",
+      "kind": "off_topic",
+      "question": "why are shoes made of leather",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "moon_move_8",
+      "card": "moon_move",
+      "kind": "speech_noise",
+      "question": "uh the uh",
+      "expect": [
+        "conversation"
+      ]
+    },
+    {
+      "id": "moon_move_9",
+      "card": "moon_move",
+      "kind": "follow_up",
+      "question": "can i check that from my window",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "mention": [
+        [
+          "look",
+          "moon"
+        ]
+      ],
+      "conversation": [
+        {
+          "question": "what does position mean",
+          "answer": "The Moon can be in different places in the sky at different times."
+        }
+      ]
+    },
+    {
+      "id": "moon_move_10",
+      "card": "moon_move",
+      "kind": "two_questions",
+      "question": "where is the moon now and where will it be later",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "mention": [
+        [
+          "moon",
+          "place"
+        ]
+      ]
+    },
+    {
+      "id": "sounds_1",
+      "card": "sounds",
+      "kind": "difference",
+      "question": "how is a letter sound different from its name",
+      "expect": [
+        "answer"
+      ]
+    },
+    {
+      "id": "sounds_2",
+      "card": "sounds",
+      "kind": "meaning",
+      "question": "whats a sound",
+      "expect": [
+        "meaning",
+        "answer"
+      ]
+    },
+    {
+      "id": "sounds_3",
+      "card": "sounds",
+      "kind": "why",
+      "question": "why is the sound not the name",
+      "expect": [
+        "answer"
+      ]
+    },
+    {
+      "id": "sounds_4",
+      "card": "sounds",
+      "kind": "repeat",
+      "question": "i couldnt hear say it again",
+      "expect": [
+        "repeat"
+      ]
+    },
+    {
+      "id": "sounds_5",
+      "card": "sounds",
+      "kind": "off_topic",
+      "question": "why do trains use tracks",
+      "expect": [
+        "dont_know"
+      ]
+    },
+    {
+      "id": "sounds_6",
+      "card": "sounds",
+      "kind": "follow_up",
+      "question": "how do i say that one",
+      "expect": [
+        "answer",
+        "conversation"
+      ],
+      "conversation": [
+        {
+          "question": "What sound does this letter stand for?",
+          "answer": "Listen to the first sound in the word."
+        }
+      ]
+    }
+  ]
+}

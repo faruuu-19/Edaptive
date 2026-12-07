@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import { askBrowserPermission, type BrowserPermission } from '@/features/device-input';
 import { Avatar } from '@/features/home-profile';
 import { lessonAlarm } from '@/features/voice';
 import { getProfile, signOut, type Profile } from '@/lib/api';
 import { getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine } from '@/lib/lesson-delivery-api';
 import { getPermissions, setPermission, type PermissionKind, type Permissions } from '@/lib/parent-api';
+import { AttentionChoice, type AttentionMode } from '@/features/attention';
 import { AttendanceLog } from './AttendanceLog';
 import { ClassStatus } from './ClassStatus';
 import { LessonEvaluations } from './LessonEvaluations';
@@ -15,11 +17,13 @@ import { Reviews } from './Reviews';
 import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
 
-const permissionText = (name: string): Record<PermissionKind, { title: string; about: string; allow: string }> => ({
-  camera: { title: 'Camera', about: `Lessons may use ${name}’s camera on this computer to check attention. Pictures stay on the computer and are never recorded.`, allow: 'Allow camera' },
-  microphone: { title: 'Voice input', about: `Lessons may use ${name}’s microphone on this computer so ${name} can answer by speaking. Audio stays on the computer and is never recorded.`, allow: 'Allow voice input' },
-  lesson_alarm: { title: 'Lesson alarm sound', about: `Plays a short chime on ${name}’s device when class time starts. ${name} can’t turn this on or off.`, allow: 'Allow lesson alarm' },
-});
+const DEVICES = ['camera', 'microphone'] as const;
+const isDevice = (kind: PermissionKind): kind is (typeof DEVICES)[number] => kind === 'camera' || kind === 'microphone';
+const BROWSER_PROBLEM: Record<Exclude<BrowserPermission, 'granted'>, string> = {
+  blocked: 'This browser has blocked the camera or microphone for Edaptive. Allow them in the browser’s site settings (the icon left of the address), then press Allow again.',
+  no_device: 'No camera or microphone was found on this computer. Plug one in, then press Allow again.',
+  unavailable: 'The browser could not be asked here. Open Edaptive at localhost on the child’s computer and allow it there.',
+};
 
 export function ParentDashboard({ studentId }: { studentId: string }) {
   const router = useRouter();
@@ -32,6 +36,7 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
   const [timeSaved, setTimeSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savingPermission, setSavingPermission] = useState<PermissionKind | null>(null);
+  const [browserNote, setBrowserNote] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -47,12 +52,46 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
     catch (error) { setActionError((error as Error).message); }
     finally { setSaving(false); }
   }
+  /**
+   * Camera and microphone are one choice. Allowing also answers the browser's own question now, on this
+   * computer, so the child is never asked in class: the camera then opens by itself and the child only
+   * switches the microphone on and off.
+   */
+  async function decideDevices(granted: boolean) {
+    setSavingPermission('camera'); setActionError(''); setBrowserNote('');
+    try {
+      if (granted) {
+        for (const kind of DEVICES) {
+          const answer = await askBrowserPermission(kind);
+          if (answer !== 'granted') { setBrowserNote(BROWSER_PROBLEM[answer]); break; }
+        }
+      }
+      let latest: Permissions | null = null;
+      for (const kind of DEVICES) latest = await setPermission(studentId, kind, granted);
+      if (latest) setPermissions(latest);
+    } catch (error) { setActionError((error as Error).message); }
+    finally { setSavingPermission(null); }
+  }
   async function decide(kind: PermissionKind, granted: boolean) {
     // Clicking Allow is the browser gesture that lets this device play the chime later.
     if (kind === 'lesson_alarm' && granted) void lessonAlarm().unlock();
     setSavingPermission(kind); setActionError('');
     try { setPermissions(await setPermission(studentId, kind, granted)); }
     catch (error) { setActionError((error as Error).message); }
+    finally { setSavingPermission(null); }
+  }
+  /** Attention is one choice with three answers, saved as two permissions (monitoring, calibration). */
+  async function decideAttention(mode: AttentionMode) {
+    setSavingPermission('attention_monitoring'); setActionError('');
+    try {
+      // Turning off saves monitoring first, so there is never a moment with only calibration on.
+      const steps: [PermissionKind, boolean][] = mode === 'off'
+        ? [['attention_monitoring', false], ['attention_calibration', false]]
+        : [['attention_calibration', mode === 'calibrated'], ['attention_monitoring', true]];
+      let latest: Permissions | null = null;
+      for (const [kind, granted] of steps) latest = await setPermission(studentId, kind, granted);
+      if (latest) setPermissions(latest);
+    } catch (error) { setActionError((error as Error).message); }
     finally { setSavingPermission(null); }
   }
   async function lock() {
@@ -92,14 +131,33 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
       </section>
       <section className="card stack" aria-labelledby="permissions-title">
         <h2 id="permissions-title">Permissions</h2>
-        <p>Your choices are saved for this child. Camera and voice permissions saved before live input was added need to be allowed again.</p>
-        {permissions.permissions.map(permission => { const text = permissionText(profile.display_name)[permission.kind]; return <div className={styles.permission} key={permission.kind}>
-          <div className="row spread"><h3>{text.title}</h3><span className={styles.permissionStatus}>{permission.granted ? 'Allowed' : 'Not allowed'}</span></div>
-          <p>{text.about}</p>
-          <button className="btn" disabled={savingPermission !== null} onClick={() => void decide(permission.kind, !permission.granted)}>{savingPermission === permission.kind ? 'Saving…' : permission.granted ? 'Revoke permission' : text.allow}</button>
-        </div>; })}
-        <p className="notice">Allowing does not switch anything on by itself. The browser will also ask before the camera or microphone opens. Revoking closes an open camera or microphone shortly afterwards, and at once if you unlock the parent area on this computer. No audio or video is recorded, stored or sent anywhere.</p>
-        <p className="muted">The lesson teacher’s spoken voice works independently of microphone permission.</p>
+        <p>Your choices are saved for this child and apply only here, in the parent area.</p>
+        {(() => {
+          const devices = permissions.permissions.filter(p => isDevice(p.kind));
+          const allowed = devices.length === DEVICES.length && devices.every(p => p.granted);
+          const partly = !allowed && devices.some(p => p.granted);
+          return <div className={styles.permission}>
+            <div className="row spread"><h3>Camera and microphone</h3><span className={styles.permissionStatus}>{allowed ? 'Allowed' : partly ? 'Partly allowed' : 'Not allowed'}</span></div>
+            <p>When class starts, {profile.display_name}’s camera turns on by itself to help with attention, and {profile.display_name} can switch the microphone on and off to speak to the teacher. Pictures and sound stay on this computer and are never recorded, stored or sent anywhere.</p>
+            <p className="muted">Allow on {profile.display_name}’s computer: the browser will ask you once, so {profile.display_name} is never asked during class.</p>
+            <button className={allowed ? 'btn' : 'btn btn-primary'} disabled={savingPermission !== null} onClick={() => void decideDevices(!allowed)}>
+              {savingPermission === 'camera' ? 'Saving…' : allowed ? 'Turn off camera and microphone' : 'Allow camera and microphone'}</button>
+            {browserNote && <p className="notice" role="alert">{browserNote}</p>}
+          </div>;
+        })()}
+        {permissions.permissions.filter(p => p.kind === 'lesson_alarm').map(permission => <div className={styles.permission} key={permission.kind}>
+          <div className="row spread"><h3>Lesson alarm sound</h3><span className={styles.permissionStatus}>{permission.granted ? 'Allowed' : 'Not allowed'}</span></div>
+          <p>Plays a short chime on {profile.display_name}’s device when class time starts. {profile.display_name} can’t turn this on or off.</p>
+          <button className="btn" disabled={savingPermission !== null} onClick={() => void decide(permission.kind, !permission.granted)}>{savingPermission === permission.kind ? 'Saving…' : permission.granted ? 'Turn off lesson alarm' : 'Allow lesson alarm'}</button>
+        </div>)}
+        {(() => {
+          const granted = (kind: PermissionKind) => permissions.permissions.some(p => p.kind === kind && p.granted);
+          const cameraAllowed = granted('camera');
+          const mode: AttentionMode = !granted('attention_monitoring') ? 'off' : granted('attention_calibration') ? 'calibrated' : 'simple';
+          return <AttentionChoice childName={profile.display_name} mode={mode} cameraAllowed={cameraAllowed}
+            saving={savingPermission !== null} onChoose={choice => void decideAttention(choice)} />;
+        })()}
+        <p className="muted">Turning camera and microphone off closes them within a few seconds, and at once if you unlock the parent area on this computer. The teacher’s voice works either way.</p>
       </section>
     </div>
   </div>;

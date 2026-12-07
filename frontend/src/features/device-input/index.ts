@@ -12,3 +12,6 @@ export type { PcmTap } from './pcm-tap';
 export { createDownsampler, floatToPcm16, rms, PCM_SAMPLE_RATE } from './pcm';
 export { statusMessage } from './device-state';
 export type { DeviceInputState, DeviceKind, DeviceStatus } from './device-state';
+export { SelfView } from './SelfView';
+export { askBrowserPermission } from './browser-permission';
+export type { BrowserPermission } from './browser-permission';

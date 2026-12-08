@@ -81,6 +81,7 @@ export class LiveNarrator {
   private receivedDone = false;
   private playing = false;
   private stopped = false;
+  private paused = false;
   private caption = -1;
   private utterance = -1; // the sentence being delivered, so chunks of one sentence are not mistaken for new sentences
   private gapMs = SENTENCE_GAP_MS;
@@ -95,7 +96,7 @@ export class LiveNarrator {
   async speak(segmentId: string, voice: string, callbacks: NarrationCallbacks, delivery?: DeliveryContext, stream?: SpeechStream) {
     // A turn can be replaced before it starts speaking; its context is then closed and must not be touched.
     if (this.stopped) return;
-    await this.context.resume().catch(error => { if (!this.stopped) throw error; });
+    if (!this.paused) await this.context.resume().catch(error => { if (!this.stopped) throw error; });
     if (this.stopped) return;
     let sinkReady = false;
     let sinkFinished = false;
@@ -138,6 +139,7 @@ export class LiveNarrator {
               onComplete: () => { sinkFinished = true; complete(); },
             });
             sinkReady = true;
+            if (this.paused) this.sink.pause();
           } catch {
             // A worklet can fail even when WebGL loaded. Keep the real lesson audible.
             this.sink.stop();
@@ -180,8 +182,8 @@ export class LiveNarrator {
   }
 
   // Pausing can race with the turn changing (which closes the context): a closed context needs nothing more.
-  async pause() { if (!this.stopped) { this.sink?.pause(); await this.context.suspend().catch(() => undefined); } }
-  async resume() { if (!this.stopped) { this.sink?.resume(); await this.context.resume().catch(() => undefined); } }
+  async pause() { this.paused = true; if (!this.stopped) { this.sink?.pause(); await this.context.suspend().catch(() => undefined); } }
+  async resume() { this.paused = false; if (!this.stopped) { this.sink?.resume(); await this.context.resume().catch(() => undefined); } }
   /** `interrupt` is false only when the part finished by itself, so the sink can play its last sound out. */
   cancel(interrupt = true) {
     if (interrupt) this.sink?.stop();

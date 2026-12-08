@@ -1,34 +1,46 @@
-/* Question panel: same look as the leave-class dialog. */
+/* "Talk to your teacher": two icons inside the lesson's control row, and a bubble above the row. */
 .ask {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: contents;
 }
 
-.ask > p {
+.bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 7;
+}
+
+.hint {
   margin: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--line, var(--ink));
+  border-radius: 14px;
+  background: var(--notice);
+  font-size: .95rem;
+  text-align: center;
 }
 
 .panel {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line, var(--ink));
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  padding: 28px;
-  width: min(92vw, 520px);
-  box-shadow: 6px 6px 0 var(--ink);
+  padding: 18px 20px;
+  box-shadow: 0 10px 30px rgba(34, 48, 75, 0.18);
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
-.panel::backdrop {
-  background: rgba(34, 48, 75, 0.45);
-}
-
-.panel h2 {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.8rem;
-  margin: 0 0 12px;
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .panel p {
@@ -37,34 +49,34 @@
   margin: 0;
 }
 
-.asked {
-  color: var(--muted);
-}
-
 .answer {
   border-left: 4px solid var(--mustard);
   padding-left: 12px;
 }
 
+.typeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.typeRow input {
+  flex: 1;
+  min-width: 0;
+}
+
 .actions {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
 }
 
-.actions :global(.btn) {
-  min-height: 52px;
-  font-size: 1.05rem;
+.asked {
+  color: var(--muted);
 }
 
 .history {
   margin: 0;
   padding-left: 20px;
   color: var(--muted);
-}
-
-@media (max-width: 500px) {
-  .actions :global(.btn) {
-    width: 100%;
-  }
 }

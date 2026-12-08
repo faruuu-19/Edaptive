@@ -21,8 +21,10 @@ from app.core.db import DbSession, get_engine
 from app.core.household import get_active_profile
 from app.core.identity import CurrentActor, ParentActor, confirm_parent_pin, ensure_student_access
 from app.session_log import append
+from app.session_log.models import Event
 
 from . import runtime, turns
+from .attention_summary import summarize as summarize_attention
 from .models import LearningProgress, SchoolRoutine, Timetable
 from .routines import refresh_routine, routine_snapshot
 from .runtime import (
@@ -95,10 +97,18 @@ class RespondInput(BaseModel):
     utterance: str | None = Field(default=None, max_length=200)
 
 
+class ConversationTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(max_length=500)
+    answer: str = Field(max_length=700)
+
+
 class QuestionInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot_id: str
     question: str = Field(min_length=1, max_length=500)
+    conversation: list[ConversationTurn] = Field(default_factory=list, max_length=3)
+    purpose: Literal["question", "quiet_reminder"] = "question"
 
 
 class SpeakAnswerInput(BaseModel):
@@ -110,7 +120,7 @@ class SpeakAnswerInput(BaseModel):
 
 # Below the question panel's own 20-second limit, so a slow answer still reaches the child as a clear message.
 QUESTION_TIMEOUT = 18
-ANSWER_KINDS = {"answer", "meaning", "repeat", "hint", "dont_know", "grown_up"}
+ANSWER_KINDS = {"answer", "meaning", "repeat", "hint", "dont_know", "grown_up", "conversation"}
 ANSWER_SOURCES = {"card", "model", "fixed"}
 # After a real answer the teacher checks the child understood; a yes goes back to the lesson where it stopped.
 # Off-topic and worrying questions end with their own sentence instead.
@@ -452,6 +462,14 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
     rt = slot.get("runtime") or {}
     if not rt.get("state") or not rt.get("turn"):
         raise HTTPException(409, "The lesson has not started yet.")
+    if body.purpose == "quiet_reminder":
+        text = "Take your time. Turn off your microphone when you're ready for me to carry on."
+        return {
+            "kind": "reminder",
+            "text": text,
+            "check": False,
+            "speech": speech_token(row.id, slot["id"], text),
+        }
     request = {
         "concept_id": slot["concept_id"],
         "session_id": rt["session_id"],
@@ -459,6 +477,7 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
         "state": rt["state"],
         "turn": rt["turn"],
         "question": body.question,
+        "conversation": [turn.model_dump() for turn in body.conversation],
     }
     try:
         out = voice_request("/runtime/question", request, timeout=QUESTION_TIMEOUT)
@@ -478,6 +497,13 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
     check = out["kind"] in CHECKS_UNDERSTANDING
     if check:
         text += " " + CHECK_UNDERSTANDING
+    if out["kind"] == "conversation":
+        return {
+            "kind": out["kind"],
+            "text": text,
+            "check": False,
+            "speech": speech_token(row.id, slot["id"], text),
+        }
     # Which kind of answer was given, never the question's words.
     append(
         db,
@@ -497,6 +523,8 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
                 "turn_id": str(rt["turn"].get("turn_id", ""))[:64] or "unknown",
                 "answer_kind": out["kind"],
                 "answer_source": out["source"],
+                **({"topic": out["topic"][:160]} if isinstance(out.get("topic"), str) else {}),
+                **({"clarification_requested": True} if body.conversation or out["kind"] == "repeat" else {}),
             },
         },
     )
@@ -553,6 +581,58 @@ def reviews(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
     return {"reviews": turns.pending_reviews(rows)}
 
 
+@router.get("/participation/{student_id}")
+def participation(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
+    """Positive engagement, kept separate from mastery. No raw questions or transcripts."""
+    ensure_student_access(actor, student_id)
+    if not get_active_profile(db, actor.household_id, student_id):
+        raise HTTPException(404, "Profile not found.")
+    rows = list(
+        db.scalars(
+            select(Timetable).where(
+                Timetable.student_id == student_id, Timetable.household_id == actor.household_id
+            )
+        )
+    )
+    slots = {(str(row.id), slot["id"]): slot for row in rows for slot in row.state.get("slots", [])}
+    groups = {}
+    for event in db.scalars(
+        select(Event)
+        .where(Event.student_id == student_id, Event.event_type == "student.question_asked")
+        .order_by(Event.seq)
+    ):
+        p = event.payload
+        slot = slots.get((p.get("timetable_id"), p.get("slot_id")))
+        if not slot:
+            continue
+        topic = p.get("topic") or slot["title"]
+        if p["answer_kind"] in {"dont_know", "grown_up"}:
+            topic = (
+                "A question outside the lesson" if p["answer_kind"] == "dont_know" else "Asked for support"
+            )
+        key = (p["concept_id"], topic)
+        item = groups.setdefault(
+            key,
+            {
+                "title": slot["title"],
+                "subject": slot.get("subject", "math"),
+                "topic": topic,
+                "questions": 0,
+                "clarifications": 0,
+                "answered": 0,
+            },
+        )
+        item["questions"] += 1
+        item["clarifications"] += bool(p.get("clarification_requested") or p["answer_kind"] == "repeat")
+        item["answered"] += p["answer_kind"] in CHECKS_UNDERSTANDING
+    topics = list(groups.values())
+    return {
+        "questions": sum(t["questions"] for t in topics),
+        "topics": topics,
+        "lessons": len({key[0] for key in groups}),
+    }
+
+
 @router.get("/evaluations/{student_id}")
 def evaluations(
     student_id: uuid.UUID,
@@ -597,8 +677,28 @@ def evaluations(
                     "school_date": row.state.get("school_date"),
                     "attendance": slot["status"],
                     "report": None,
+                    "attention": None,
+                    "_key": (str(row.id), slot["id"]),
                 }
             )
+    # Attention during each lesson: only the numbers the child's browser sent (attention.sampled).
+    keys = {item["_key"] for item in results}
+    samples: dict[tuple[str, str], list] = {}
+    if keys:
+        for event in db.scalars(
+            select(Event)
+            .where(
+                Event.student_id == student_id,
+                Event.event_type == "attention.sampled",
+                Event.payload["timetable_id"].astext.in_({k[0] for k in keys}),
+            )
+            .order_by(Event.seq)
+        ):
+            key = (event.payload["timetable_id"], event.payload["slot_id"])
+            if key in keys:
+                samples.setdefault(key, []).append((event.occurred_at, event.payload))
+    for item in results:
+        item["attention"] = summarize_attention(samples.get(item.pop("_key"), []))
     if records:
         try:
             projected = voice_request("/runtime/evaluations", {"records": records}, timeout=10)["evaluations"]
@@ -741,3 +841,9 @@ def narrate(key: uuid.UUID, body: NarrateInput, actor: CurrentActor, db: DbSessi
 
 def on_mount(_api):
     start_worker()
+
+
+# Break activities pilot (own routes, same module so breaks can use the timetable and the class voice).
+from .break_router import router as break_router  # noqa: E402
+
+router.include_router(break_router, prefix="/breaks")

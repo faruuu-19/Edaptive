@@ -28,9 +28,11 @@ export default function Home() {
   const school = useSchoolDay(currentProfile?.id);
   const day = chooseDay(school.timetables);
   const next = day?.slots.find(s => s.id === day.current_slot_id && s.kind === 'lesson');
-  const subjects = ["math", "english", "science"];
+  const subjects = ["math", "science", "english"];
+  // The subject cards follow today's class order (Maths, then Science, then English by default).
+  const order = [...new Set((day?.slots ?? []).filter(s => subjects.includes(s.subject)).sort((a, b) => a.start_ms - b.start_ms).map(s => s.subject))];
   const notes = currentProfile ? Object.fromEntries(subjects.map(key => [key, <SubjectProgress key={key} studentId={currentProfile.id} subject={key} />])) : {};
   // Each subject opens its own page: its class and its learning path, nothing about the others.
   const hrefs = Object.fromEntries(subjects.map(key => [key, `/timetable?subject=${key}`]));
-  return <main className="page">{currentProfile && <ChildHome key={currentProfile.id} profile={currentProfile} notes={notes} hrefs={hrefs} currentSubject={next?.subject ?? "math"} aside={<TodaysTimetable studentId={currentProfile.id} />} />}{currentProfile && <Meadow />}</main>;
+  return <main className="page">{currentProfile && <ChildHome key={currentProfile.id} profile={currentProfile} notes={notes} hrefs={hrefs} currentSubject={next?.subject ?? "math"} order={order} aside={<TodaysTimetable studentId={currentProfile.id} />} />}{currentProfile && <Meadow />}</main>;
 }

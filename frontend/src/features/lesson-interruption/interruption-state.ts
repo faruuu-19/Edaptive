@@ -111,6 +111,8 @@ const NO = /^(no|nope|nah|not really|not yet|i don'?t|i do not|still)\b/;
 export function replyIntent(text: string): 'yes' | 'no' | 'other' {
   const said = text.toLowerCase().replace(/[^a-z' ?]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!said || said.includes('?')) return 'other';
+  // Speech recognition often omits question marks. Never swallow a follow-up as a yes/no.
+  if (/\b(why|how|what|where|when|which|but|explain)\b/.test(said)) return 'other';
   if (NO.test(said)) return 'no';
   if (YES.test(said) && said.split(' ').length <= 6) return 'yes';
   return 'other';

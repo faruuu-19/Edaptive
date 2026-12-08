@@ -18,7 +18,7 @@ export function describeAttendance(record: AttendanceRecord): string {
 }
 
 /** Every class's attendance for one child: present means staying for at least 70% of the lesson. */
-export function AttendanceLog({ studentId, name }: { studentId: string; name: string }) {
+export function AttendanceLog({ studentId }: { studentId: string; name?: string }) {
   const [log, setLog] = useState<Attendance | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -35,7 +35,7 @@ export function AttendanceLog({ studentId, name }: { studentId: string; name: st
   return <section className="card stack" aria-labelledby="attendance-title">
     <div className="row spread"><h2 id="attendance-title">Attendance</h2>
       <span className={styles.attendanceTotals}><strong>{log.summary.present}</strong> present · <strong>{log.summary.absent}</strong> absent</span></div>
-    <p className="muted">{name} is marked present for a lesson after staying for at least {log.threshold_percent}% of it.</p>
+    <p className="muted">Present = stayed {log.threshold_percent}% or more.</p>
     {log.records.length === 0
       ? <p role="status">No classes have been recorded yet.</p>
       : <ul className={styles.attendanceList}>{log.records.map(record => <li key={`${record.school_date}-${record.concept_id}-${record.recorded_at}`}>
@@ -45,6 +45,6 @@ export function AttendanceLog({ studentId, name }: { studentId: string; name: st
           <small>{describeAttendance(record)}</small>
         </div>
       </li>)}</ul>}
-    {log.summary.absent > 0 && <p className="notice">Parts of a lesson {name} missed will be available to watch later in the recorded lectures library (coming soon).</p>}
+    {log.summary.absent > 0 && <p className="muted">Missed lessons: recordings coming soon.</p>}
   </section>;
 }

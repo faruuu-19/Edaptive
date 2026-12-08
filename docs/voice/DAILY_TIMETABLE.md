@@ -2,7 +2,7 @@
 
 The student home (`/home`) retains Ibrahim's subject cards and adds the real per-child day plan below them. The parent supplies only daily school start time in `/parent/<student_id>`. Schedule data is in Postgres, not a fabricated client clock.
 
-The current daily order is Maths → Science → English → Physical class, with system-owned five-minute breaks. Each unprepared class reserves **20 minutes total**, including three minutes of buffer. Only Maths is implemented. Science, English and Physical class say Coming soon, never create preparation jobs, never ring alarms, and never claim completion. Maths says Coming soon while its actual preparation progresses.
+The current daily order is Maths → Science → English, with system-owned five-minute breaks between them. There is no separate Physical class: movement is offered in the breaks, and a day saved earlier with one has it removed (with the break before it) the next time it is read. Each unprepared class reserves **20 minutes total**, including three minutes of buffer. Only Maths is implemented. Science and English without a lesson say Coming soon, never create preparation jobs, never ring alarms, and never claim completion. Maths says Coming soon while its actual preparation progresses.
 
 For ready Maths scripts, the existing local service estimates narration plus reflection/question response pauses, then includes a three-minute buffer and a 15–35-minute total window. The server replaces the provisional window and shifts every later class and break by the duration difference. The buffer is inside the class window; breaks are separate. Borrow/Snooze shifts all remaining slots five minutes. Actual late starts and overruns also move later slots.
 

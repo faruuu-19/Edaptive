@@ -199,4 +199,9 @@ export interface StudentQuestionAskedV1 {
    * card: words from the lesson cards. model: written by the local model and checked by code. fixed: a fixed sentence.
    */
   answer_source: "card" | "model" | "fixed";
+  /**
+   * Controlled vocabulary term or title from the lesson card. Never a transcript.
+   */
+  topic?: string;
+  clarification_requested?: boolean;
 }

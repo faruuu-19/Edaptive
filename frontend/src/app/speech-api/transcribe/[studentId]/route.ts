@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 
-// Same-origin door to the local speech helper (speech_service, 127.0.0.1:8767). The session
+// Same-origin door to the local speech helper (speech_service, 127.0.0.1:8768). The session
 // cookie is forwarded so the helper can ask the backend whether this child's microphone is
 // allowed. Audio passes through in memory only; nothing is logged or stored here.
 const MAX_BYTES = 30 * 16000 * 2;
@@ -25,7 +25,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ st
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) {
     return Response.json({ detail: "Audio longer than 30 seconds." }, { status: 413 });
   }
-  const target = new URL(process.env.EDAPTIVE_SPEECH_URL ?? "http://127.0.0.1:8767");
+  const speechUrl = process.env.EDAPTIVE_SPEECH_URL ?? "http://127.0.0.1:8768";
+  if (!URL.canParse(speechUrl)) return unavailable();
+  const target = new URL(speechUrl);
   if (target.protocol !== "http:" || !LOCAL.includes(target.hostname)) return unavailable();
 
   const audio = await request.arrayBuffer();
@@ -38,6 +40,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ st
       headers: { "Content-Type": "application/octet-stream", ...(cookie ? { Cookie: cookie } : {}) },
       signal: request.signal,
       cache: "no-store",
+      redirect: "error",
     });
     const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store" };
     const retry = upstream.headers.get("retry-after");

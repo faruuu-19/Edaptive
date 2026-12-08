@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
+import { useAuthStatus } from "@/features/auth";
 import { openGrownUpCheck, recordGrownUpReview, type DeliveryContext, type PendingReview, type TurnView } from "@/lib/lesson-delivery-api";
 import styles from "./lesson-player.module.css";
 
@@ -24,6 +25,8 @@ export function GrownUpCheck({ delivery, onDone }: { delivery: DeliveryContext; 
   const [noticed, setNoticed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { status: auth } = useAuthStatus();
+  const needsPin = auth?.parent_pin_required !== false;
 
   const close = () => { setOpen(false); setPin(""); setReview(null); setNoticed(false); setError(""); };
   const failure = (e: unknown) => {
@@ -33,7 +36,7 @@ export function GrownUpCheck({ delivery, onDone }: { delivery: DeliveryContext; 
 
   async function unlock(event: React.FormEvent) {
     event.preventDefault();
-    if (busy || pin.length < 4) return;
+    if (busy || (needsPin && pin.length < 4)) return;
     setBusy(true); setError("");
     try { setReview(await openGrownUpCheck(delivery, pin)); }
     catch (e) { failure(e); }
@@ -51,12 +54,12 @@ export function GrownUpCheck({ delivery, onDone }: { delivery: DeliveryContext; 
   if (!open) return <button className="btn btn-primary" onClick={() => setOpen(true)}>Grown-up: check here</button>;
   return <section className={`card stack ${styles.answer}`} aria-label="Grown-up check">
     {!review ? <form className="stack" onSubmit={unlock}>
-      <label className="field">Grown-up, enter the parent PIN
+      {needsPin && <label className="field">Grown-up, enter the parent PIN
         <input className="input" type="password" inputMode="numeric" autoComplete="off" value={pin} maxLength={12} disabled={busy}
           onChange={e => setPin(e.target.value.replace(/\D/g, ""))} />
-      </label>
+      </label>}
       <div className="row">
-        <button className="btn btn-primary" type="submit" disabled={busy || pin.length < 4}>Check the answer</button>
+        <button className="btn btn-primary" type="submit" disabled={busy || (needsPin && pin.length < 4)}>Check the answer</button>
         <button className="btn" type="button" onClick={close}>Cancel</button>
       </div>
     </form> : <div className="stack">

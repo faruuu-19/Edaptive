@@ -7,8 +7,11 @@ import { streamAnswerSpeech } from "@/lib/voice-preview-api";
  * answer she asks "Did you get it now?" before the panel offers the microphone for the child's reply.
  * If playback fails, the panel can still show the written answer.
  */
-export async function askAndSpeak(delivery: DeliveryContext, question: string, signal: AbortSignal) {
-  const reply = await askLessonQuestion(delivery, question, signal);
+export async function askAndSpeak(
+  delivery: DeliveryContext, question: string, signal: AbortSignal,
+  conversation: { question: string; answer: string }[] = [], purpose: 'question' | 'quiet_reminder' = 'question',
+) {
+  const reply = await askLessonQuestion(delivery, question, signal, conversation, purpose);
   if (reply.speech && !signal.aborted) {
     try {
       const narrator = new LiveNarrator();

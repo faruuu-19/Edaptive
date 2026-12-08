@@ -37,12 +37,31 @@
     "answer_kind": {
       "description": "answer: explained from the lesson. meaning: a word's meaning from the card. repeat: said the part again. hint: a clue instead of the answer to the current question. dont_know: the question was not about the lesson. grown_up: the child was told to talk to a trusted grown-up.",
       "type": "string",
-      "enum": ["answer", "meaning", "repeat", "hint", "dont_know", "grown_up"]
+      "enum": [
+        "answer",
+        "meaning",
+        "repeat",
+        "hint",
+        "dont_know",
+        "grown_up"
+      ]
     },
     "answer_source": {
       "description": "card: words from the lesson cards. model: written by the local model and checked by code. fixed: a fixed sentence.",
       "type": "string",
-      "enum": ["card", "model", "fixed"]
+      "enum": [
+        "card",
+        "model",
+        "fixed"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "Controlled vocabulary term or title from the lesson card. Never a transcript."
+    },
+    "clarification_requested": {
+      "type": "boolean"
     }
   }
 }

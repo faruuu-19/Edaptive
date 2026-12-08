@@ -40,6 +40,14 @@ export async function streamAnswerSpeech(delivery: DeliveryContext, text: string
   return readSpeech(response, onFrame);
 }
 
+/** One fixed break line in the class voice (lesson_delivery/breaks). The server refuses any other words. */
+export async function streamBreakSpeech(studentId: string, line: { line: string; activity_id?: string; first?: boolean }, signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>) {
+  const response = await fetch(`/api/lesson_delivery/breaks/${studentId}/speak`, {
+    method: "POST", body: JSON.stringify(line), headers: { "Content-Type": "application/json" }, cache: "no-store", signal,
+  });
+  return readSpeech(response, onFrame);
+}
+
 async function readSpeech(response: Response, onFrame: (frame: SpeechFrame) => void | Promise<void>) {
   if (!response.ok || !response.body) {
     const error = await response.json().catch(() => null);

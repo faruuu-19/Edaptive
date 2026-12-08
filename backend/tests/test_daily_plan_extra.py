@@ -39,23 +39,22 @@ def plan(parent_client, child, db, monkeypatch):
     return row, routine, card
 
 
-def test_real_day_has_four_classes_and_separate_breaks_with_no_inactive_alarms(plan):
+def test_real_day_has_three_classes_and_separate_breaks_with_no_inactive_alarms(plan):
     row, _, _ = plan
     state = row.state
+    # No separate Physical class: movement is offered in the breaks between lessons.
     assert [s["subject"] for s in state["slots"]] == [
         "math",
         "break",
         "science",
         "break",
         "english",
-        "break",
-        "physical",
     ]
     for previous, following in zip(state["slots"], state["slots"][1:], strict=False):
         assert previous["end_ms"] == following["start_ms"]
     for slot in state["slots"]:
         assert slot["end_ms"] - slot["start_ms"] == (5 if slot["kind"] == "break" else 20) * 60000
-        if slot["subject"] in ["science", "english", "physical"]:
+        if slot["subject"] in ["science", "english"]:
             assert "job_id" not in slot and slot["status"] == "coming_soon"
     result = runtime.snapshot(row, now=state["slots"][-1]["end_ms"] + 1)
     assert all(s["class_phase"] == "coming_soon" for s in result["slots"] if s["kind"] == "unavailable")
@@ -235,3 +234,46 @@ def test_science_and_english_each_keep_their_own_learning_path(child, db, monkey
     # A Maths-only refresh keeps the other subjects' paths instead of dropping them.
     progress = curriculum.synchronize(db, routine.household_id, routine.student_id, 1, [])
     assert progress["subjects"]["english"]["next_required"]["concept_id"] == "english_g1_m1_l2_sounds"
+
+
+def _with_old_physical_class(state):
+    """A day saved before Physical class was removed: a break and a Physical slot after English."""
+    at = state["slots"][-1]["end_ms"]
+    state["slots"] += [
+        {
+            "id": "old-break",
+            "kind": "break",
+            "subject": "break",
+            "title": "Break",
+            "start_ms": at,
+            "end_ms": at + 5 * 60000,
+            "status": "planned",
+        },
+        {
+            "id": "old-physical",
+            "kind": "unavailable",
+            "subject": "physical",
+            "title": "Physical class",
+            "start_ms": at + 5 * 60000,
+            "end_ms": at + 25 * 60000,
+            "status": "coming_soon",
+        },
+    ]
+    return state
+
+
+def test_a_saved_day_loses_its_physical_class_and_the_break_before_it(plan, db):
+    row, routine, card = plan
+    row.state = _with_old_physical_class(copy.deepcopy(row.state))
+    db.flush()
+    routines.refresh_routine(db, routine, lambda: [card], force=True)
+    subjects = [s["subject"] for s in row.state["slots"]]
+    assert subjects == ["math", "break", "science", "break", "english"]
+
+
+def test_an_old_finished_day_never_shows_physical_class(plan):
+    row, _, _ = plan
+    old = copy.copy(row)
+    old.state = _with_old_physical_class(copy.deepcopy(row.state))
+    shown = runtime.snapshot(old, now=old.state["slots"][0]["start_ms"])
+    assert [s["subject"] for s in shown["slots"]] == ["math", "break", "science", "break", "english"]

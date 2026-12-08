@@ -67,3 +67,35 @@ test('every lesson step is labelled as a preview with a picture placeholder', ()
   assert.match(visual, /Picture coming later/);
   assert.match(visual, />Preview</);
 });
+
+test('words appear as the teacher speaks and earlier words stay', () => {
+  const { revealPlan, CHARS_PER_SECOND } = load('src/features/lesson-player/word-reveal.ts');
+  const lines = ['Watch the ball turn.', 'Earth spins like this.'];
+  // Nothing before the teacher starts; the first word as soon as she does.
+  assert.deepEqual(plain(revealPlan(lines, -1, 0, false)), { full: 0, partialWords: 0 });
+  assert.deepEqual(plain(revealPlan(lines, 0, 0, false)), { full: 0, partialWords: 1 });
+  // Paced by speaking speed: "Watch " is 6 characters, so after 7 characters' time two words show.
+  assert.equal(revealPlan(lines, 0, 7 / CHARS_PER_SECOND, false).partialWords, 2);
+  // Never more words than the sentence has.
+  assert.equal(revealPlan(lines, 0, 60, false).partialWords, 4);
+  // The next sentence keeps the whole first sentence on screen.
+  assert.deepEqual(plain(revealPlan(lines, 1, 0, false)), { full: 1, partialWords: 1 });
+  // Once spoken (or with no voice), everything shows.
+  assert.deepEqual(plain(revealPlan(lines, 1, 0, true)), { full: 2, partialWords: 0 });
+});
+
+test('a turn shows no text until the teacher starts saying it, then stays in full once heard', () => {
+  const { revealMode } = load('src/features/lesson-player/word-reveal.ts');
+  // New turn arrived but not spoken yet (sending, idle before Start, the short gap): nothing, no flash.
+  assert.equal(revealMode('sending', false), 'hidden');
+  assert.equal(revealMode('idle', false), 'hidden');
+  assert.equal(revealMode('loading', false), 'hidden');
+  // While the voice prepares, plays or is paused: word by word.
+  assert.equal(revealMode('preparing', true), 'live');
+  assert.equal(revealMode('speaking', true), 'live');
+  assert.equal(revealMode('paused', true), 'live');
+  // After it was heard (answering, sending the receipt, idle): the whole text stays.
+  assert.equal(revealMode('answering', true), 'full');
+  assert.equal(revealMode('sending', true), 'full');
+  assert.equal(revealMode('idle', true), 'full');
+});

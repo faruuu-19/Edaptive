@@ -5,7 +5,7 @@ import { createPcmTap, floatToPcm16, rms, PCM_SAMPLE_RATE, type PcmTap } from '@
 import { transcribeSpeech } from '@/lib/speech-api';
 
 import {
-  createEndpointer, initialSpeechState, reduceSpeech, statusForError,
+  createEndpointer, initialSpeechState, reduceSpeech, statusForError, LISTEN_LIMITS,
   type SpeechEvent, type SpeechState,
 } from './speech-state';
 
@@ -25,9 +25,11 @@ export class SpeechToText {
   private tap: PcmTap | null = null;
   private request: AbortController | null = null;
   private finishListening: (() => void) | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly deps: SpeechToTextDeps;
 
-  constructor(readonly studentId: string, deps: Partial<SpeechToTextDeps> = {}) {
+  constructor(readonly studentId: string, deps: Partial<SpeechToTextDeps> = {},
+    private readonly limits = LISTEN_LIMITS) {
     this.deps = { ...browserDeps, ...deps };
   }
 
@@ -45,7 +47,7 @@ export class SpeechToText {
   async listen(stream: MediaStream): Promise<string | null> {
     this.cancel();
     const attempt = ++this.attempt;
-    const endpointer = createEndpointer(PCM_SAMPLE_RATE);
+    const endpointer = createEndpointer(PCM_SAMPLE_RATE, this.limits);
     const finished = new Promise<void>(resolve => { this.finishListening = resolve; });
     this.dispatch({ type: 'listen' });
 
@@ -60,6 +62,8 @@ export class SpeechToText {
         return null;
       }
       this.tap = tap;
+      // A stalled audio device supplies no chunks; it must still offer the child a way forward.
+      if (this.finishListening) this.timer = setTimeout(() => this.stop(), this.limits.maxMs);
     } catch {
       if (attempt !== this.attempt) return null;
       this.dispatch({ type: 'failed', status: 'error' });
@@ -71,7 +75,7 @@ export class SpeechToText {
     this.closeTap();
     const pcm = floatToPcm16(concat(this.chunks));
     this.chunks = [];
-    if (pcm.length === 0) {
+    if (pcm.length === 0 || !endpointer.heardSpeech) {
       this.dispatch({ type: 'result', text: '' });
       return '';
     }
@@ -96,6 +100,8 @@ export class SpeechToText {
   /** Ends listening and sends what was heard. Does nothing once the words are being written down. */
   stop(): void {
     if (this.state.status !== 'listening') return;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
     this.finishListening?.();
     this.finishListening = null;
   }
@@ -103,6 +109,8 @@ export class SpeechToText {
   /** Drops everything: no request is sent, and any answer still on its way is ignored. */
   cancel(): void {
     this.attempt++;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
     this.closeTap();
     this.chunks = [];
     this.request?.abort();

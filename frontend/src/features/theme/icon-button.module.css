@@ -1,0 +1,52 @@
+/* Round icon buttons for the class screen. Colours come from the theme, so both looks work. */
+.button {
+  --accent: var(--primary, var(--tomato));
+  font: inherit;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--line, var(--ink));
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.label {
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) .disc { transform: translateY(-2px); background: var(--paper-2); }
+.button:active:not(:disabled) .disc { transform: translateY(1px); }
+.button:disabled { cursor: default; opacity: .45; }
+.button:focus-visible { outline: none; }
+.button:focus-visible .disc { outline: 3px solid var(--mustard); outline-offset: 2px; }
+
+.primary .disc { width: 60px; height: 60px; border-color: var(--accent); background: var(--accent); color: #ffffff; }
+.primary:hover:not(:disabled) .disc { background: var(--accent); }
+.primary .label { color: var(--ink); }
+
+/* A switch that is on (the microphone): filled, with a soft ring so it is clear it is listening. */
+.on .disc { border-color: var(--accent); background: var(--accent); color: #ffffff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.on:hover:not(:disabled) .disc { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .disc { transition: none; }
+}

@@ -20,7 +20,7 @@ To build another UI, use `useSpeechToText(studentId, micStream)`. It returns `st
 
 1. `listen()` opens a 16 kHz tap on the microphone (`createPcmTap` from device-input) and keeps the chunks in memory.
 2. Listening ends on `stop()`, after about 1.5 s of quiet following speech, or at 20 s.
-3. The audio is sent once as PCM16 to `POST /speech-api/transcribe/{student_id}` (same origin). That route forwards it with the session cookie to `127.0.0.1:8767`, which checks the parent's microphone consent with the backend before reading the audio.
+3. The audio is sent once as PCM16 to `POST /speech-api/transcribe/{student_id}` (same origin). That route forwards it with the session cookie to `127.0.0.1:8768`, which checks the parent's microphone consent with the backend before reading the audio.
 4. The chunks are dropped, and the words are returned.
 
 Listening is cancelled on unmount, when the microphone stops being active, and when `cancel()` is called. An answer that arrives after a cancel or a newer attempt is ignored.

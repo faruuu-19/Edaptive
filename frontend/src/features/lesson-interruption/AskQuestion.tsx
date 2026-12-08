@@ -1,106 +1,103 @@
 "use client";
 
-import { useEffect, useId, useRef } from 'react';
-
+import { useEffect, useRef, useState } from 'react';
 import { statusMessage, useDeviceInput } from '@/features/device-input';
-import { SpeechAnswer } from '@/features/speech-input';
-
-import { HandIcon } from './icons';
+import { IconButton } from '@/features/theme';
+import { replyIntent } from './interruption-state';
 import type { QuestionAnswerer } from './interruption';
 import { interruptionMessage } from './interruption-state';
-import styles from './lesson-interruption.module.css';
 import { canAsk, useInterruption, type LessonSlot } from './useInterruption';
+import { ConversationListener } from './ConversationListener';
+import styles from './lesson-interruption.module.css';
 
-type Props = { studentId: string; lesson: LessonSlot; answer?: QuestionAnswerer };
+type Props = {
+  studentId: string; lesson: LessonSlot; answer?: QuestionAnswerer;
+  notice?: (signal: AbortSignal) => Promise<{ playback?: Promise<void> }>;
+};
 
-const QUIET_MIC = new Set(['idle', 'checking_consent', 'active']);
-
-/**
- * "I have a question": pauses the teacher, takes the question by voice or typing, shows an answer
- * only if the answerer gave one, asks "Did you get it now?" and lets the child reply or ask another,
- * then carries on or replays the part. The microphone is open only during that conversation.
- */
-export function AskQuestion({ studentId, lesson, answer }: Props) {
+export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
   const { interruption, ...state } = useInterruption(lesson, answer);
   const mic = useDeviceInput('microphone', studentId);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  const { status } = state;
-  const shown = status === 'asking' || status === 'answering' || status === 'answered' || status === 'closing';
-
-  // Close the microphone as soon as the question is finished, cancelled or failed to open.
-  // A conversation: the microphone stays open while the child asks, waits for the answer and replies to
-  // "Did you get it now?". It still only listens when the child presses it, and closes after that.
-  const { stop: stopMic, status: micStatus } = mic;
-  const replying = status === 'answered' && state.checking;
-  const talking = status === 'pausing' || status === 'asking' || status === 'answering' || replying;
+  const [text, setText] = useState('');
+  const quiet = useRef<AbortController | null>(null);
+  const shown = state.status !== 'idle' && state.status !== 'closing';
+  const waiting = state.status === 'asking' || state.status === 'answered';
+  const micOn = ['checking_consent', 'requesting', 'active'].includes(mic.status);
+  const { stop } = mic;
   useEffect(() => {
-    if (!talking && micStatus !== 'idle') stopMic();
-  }, [talking, micStatus, stopMic]);
+    if (state.status === 'idle' || lesson.leaving) {
+      stop();
+      quiet.current?.abort();
+    }
+  }, [state.status, lesson.leaving, stop]);
+  useEffect(() => () => quiet.current?.abort(), []);
 
-  useEffect(() => {
-    const node = dialog.current;
-    if (!node) return;
-    if (shown && !node.open) node.showModal();
-    if (!shown && node.open) { node.close(); button.current?.focus(); }
-  }, [shown]);
+  async function mute() {
+    quiet.current?.abort();
+    stop();
+    await interruption.close('resume');
+  }
+  async function toggleMic() {
+    if (micOn) { await mute(); return; }
+    await interruption.open();
+    if (interruption.getState().status === 'asking' || interruption.getState().status === 'answered') mic.start();
+  }
+  async function submit(said: string) {
+    quiet.current?.abort();
+    if (state.status === 'answered') {
+      if (replyIntent(said) === 'yes') { await mute(); return; }
+      if (replyIntent(said) === 'no') {
+        interruption.again(true);
+        await interruption.submit('Please explain that another way.');
+        return;
+      }
+      interruption.again();
+    }
+    await interruption.submit(said);
+  }
+  async function remind() {
+    quiet.current?.abort();
+    const controller = new AbortController();
+    quiet.current = controller;
+    if (notice) {
+      try {
+        const reply = await notice(controller.signal);
+        await reply.playback;
+      } catch { /* The written reminder is still available. */ }
+    }
+  }
 
-  const ask = () => {
-    void interruption.open();
-    mic.start();
-  };
-  const send = (question: string) => { void interruption.submit(question); };
-  const cancel = () => { mic.stop(); void interruption.cancel(); };
-  const close = (how: 'resume' | 'replay') => { mic.stop(); void interruption.close(how); };
-  const again = () => { interruption.again(); mic.start(); };
-  const reply = (text: string) => { void interruption.reply(text); };
-  const micNote = (status === 'asking' || replying) && !QUIET_MIC.has(micStatus)
-    ? `${statusMessage('microphone', micStatus).title}. You can type instead.` : '';
-
-  return <div className={styles.ask}>
-    <button ref={button} className="btn" disabled={!canAsk(lesson)} onClick={ask}>
-      <HandIcon />I have a question
-    </button>
-    {status === 'idle' && state.pauseFailed && <p className="notice" role="status">{interruptionMessage(state)}</p>}
-    <dialog ref={dialog} className={styles.panel} aria-labelledby={titleId}
-      onCancel={event => { event.preventDefault(); cancel(); }} onClose={cancel}>
-      {shown && <div className="stack">
-        <h2 id={titleId}>{status === 'asking' ? 'What is your question?' : 'Your question'}</h2>
-        <p role="status" aria-live="polite">{interruptionMessage(state)}</p>
-        {status === 'asking' && <>
-          {micNote && <p className="muted">{micNote}</p>}
-          <SpeechAnswer studentId={studentId} micStream={mic.status === 'active' ? mic.stream : null}
-            onSubmit={send} label="Your question" submitLabel="Ask" />
-          <div className={styles.actions}>
-            <button className="btn" onClick={cancel}>Never mind</button>
-          </div>
-        </>}
-        {status !== 'asking' && state.question && <p className={styles.asked}>You asked: {state.question}</p>}
-        {state.answer && status !== 'asking' && <p className={styles.answer}>{state.answer}</p>}
-        {status === 'answering' && <div className={styles.actions}>
-          <button className="btn" onClick={cancel}>Never mind</button>
-        </div>}
-        {replying && <>
-          {micNote && <p className="muted">{micNote}</p>}
-          <SpeechAnswer studentId={studentId} micStream={mic.status === 'active' ? mic.stream : null}
-            onSubmit={reply} label="Your reply" submitLabel="Reply" />
-        </>}
-        {replying && <div className={styles.actions}>
-          <button className="btn btn-primary" autoFocus onClick={() => close('resume')}>Yes, I got it</button>
-          <button className="btn" onClick={() => interruption.again(true)}>Not yet</button>
-          <button className="btn" onClick={() => close('replay')}>Hear this part again</button>
-        </div>}
-        {!replying && (status === 'answered' || status === 'closing') && <div className={styles.actions}>
-          <button className="btn btn-primary" autoFocus disabled={status === 'closing'} onClick={() => close('resume')}>Keep going</button>
-          {state.answer && <button className="btn" disabled={status === 'closing'} onClick={again}>Ask another question</button>}
-          <button className="btn" disabled={status === 'closing'} onClick={() => close('replay')}>Hear this part again</button>
-        </div>}
-        {state.history.length > 1 && <div>
-          <p className="muted">Your questions in this lesson</p>
-          <ul className={styles.history}>{state.history.map((q, i) => <li key={i}>{q}</li>)}</ul>
-        </div>}
+  // Rendered inside the lesson's control row: the microphone switch and "Ask" sit with the other icons,
+  // and the conversation opens in a bubble just above the row.
+  const micProblem = mic.status !== 'idle' && mic.status !== 'active' && mic.status !== 'checking_consent' && mic.status !== 'requesting';
+  return <div className={styles.ask} role="group" aria-label="Talk to your teacher">
+    <IconButton icon={micOn ? 'mic' : 'micOff'} label={micOn ? 'Mic on' : 'Mic off'} on={micOn}
+      disabled={!micOn && !canAsk(lesson)} onClick={() => void toggleMic()} />
+    {!shown && <IconButton icon="ask" label="Ask" disabled={!canAsk(lesson)} onClick={() => void interruption.open()} />}
+    {(shown || micProblem || state.pauseFailed) && <div className={styles.bubble}>
+      {micProblem && <p className={styles.hint} role="status">{statusMessage('microphone', mic.status).title}. You can type your question.</p>}
+      {state.pauseFailed && <p className={styles.hint} role="status">The teacher could not stop. Try again.</p>}
+      {shown && <div className={`stack ${styles.panel}`}>
+        <div className={styles.panelHead}>
+          <p role="status">{interruptionMessage(state)}</p>
+          <IconButton icon="close" label="Back to the lesson" bare onClick={() => void mute()} />
+        </div>
+        {state.answer && <p className={styles.answer}>{state.answer}</p>}
+        {waiting && mic.status === 'active' && mic.stream &&
+          <ConversationListener key={state.status + state.question} studentId={studentId} stream={mic.stream}
+            onSpeech={submit} onQuiet={remind} />}
+        {waiting && <form className={styles.typeRow} onSubmit={event => {
+          event.preventDefault();
+          if (text.trim()) { const said = text.trim(); setText(''); void submit(said); }
+        }}>
+          <input className="input" value={text} maxLength={500} autoComplete="off" aria-label="Say something or type here"
+            placeholder="Say something or type here" onChange={event => setText(event.target.value)} />
+          <IconButton type="submit" icon="send" label="Send" bare disabled={!text.trim()} />
+        </form>}
+        <div className={styles.actions}>
+          <IconButton icon="again" label="Hear again" onClick={() => { stop(); quiet.current?.abort(); void interruption.close('replay'); }} />
+        </div>
       </div>}
-    </dialog>
+    </div>}
   </div>;
 }

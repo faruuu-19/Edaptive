@@ -12,7 +12,15 @@ from app.core.household import get_active_profile
 
 from .curriculum import synchronize
 from .models import LearningProgress, SchoolRoutine, Timetable
-from .runtime import can_rejoin, close_day_if_over, settle_attendance, settle_due, shift, voice_request
+from .runtime import (
+    can_rejoin,
+    close_day_if_over,
+    drop_physical,
+    settle_attendance,
+    settle_due,
+    shift,
+    voice_request,
+)
 
 SCHOOL_ZONE = ZoneInfo("Asia/Karachi")
 BREAK_MINUTES = 5
@@ -50,6 +58,8 @@ def routine_snapshot(routine):
 
 SUBJECT_TITLES = {"math": "Maths", "science": "Science", "english": "English"}
 OTHER_SUBJECTS = ("science", "english")
+# The order of the day's classes, each after a short break.
+DAY_ORDER = ("science", "english", "math")
 
 
 def subject_of(card):
@@ -160,7 +170,7 @@ def append_coming_soon(state):
             slot["timing"] = {"minutes": 20, "buffer_seconds": 180, "basis": "provisional", "estimated": True}
             shift(state, index + 1, delta)
     at = slots[-1]["end_ms"]
-    for subject, title in [("science", "Science"), ("english", "English"), ("physical", "Physical class")]:
+    for subject, title in [("science", "Science"), ("english", "English")]:
         at = add_break(slots, at)
         slots.append(
             {
@@ -179,36 +189,26 @@ def append_coming_soon(state):
 
 
 def make_timetable(db, routine, cards, start, required=None, others=None):
-    """Maths first, then Science and English, each after a short break, then Physical class."""
+    """Classes in DAY_ORDER (Science, English, Maths), each after a short break for movement."""
     allow_drafts = os.environ.get("EDAPTIVE_ALLOW_DRAFT_LESSONS") == "1"
     lead = sum(c.get("recommended_prepare_minutes", 15) for c in cards) or 15
     at = start.timestamp() * 1000
     slots = []
-    for i, card in enumerate(cards or [None]):
-        if i:
-            at = add_break(slots, at)
-        slot = math_slot(card, at, lead, required)
-        slots.append(slot)
-        at = slot["end_ms"]
-    for subject in OTHER_SUBJECTS:
+    for subject in DAY_ORDER:
+        if subject == "math":
+            for card in cards or [None]:
+                if slots:
+                    at = add_break(slots, at)
+                slot = math_slot(card, at, lead, required)
+                slots.append(slot)
+                at = slot["end_ms"]
+            continue
         card = (others or {}).get(subject)
-        at = add_break(slots, at)
+        if slots:
+            at = add_break(slots, at)
         slot = lesson_slot(subject, card, at, card.get("recommended_prepare_minutes", 15) if card else lead)
         slots.append(slot)
         at = slot["end_ms"]
-    at = add_break(slots, at)
-    slots.append(
-        {
-            "id": str(uuid.uuid4()),
-            "kind": "unavailable",
-            "subject": "physical",
-            "title": "Physical class",
-            "start_ms": at,
-            "end_ms": at + 20 * 60000,
-            "status": "coming_soon",
-            "timing": {"minutes": 20, "buffer_seconds": 180, "basis": "provisional", "estimated": True},
-        }
-    )
     state = {
         "slots": slots,
         "break_minutes": BREAK_MINUTES,
@@ -241,6 +241,7 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         settle_due(db, active, now.timestamp() * 1000)
         state = copy.deepcopy(active.state)
         append_coming_soon(state)
+        drop_physical(state)
         started = any(
             s["status"] == "started" or can_rejoin(s, now.timestamp() * 1000) for s in state["slots"]
         )

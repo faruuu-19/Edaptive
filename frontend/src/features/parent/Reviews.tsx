@@ -44,7 +44,7 @@ export function Reviews({ studentId, name }: { studentId: string; name: string }
         {item.review.allowed_outcomes.map(outcome => <button key={outcome} className="btn" disabled={busy} onClick={() => void choose(item, outcome)}>{words(outcome)}</button>)}
       </div>
     </div>)}
-    <p className={styles.small}>Nothing your child said or wrote is saved. Only your choice is passed to the lesson.</p>
+    <p className={styles.small}>Only your choice is saved.</p>
     {error && <p className="error" role="alert">{error}</p>}
   </section>;
 }

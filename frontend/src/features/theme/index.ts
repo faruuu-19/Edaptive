@@ -7,3 +7,4 @@ export { SubjectBadge } from "./SubjectBadge";
 export { LookSwitch } from "./LookSwitch";
 export { LOOK_BOOTSTRAP } from "./look";
 export { Icon, type IconName } from "./icons";
+export { IconButton } from "./IconButton";

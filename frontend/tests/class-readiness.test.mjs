@@ -115,6 +115,7 @@ test('a subject page says when that subject\'s class is already finished today',
 test('on the child\'s own device a grown-up can check the answer, and the PIN box only opens when asked', () => {
   const calls = [];
   const { GrownUpCheck } = load('src/features/lesson-player/GrownUpCheck.tsx', {
+    '@/features/auth': { useAuthStatus: () => ({ status: { parent_pin_required: true } }) },
     '@/lib/api': { ApiError: class extends Error {} },
     '@/lib/lesson-delivery-api': { openGrownUpCheck: (...a) => calls.push(a), recordGrownUpReview: (...a) => calls.push(a) },
     './lesson-player.module.css': {},

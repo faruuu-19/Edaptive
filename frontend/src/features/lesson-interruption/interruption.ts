@@ -15,9 +15,11 @@ export type LessonControls = {
   resume(): Promise<void>;
   /** Plays the current part again from the start. */
   replay(): void;
+  release?(): void;
 };
 
-export type AnswerContext = { partId: string; partKind: string; lessonTitle: string };
+export type ConversationTurn = { question: string; answer: string };
+export type AnswerContext = { partId: string; partKind: string; lessonTitle: string; conversation?: ConversationTurn[] };
 
 /**
  * Plug point for Track A's Socratic engine (proposal). It must only return text that has passed
@@ -42,6 +44,7 @@ export class Interruption {
   private attempt = 0;
   private request: AbortController | null = null;
   private pausing: Promise<void> | null = null;
+  private conversation: ConversationTurn[] = [];
 
   constructor(private options: InterruptionOptions) {}
 
@@ -60,6 +63,7 @@ export class Interruption {
   /** Holds the lesson, then waits for the question. A second press while open does nothing. */
   async open(): Promise<void> {
     if (this.state.status !== 'idle') return;
+    this.conversation = [];
     const attempt = ++this.attempt;
     const { controls } = this.options;
     this.dispatch({ type: 'open', wasPlaying: controls.isPlaying() });
@@ -90,10 +94,14 @@ export class Interruption {
       timer = setTimeout(() => { request.abort(); reject(new Error('timed out')); }, timeoutMs);
     });
     try {
-      const reply = await Promise.race([Promise.resolve().then(() => answer(this.state.question, context, request.signal)), timedOut]);
+      const asked = this.state.question;
+      const reply = await Promise.race([Promise.resolve().then(() => answer(
+        asked, { ...context, conversation: this.conversation.slice(-3) }, request.signal,
+      )), timedOut]);
       if (attempt !== this.attempt) return;
       clearTimeout(timer);
       const text = typeof reply?.text === 'string' ? reply.text : '';
+      if (text.trim()) this.conversation = [...this.conversation, { question: asked, answer: text }].slice(-3);
       if (text.trim() && reply.playback) {
         this.dispatch({ type: 'speaking', text });
         await reply.playback.catch(() => undefined);
@@ -142,6 +150,7 @@ export class Interruption {
     this.request?.abort();
     this.request = null;
     this.pausing = null;
+    this.conversation = [];
     this.state = initialInterruptionState;
     this.listeners.forEach(l => l(this.state));
   }
@@ -159,6 +168,7 @@ export class Interruption {
     try {
       if (this.state.after === 'resume') await this.options.controls.resume();
       else if (this.state.after === 'replay') this.options.controls.replay();
+      else this.options.controls.release?.();
     } catch {
       // The lesson player keeps its own Play button, so the child can still carry on.
     }

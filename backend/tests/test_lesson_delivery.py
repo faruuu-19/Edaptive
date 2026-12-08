@@ -305,6 +305,40 @@ def test_evaluations_use_parent_access_and_only_closed_lessons(
     assert evaluation["slot_id"] == slot["id"] and evaluation["attendance"] == "completed"
     assert evaluation["report"] == {"home_practice": ["Compare two shapes at home."]}
     assert "state" not in evaluation and "student_ref" not in evaluation
+    assert evaluation["attention"] is None  # attention was not measured in this lesson
+
+    def attention_event(minute, attentive, inattentive, slot_id=slot["id"]):
+        return {
+            "event_id": str(uuid.uuid4()),
+            "event_type": "attention.sampled",
+            "event_version": 1,
+            "occurred_at": f"2026-12-08T09:{minute:02d}:00+00:00",
+            "source": "attention",
+            "session_id": None,
+            "student_id": child["id"],
+            "payload": {
+                "timetable_id": result["id"],
+                "slot_id": slot_id,
+                "mode": "simple",
+                "window_s": 60,
+                "engagement": attentive / 60,
+                "face_present": 1,
+                "attentive_s": attentive,
+                "inattentive_s": inattentive,
+                "unknown_s": 0,
+                "look_aways": 1,
+            },
+        }
+
+    other_slot = str(uuid.uuid4())
+    events = [attention_event(1, 50, 10), attention_event(2, 45, 15), attention_event(3, 5, 55, other_slot)]
+    for event in events:
+        assert student_client.post("/api/events", json=event).status_code in (200, 201)
+    (evaluation,) = parent_client.get(endpoint).json()["evaluations"]
+    attention = evaluation["attention"]
+    assert attention["verdict"] == "attentive_most"
+    assert [p["minute"] for p in attention["points"]] == [1.0, 2.0]  # the other slot's sample is not mixed in
+    assert attention["attentive_s"] == 95 and attention["inattentive_s"] == 25
 
 
 def test_starting_a_class_waits_long_enough_for_a_released_voice_to_reload(
@@ -1249,15 +1283,13 @@ def test_the_day_holds_maths_science_and_english_lessons_in_order(parent_client,
         "science",
         "break",
         "english",
-        "break",
-        "physical",
     ]
     assert [s.get("concept_id") for s in slots if s["kind"] == "lesson"] == [
         CID,
         SCIENCE["id"],
         ENGLISH["id"],
     ]
-    assert slots[-1]["kind"] == "unavailable", "Physical class is still coming soon"
+    assert not any(s["subject"] == "physical" for s in slots), "movement now happens in the breaks"
     subjects = parent_client.get("/api/lesson_delivery/catalog/" + child["id"]).json()["subjects"]
     assert {s["id"]: s["status"] for s in subjects} == {
         "math": "available",
@@ -1629,3 +1661,80 @@ def test_teacher_speaks_only_the_answer_she_gave(parent_client, student_client, 
     monkeypatch.setattr(router.time, "time", lambda: 10**12)
     assert student_client.post(speak, json=ok).status_code == 403
     assert len(sent) == 1
+
+
+def test_quiet_reminder_is_spoken_without_logging_or_changing_the_lesson(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result = create_plan(parent_client, child)
+    _, slot = prepared(db, result)
+    monkeypatch.setattr(runtime.time, "time", lambda: slot["start_ms"] / 1000 + 1)
+    action(student_client, result, slot, "start")
+    get_turn(student_client, result, slot)
+    before = copy.deepcopy(db.get(Timetable, uuid.UUID(result["id"])).state)
+    monkeypatch.setattr(
+        router, "voice_request", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("no model"))
+    )
+    response = student_client.post(
+        f"/api/lesson_delivery/{result['id']}/question",
+        json={"slot_id": slot["id"], "question": "quiet", "purpose": "quiet_reminder"},
+    )
+    assert response.status_code == 200, response.text
+    assert "Take your time" in response.json()["text"]
+    assert response.json()["check"] is False and response.json()["speech"]
+    assert questions_asked(db, child) == []
+    assert db.get(Timetable, uuid.UUID(result["id"])).state == before
+
+
+def test_followup_context_is_ephemeral_and_parent_participation_contains_only_topics(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result = create_plan(parent_client, child)
+    _, slot = prepared(db, result)
+    monkeypatch.setattr(runtime.time, "time", lambda: slot["start_ms"] / 1000 + 1)
+    action(student_client, result, slot, "start")
+    get_turn(student_client, result, slot)
+    context = [{"question": "How do I count ones?", "answer": "Count one cube at a time."}]
+
+    def answered(path, payload, timeout):
+        assert payload["conversation"] == context
+        return {"kind": "answer", "text": "Count each cube once.", "source": "card", "topic": "extra ones"}
+
+    monkeypatch.setattr(router, "voice_request", answered)
+    endpoint = f"/api/lesson_delivery/{result['id']}/question"
+    body = {"slot_id": slot["id"], "question": "Explain that another way", "conversation": context}
+    assert student_client.post(endpoint, json=body).status_code == 200
+    assert student_client.post(endpoint, json={**body, "conversation": context * 4}).status_code == 422
+    url = f"/api/lesson_delivery/participation/{child['id']}"
+    assert student_client.get(url).status_code == 403
+    response = parent_client.get(url)
+    assert response.status_code == 200, response.text
+    summary = response.json()
+    assert summary["questions"] == 1 and summary["lessons"] == 1
+    assert summary["topics"][0]["topic"] == "extra ones"
+    assert summary["topics"][0]["clarifications"] == 1
+    assert summary["topics"][0]["answered"] == 1
+    assert "Explain that" not in json.dumps(summary)
+    assert "How do I" not in json.dumps([e.payload for e in questions_asked(db, child)])
+
+
+def test_a_request_for_thinking_time_is_not_logged_as_a_question(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result = create_plan(parent_client, child)
+    _, slot = prepared(db, result)
+    monkeypatch.setattr(runtime.time, "time", lambda: slot["start_ms"] / 1000 + 1)
+    action(student_client, result, slot, "start")
+    get_turn(student_client, result, slot)
+    monkeypatch.setattr(
+        router,
+        "voice_request",
+        lambda *a, **kw: {"kind": "conversation", "text": "Take your time.", "source": "fixed"},
+    )
+    response = student_client.post(
+        f"/api/lesson_delivery/{result['id']}/question",
+        json={"slot_id": slot["id"], "question": "I'm thinking"},
+    )
+    assert response.status_code == 200 and response.json()["check"] is False
+    assert response.json()["text"] == "Take your time."
+    assert questions_asked(db, child) == []

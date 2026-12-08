@@ -14,7 +14,11 @@ def test_pin_hash_round_trip():
 
 
 def test_fresh_install_needs_setup(db_client):
-    assert db_client.get("/api/auth/status").json() == {"setup_complete": False, "actor": None}
+    assert db_client.get("/api/auth/status").json() == {
+        "setup_complete": False,
+        "actor": None,
+        "parent_pin_required": True,
+    }
     assert db_client.post("/api/auth/parent", json={"pin": "1234"}).status_code == 409
 
 

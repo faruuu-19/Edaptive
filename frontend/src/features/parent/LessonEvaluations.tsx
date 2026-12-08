@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getLessonEvaluations, type LessonEvaluation, type LessonFindings, type LessonHeadline } from '@/lib/parent-api';
+import { AttentionGraph } from './AttentionGraph';
 import styles from './parent.module.css';
 
 const subjects = { math: 'Maths', science: 'Science', english: 'English' };
@@ -12,26 +13,25 @@ const headlines: Record<LessonHeadline, string> = {
   not_enough: 'Not enough answers yet',
 };
 const dateFormat = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeZone: 'UTC' });
+/** Today's school date in Pakistan time, in the same YYYY-MM-DD form as `school_date`. */
+const todayInPakistan = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
 
-/** A short report: how it went, the mistakes we saw, and one thing to try at home. */
+/** The first sentence only: parents asked for one-liners, not paragraphs. */
+const firstSentence = (text: string) => (text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text).trim();
+
+/** A short report: one line on how it went, up to two mistakes, and one thing to try at home. */
 function Findings({ report }: { report: LessonFindings }) {
   return <div className="stack">
     <p className={styles.result}>
       <span className={`${styles.headline} ${styles[report.headline]}`}>{headlines[report.headline]}</span>
-      {' '}{report.summary}
+      {' '}{firstSentence(report.summary)}
     </p>
-    {report.mistakes.length > 0 && <div className="stack">
-      <strong>Mistakes we noticed</strong>
-      <ul className={styles.findingList}>
-        {report.mistakes.map(item => <li key={item.text}>
-          {item.text} <small className="muted">({item.times} {item.times === 1 ? 'time' : 'times'})</small>
-        </li>)}
-      </ul>
-    </div>}
-    {report.next_step && <div className={`notice stack ${styles.homePractice}`}>
-      <strong>Try at home</strong>
-      <p className={styles.result}>{report.next_step}</p>
-    </div>}
+    {report.mistakes.length > 0 && <ul className={styles.findingList}>
+      {report.mistakes.slice(0, 2).map(item => <li key={item.text}>
+        {firstSentence(item.text)}{item.times > 1 && <small className="muted"> ×{item.times}</small>}
+      </li>)}
+    </ul>}
+    {report.next_step && <p className={styles.result}><strong>Try at home:</strong> {firstSentence(report.next_step)}</p>}
   </div>;
 }
 
@@ -42,6 +42,7 @@ export function LessonEvaluations({ studentId }: { studentId: string }) {
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,36 +65,48 @@ export function LessonEvaluations({ studentId }: { studentId: string }) {
     setError(false);
     setBusy(true);
     setPage(0);
+    setShowAll(false);
     setRefresh(value => value + 1);
   }
 
+  const todayDate = todayInPakistan();
+  const today = items.filter(item => item.school_date === todayDate);
+  const older = items.filter(item => item.school_date !== todayDate);
+  const shown = showAll ? [...today, ...older] : today;
+
   return <section className="card stack" aria-labelledby="evaluations-title">
     <div className="row spread">
-      <h2 id="evaluations-title">Evaluations</h2>
+      <h3 id="evaluations-title">{showAll ? 'All lessons' : 'Today'}</h3>
       <button className="btn" disabled={busy} onClick={update}>Refresh</button>
     </div>
-    {busy && <p role="status">Loading lesson evaluations…</p>}
-    {error && <p className="error" role="alert">Lesson evaluations are unavailable. Try refreshing.</p>}
+    {busy && <p role="status">Loading…</p>}
+    {error && <p className="error" role="alert">Unavailable. Try refreshing.</p>}
     {!busy && !error && items.length === 0 &&
-      <p role="status">{nextPage === null ? 'No lesson evaluations yet.' : 'No evaluations in these recent lessons.'}</p>}
-    {items.map((lesson, index) => <details key={lesson.slot_id} className={styles.evaluation} open={index === 0 ? true : undefined}>
+      <p role="status">No evaluations yet.</p>}
+    {!busy && !error && items.length > 0 && today.length === 0 && !showAll && <p className="muted" role="status">None today yet.</p>}
+    {shown.map((lesson, index) => <details key={lesson.slot_id} className={styles.evaluation} open={index === 0 ? true : undefined}>
       <summary>
         <strong>{lesson.title}</strong>
         <span className="muted">
           {subjects[lesson.subject]}
-          {lesson.school_date && ` · ${dateFormat.format(new Date(lesson.school_date))}`}
-          {lesson.attendance === 'unfinished' && ' · Lesson unfinished'}
-        </span>
+          {lesson.school_date && ` · ${lesson.school_date === todayDate ? 'Today' : dateFormat.format(new Date(lesson.school_date))}`}
+          {lesson.attendance === 'unfinished' && ' · Unfinished'}
+                  </span>
       </summary>
-      {lesson.report ? <div className="stack">
-        <Findings report={lesson.report} />
-        {lesson.report.revisions.map((revision, revisionIndex) => <details key={revisionIndex}>
-          <summary>Review of {revision.title}</summary>
-          <Findings report={revision} />
-        </details>)}
-      </div> : <p className="muted">The evaluation for this saved lesson is unavailable.</p>}
+      <div className="stack">
+        {lesson.report ? <>
+          <Findings report={lesson.report} />
+          {lesson.report.revisions.map((revision, revisionIndex) => <details key={revisionIndex}>
+            <summary>Review of {revision.title}</summary>
+            <Findings report={revision} />
+          </details>)}
+        </> : <p className="muted">No report for this lesson.</p>}
+        <AttentionGraph attention={lesson.attention} />
+      </div>
     </details>)}
-    {nextPage !== null && <button className="btn" disabled={busy} onClick={() => {
+    {!showAll && (older.length > 0 || nextPage !== null) && !busy &&
+      <button className="btn" onClick={() => setShowAll(true)}>Show more{older.length ? ` (${older.length})` : ''}</button>}
+    {showAll && nextPage !== null && <button className="btn" disabled={busy} onClick={() => {
       setError(false);
       setBusy(true);
       setPage(nextPage);

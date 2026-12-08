@@ -200,7 +200,7 @@ test('an answer from the answerer is shown, with the lesson context', async () =
   const q = make(p, { answer: async (question, context, signal) => { asked.push({ question, context, aborted: signal.aborted }); return { text: ' Ten ones. ' }; } });
   await q.open();
   await q.submit('  What is a ten? ');
-  assert.deepEqual(asked, [{ question: 'What is a ten?', context: CONTEXT, aborted: false }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(asked)), [{ question: 'What is a ten?', context: { ...CONTEXT, conversation: [] }, aborted: false }]);
   assert.deepEqual([q.getState().status, q.getState().answer], ['answered', 'Ten ones.']);
 });
 
@@ -353,7 +353,7 @@ test('a reply is read as yes, no or another question', () => {
     assert.equal(state.replyIntent(yes), 'yes', yes);
   for (const no of ['no', 'No.', 'nope', 'not really', 'not yet', "I don't get it", 'I do not understand', 'still confused'])
     assert.equal(state.replyIntent(no), 'no', no);
-  for (const other of ['yes but why ten?', 'what is a one?', 'why do we count tens', '', '   '])
+  for (const other of ['yes but why ten?', 'yes but why ten', 'no how do I count ones', 'what is a one?', 'why do we count tens', '', '   '])
     assert.equal(state.replyIntent(other), 'other', other);
 });
 
@@ -399,4 +399,33 @@ test('anything else is answered as another question', async () => {
   assert.deepEqual(asked, ['What is a ten?', 'but why ten?']);
   assert.equal(q.getState().status, 'answered');
   assert.deepEqual(p.calls, ['pause']);
+});
+
+test('follow-ups receive only the last three in-memory turns and a new conversation starts empty', async () => {
+  const seen = [];
+  const q = make(player(), { answer: async (question, context) => {
+    seen.push(JSON.parse(JSON.stringify(context.conversation)));
+    return { text: `Explanation for ${question}` };
+  } });
+  await q.open();
+  for (let i = 0; i < 5; i++) {
+    if (i) q.again();
+    await q.submit(`question ${i}`);
+  }
+  assert.equal(seen[0].length, 0);
+  assert.equal(seen[4].length, 3);
+  assert.equal(seen[4][0].question, 'question 1');
+  await q.close('resume');
+  await q.open();
+  await q.submit('new question');
+  assert.equal(seen[5].length, 0);
+});
+
+test('closing while waiting for an assessment answer releases the hold without starting narration', async () => {
+  const p = player({ playing: false });
+  p.controls.release = () => p.calls.push('release');
+  const q = make(p);
+  await q.open();
+  await q.close('resume');
+  assert.deepEqual(p.calls, ['pause', 'release']);
 });

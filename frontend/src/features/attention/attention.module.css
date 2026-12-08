@@ -1,11 +1,11 @@
 /* Parent choice */
-.choice { display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed var(--rule); padding-top: 16px; }
+.choice { display: flex; flex-direction: column; gap: 10px; }
 .choiceStatus { font-size: .9rem; font-weight: 700; }
-.options { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
+.options { display: grid; gap: 4px; border: 0; margin: 0; padding: 0; }
 .options:disabled { opacity: .6; }
 .legend { font-weight: 700; margin-bottom: 4px; padding: 0; }
-.option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--rule); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
-.option:has(input:checked) { border-color: var(--ink); }
+.option { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: .95rem; cursor: pointer; }
+.option:has(input:checked) strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .option input { margin-top: 4px; accent-color: var(--ink); }
 
 /* Device-check preview */
@@ -45,3 +45,5 @@
   transition: left .25s ease, top .25s ease;
 }
 .stop { position: absolute; right: 16px; bottom: 16px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

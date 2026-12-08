@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { BreakTime, breakWindow } from '@/features/break-activities';
 import { useAuthStatus } from '@/features/auth';
+import { SelfView, useDeviceInput } from '@/features/device-input';
+import { useAttention } from '@/features/attention';
 import { getProfile, listProfiles, type Profile } from '@/lib/api';
 import { deliveryAction, getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine, type MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { applyTimetable, useSchoolDay } from './school-day';
@@ -62,16 +65,31 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {}, sub
   const subjectLesson = subject ? subjectSlot(schedule, subject) : undefined;
   const slot = subject ? (subjectLesson?.kind === 'lesson' ? subjectLesson : undefined) : current;
   const timetableId = schedule?.id; const currentSlotId = slot?.id; const isStarted = slot?.class_phase === 'started';
+  // The camera belongs to the class itself: it opens by itself once class has started (if a parent
+  // allowed it in the parent area) and closes when the child leaves. The child has no camera switch.
+  const inClass = status?.actor?.role === 'student' && status.actor.student_id === student &&
+    schedule?.status === 'active' && slot?.kind === 'lesson' && slot.class_phase === 'started';
+  const camera = useDeviceInput('camera', inClass ? student : null);
+  const { status: cameraState, start: startCamera } = camera;
+  // Attention runs in the background on this same camera, only if the parent chose it; it only colours the picture's edge.
+  // A fresh object each render is fine: useAttention keeps only the latest one in a ref.
+  const attentionContext = inClass && timetableId && currentSlotId ? { timetableId, slotId: currentSlotId, conceptId: slot?.concept_id } : null;
+  const attention = useAttention(camera, inClass ? student : null, attentionContext);
+  useEffect(() => { if (inClass && cameraState === 'idle') startCamera(); }, [inClass, cameraState, startCamera]);
   useEffect(() => {
     if (!timetableId || !currentSlotId || !isStarted || parent) return;
     const timer = setInterval(() => { void deliveryAction({ timetableId, slotId: currentSlotId }, 'heartbeat').catch(() => undefined); }, 15000);
     return () => clearInterval(timer);
   }, [timetableId, currentSlotId, isStarted, parent]);
   useEffect(() => { if (autoStart && isStarted) router.replace(subject ? `/timetable?subject=${subject}` : '/timetable'); }, [autoStart, isStarted, router, subject]);
-  async function action(kind: string, rethrow = false) {
-    if (!schedule || !slot) return;
+  async function action(kind: string, rethrow = false, target = slot) {
+    if (!schedule || !target) return;
     setBusy(true); setError('');
-    try { if (kind === 'start' || kind === 'rejoin') setPlayOnStart(true); applyTimetable(student, await deliveryAction({ timetableId: schedule.id, slotId: slot.id }, kind)); }
+    try {
+      if (kind === 'start' || kind === 'rejoin') setPlayOnStart(true);
+      applyTimetable(student, await deliveryAction({ timetableId: schedule.id, slotId: target.id }, kind));
+      if (kind === 'start' && subject && target.subject !== subject) router.replace('/timetable');
+    }
     catch (e) { setError(parent ? (e as Error).message : childMessage(e)); if (rethrow) throw e; }
     finally { setBusy(false); }
   }
@@ -89,7 +107,18 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {}, sub
   if (!parent && status.actor.student_id !== student) return <p>Loading your learning day…</p>;
 
   if (!parent && slot?.class_phase === 'started') return <div className="stack">
-    <LessonPlayer key={slot.id} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} answer={(question, _context, signal) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, question, signal)} />} />
+    <LessonPlayer key={slot.id} selfView={inClass ? <SelfView state={camera} onRetry={camera.retry} attention={attention.level} /> : undefined} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} answer={(question, context, signal) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, question, signal, context.conversation)} notice={signal => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, "quiet", signal, [], "quiet_reminder")} />} />
+    {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
+  </div>;
+
+  const currentBreak = schedule && breakWindow(schedule, schedule.server_now_ms);
+  if (!parent && schedule && currentBreak) return <div className="stack">
+    <header className="row spread"><span className="wordmark">Edaptive</span><Link className="btn" href="/home">Home</Link></header>
+    <BreakTime key={currentBreak.key} studentId={student} schedule={schedule} busy={busy}
+      onJoin={() => {
+        const next = schedule.slots.find(candidate => candidate.id === currentBreak.nextSlotId);
+        if (next) void action('start', false, next);
+      }} />
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 

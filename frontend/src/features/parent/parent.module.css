@@ -42,3 +42,47 @@
 .getting_there { background: var(--mustard-soft); }
 .needs_practice { background: var(--tomato-soft); }
 .not_enough { background: var(--paper-2); }
+
+/* Attention in each lesson's evaluation */
+.attention { border-top: 2px dashed var(--rule); padding-top: 12px; }
+.attentiveMost { background: var(--teal-soft); }
+.notAttentiveMost { background: var(--tomato-soft); }
+.graphWrap { position: relative; max-width: 560px; }
+.graph { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.graphGrid { stroke: var(--rule); stroke-width: 1; }
+.graphHalf { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .6; }
+.graphLabel { fill: var(--muted); font-size: 9px; }
+.graphLine { fill: none; stroke: var(--attentive); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graphArea { fill: var(--attentive); opacity: .12; }
+.graphDot { fill: var(--attentive); stroke: var(--surface); stroke-width: 2; }
+.graphCross { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+.graphTip {
+  position: absolute; top: -6px; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
+  padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface);
+  font-size: .85rem; font-weight: 700; color: var(--ink);
+}
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Dashboard groups */
+.group { display: flex; flex-direction: column; gap: 16px; }
+.groupTitle { margin: 0; font-size: 1.25rem; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.todayOnly { font-size: .9rem; }
+.fold > summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; list-style: none;
+  padding: 14px 18px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface);
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: 'Show'; margin-left: auto; font-weight: 700; font-size: .9rem; }
+.fold[open] > summary::after { content: 'Hide'; }
+.fold > summary:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+.fold[open] > summary { margin-bottom: 12px; }
+
+/* Same-shape boxes */
+.permissionGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.permissionBox { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.permissionBox > button { margin-top: auto; align-self: start; }
+.permissionBox h3 { margin: 0; }
+@media (max-width: 900px) { .permissionGrid { grid-template-columns: minmax(0, 1fr); } }
+.timeForm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.timeForm .field { flex: 1 1 220px; }
+.group > .card, .group > details { width: 100%; }

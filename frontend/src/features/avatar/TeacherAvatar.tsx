@@ -63,13 +63,23 @@ async function show(head: TalkingHead, model: Model) {
  * library's own. `voice` picks the model (female or male teacher). If WebGL or the model is unavailable, the 2D
  * teacher is shown instead and the narrator plays the sound as before.
  */
-export function TeacherAvatar({ phase, analyser, voice = DEFAULT_VOICE, onVoice, onReady }: {
+/** How far the camera stands back in tile framing: chest up, with room for a raised hand. */
+const TILE_DISTANCE = -1.0;
+
+export function TeacherAvatar({ phase, analyser, voice = DEFAULT_VOICE, onVoice, onReady, framing = "stage" }: {
   phase: AvatarPhase;
   analyser: AnalyserNode | null;
   voice?: string;
   onVoice?: (sink: AvatarVoiceSink | null) => void;
   onReady?: (ready: boolean) => void;
+  /**
+   * `stage`: the teacher stands on the page, waist up. `tile`: a framed 4:3 box like a video call, from the
+   * face down to the middle of the body; the mouth and hand gestures still play.
+   */
+  framing?: "stage" | "tile";
 }) {
+  const tile = framing === "tile";
+  const tileRef = useRef(tile);
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "2d">("loading");
   const [changing, setChanging] = useState(false); // a different teacher is loading; the old one is still on screen
@@ -146,8 +156,9 @@ export function TeacherAvatar({ phase, analyser, voice = DEFAULT_VOICE, onVoice,
           lipsyncModules: [], // its runtime import() of lip-sync files cannot be bundled; English is registered below
           lipsyncLang: "en",
           pcmSampleRate: 24000,
-          cameraView: settings().view,
-          cameraDistance: 1, // a little further back than the default, so a gesture's reach stays in frame
+          // A ?view= in the address wins; otherwise the tile is framed chest up and the stage waist up.
+          cameraView: new URLSearchParams(window.location.search).get("view") ? settings().view : tileRef.current ? "upper" : settings().view,
+          cameraDistance: tileRef.current ? TILE_DISTANCE : 1, // pulled back a little, so a gesture's reach stays in frame
           cameraRotateEnable: false,
           cameraPanEnable: false,
           cameraZoomEnable: false,
@@ -175,12 +186,15 @@ export function TeacherAvatar({ phase, analyser, voice = DEFAULT_VOICE, onVoice,
   // The voice dropdown changed: switch to that teacher.
   useEffect(() => { void sync.current(); }, [voice]);
 
-  if (mode === "2d") return <TeacherAvatar2D phase={phase} analyser={analyser} />;
+  if (mode === "2d") return tile
+    ? <figure className={styles.tile} aria-label="Your teacher"><TeacherAvatar2D phase={phase} analyser={analyser} /><figcaption className={styles.name}>Teacher</figcaption></figure>
+    : <TeacherAvatar2D phase={phase} analyser={analyser} />;
   return (
-    <div className={styles.stage3d} role="img" aria-label="Your teacher">
+    <div className={tile ? styles.tile : styles.stage3d} role="img" aria-label="Your teacher">
       <div ref={host} className={styles.host} />
       {mode === "loading" && <p className={styles.loading}>Your teacher is getting ready…</p>}
       {changing && <p className={styles.changing} role="status">Changing teacher…</p>}
+      {tile && <span className={styles.name} aria-hidden="true">Teacher</span>}
     </div>
   );
 }

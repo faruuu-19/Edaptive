@@ -28,7 +28,7 @@ function PlayIcon({ paused }: { paused: boolean }) {
 const Slot = ({ render, lesson }: { render: (lesson: LessonSlot) => ReactNode; lesson: LessonSlot }) => render(lesson);
 const shown = (delivery: boolean, e: unknown) => (delivery ? childMessage(e) : (e as Error).message);
 
-type PlayerProps = { delivery?: DeliveryContext; studentId?: string; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean; interruption?: (lesson: LessonSlot) => ReactNode };
+type PlayerProps = { delivery?: DeliveryContext; studentId?: string; onFinished?: () => void; onLeave?: () => Promise<void>; autoStart?: boolean; interruption?: (lesson: LessonSlot) => ReactNode; selfView?: ReactNode };
 
 /** A scheduled class runs turn by turn through the lesson runtime; without one, the old draft preview plays. */
 export function LessonPlayer(props: PlayerProps = {}) {

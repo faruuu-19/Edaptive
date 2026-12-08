@@ -3,7 +3,7 @@ import { request } from './api';
 export type DeliveryContext = { timetableId: string; slotId: string };
 export type PreparedSlot = {
   id: string; kind: 'lesson' | 'break' | 'unavailable'; subject: string; title: string;
-  module?: number; lesson?: number; concept_id?: string; start_ms: number; end_ms: number; class_phase: string; position?: number;
+  module?: number; lesson?: number; concept_id?: string; start_ms: number; end_ms: number; class_phase: string; status?: string; ended_at_ms?: number; position?: number;
   borrowed_minutes?: number; prepare_at_ms?: number;
   delay_minutes?: number; delayed_from_ms?: number; delay_notice?: string;
   exit_count?: number; exit_reason?: 'child' | 'timeout'; exited_at_ms?: number; teaching_total?: number;
@@ -68,8 +68,13 @@ export const sendReceipt = (context: DeliveryContext, turnId: string, flags: { a
 export const respond = (context: DeliveryContext, turnId: string, response: LessonResponse) =>
   request<TurnView>(`${base(context)}/respond`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, turn_id: turnId, ...response }) });
 /** A mid-lesson question, answered from the running lesson's own cards. The question is not stored. */
-export const askLessonQuestion = (context: DeliveryContext, question: string, signal?: AbortSignal) =>
-  request<{ kind: string; text: string; check: boolean; speech: string }>(`${base(context)}/question`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, question }), signal });
+export const askLessonQuestion = (
+  context: DeliveryContext, question: string, signal?: AbortSignal,
+  conversation: { question: string; answer: string }[] = [], purpose: 'question' | 'quiet_reminder' = 'question',
+) =>
+  request<{ kind: string; text: string; check: boolean; speech: string }>(`${base(context)}/question`, {
+    method: 'POST', body: JSON.stringify({ slot_id: context.slotId, question, conversation, purpose }), signal,
+  });
 export const pictureUrl = (context: DeliveryContext, token: string) => `${base(context)}/media/${context.slotId}/${token}`;
 
 /* ---- A grown-up judges some English answers; no recording of the child is kept. ---- */

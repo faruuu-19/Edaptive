@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     ".next-qa/**",
+    ".next-*/**", // extra local dev builds (EDAPTIVE_DIST_DIR)
+    "public/mediapipe/**", // vendored, prebuilt camera library
     "out/**",
     "build/**",
     "next-env.d.ts",

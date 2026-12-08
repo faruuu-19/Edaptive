@@ -2,6 +2,7 @@
 
 import { useSchoolDay } from '@/features/lesson-player';
 import styles from './parent.module.css';
+import { ParticipationSummary } from './ParticipationSummary';
 
 const STATUS = { completed: 'Delivered', in_progress: 'Learning', yet_to_learn: 'Yet to learn' } as Record<string, string>;
 
@@ -15,12 +16,12 @@ export function ProgressCard({ studentId, name }: { studentId: string; name: str
   return <section className="card stack" aria-labelledby="progress-title">
     <h2 id="progress-title">Maths progress</h2>
     {!state && <p role="status" className="muted">Loading…</p>}
-    {state && (!progress || delivered === 0) && <p role="status"><strong>No lessons delivered yet.</strong> {name}’s progress will appear here after the first class.</p>}
+    {state && (!progress || delivered === 0) && <p role="status">No lessons yet.</p>}
     {progress && delivered > 0 && <p role="status"><strong>{delivered} {delivered === 1 ? 'lesson' : 'lessons'} delivered</strong></p>}
-    {unfinished > 0 && <p className="muted" role="status">{unfinished} {unfinished === 1 ? 'lesson was' : 'lessons were'} not finished. They are not repeated; the next school day moves on.</p>}
+    {unfinished > 0 && <p className="muted" role="status">{unfinished} not finished.</p>}
     {progress && delivered > 0 && <ul className={styles.moduleList}>{progress.modules.filter(m => m.status !== 'yet_to_learn').map(m => <li key={m.module}>
       <span>Module {m.module}</span><span>{STATUS[m.status] ?? m.status} · {m.delivered_lessons}{m.expected_lessons ? ` of ${m.expected_lessons}` : ''} lessons</span>
     </li>)}</ul>}
-    <p className="muted">This counts lessons delivered, not marks. Understanding will be checked separately.</p>
+    <ParticipationSummary key={studentId} studentId={studentId} name={name} />
   </section>;
 }

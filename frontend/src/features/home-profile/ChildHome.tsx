@@ -13,8 +13,8 @@ import { Pip } from "@/features/theme";
 
 const SUBJECTS = [
   { key: "math", Icon: MathsIcon, art: "var(--tomato-soft)", name: "Maths", tag: "numbers & patterns" },
-  { key: "english", Icon: BookIcon, art: "var(--mustard-soft)", name: "English", tag: "stories & words" },
   { key: "science", Icon: FlaskIcon, art: "var(--teal-soft)", name: "Science", tag: "wonder & discovery" },
+  { key: "english", Icon: BookIcon, art: "var(--mustard-soft)", name: "English", tag: "stories & words" },
 ];
 
 type Props = {
@@ -26,9 +26,13 @@ type Props = {
   /** The subject of the next class, highlighted. */
   currentSubject?: string;
   aside?: ReactNode;
+  /** Subject keys in today's class order; the cards follow it. Others keep the default order after them. */
+  order?: string[];
 };
 
-export function ChildHome({ profile, notes = {}, hrefs = {}, currentSubject = "math", aside }: Props) {
+export function ChildHome({ profile, notes = {}, hrefs = {}, currentSubject = "math", aside, order = [] }: Props) {
+  const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length + SUBJECTS.findIndex(s => s.key === key));
+  const subjects = [...SUBJECTS].sort((a, b) => rank(a.key) - rank(b.key));
   const router = useRouter();
 
   async function switchProfile() {
@@ -58,7 +62,7 @@ export function ChildHome({ profile, notes = {}, hrefs = {}, currentSubject = "m
       <div className="ui-subjects-block">
       <h2 className="ui-section-title" style={{ fontWeight: 600 }}>Your <span className="ui-accent">subjects</span></h2>
       <div className={`${styles.subjects} ui-subjects`}>
-        {SUBJECTS.map(({ key, Icon, art, name, tag }) => {
+        {subjects.map(({ key, Icon, art, name, tag }) => {
           const current = key === currentSubject;
           const href = hrefs[key];
           const className = `${styles.subject} ${current ? styles.subjectCurrent : ""} ui-subject ${current ? "ui-subject-current" : ""}`;

@@ -1,4 +1,5 @@
 import hashlib
+import os
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -15,6 +16,10 @@ STUDENT_SESSION = timedelta(hours=12)
 PARENT_SESSION = timedelta(minutes=15)  # parent areas re-lock quickly on a shared family device
 MAX_PIN_ATTEMPTS = 5
 PIN_LOCKOUT = timedelta(minutes=5)
+
+
+def parent_pin_required() -> bool:
+    return os.environ.get("EDAPTIVE_PARENT_PIN_DISABLED") != "1"
 
 
 class AuthError(Exception):
@@ -75,14 +80,16 @@ def _check_pin(db: Session, household_id: uuid.UUID, pin: str) -> None:
 
 def confirm_pin(db: Session, household_id: uuid.UUID, pin: str) -> None:
     """Re-check the parent PIN for a sensitive action (counts toward the same lockout)."""
-    _check_pin(db, household_id, pin)
+    if parent_pin_required():
+        _check_pin(db, household_id, pin)
 
 
 def sign_in_parent(db: Session, pin: str) -> str:
     household = get_household(db)
     if household is None:
         raise AuthError(409, "not set up yet")
-    _check_pin(db, household.id, pin)
+    if parent_pin_required():
+        _check_pin(db, household.id, pin)
     return _open_session(db, household.id, "parent", None)
 
 

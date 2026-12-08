@@ -17,7 +17,16 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
  * about 40 seconds on the full screen. It uses the camera device-input already opened. During class
  * there are no dots; the saved calibration (numbers only, for 12 hours) is used in the background.
  */
-export function AttentionCalibration({ camera, studentId }: { camera: DeviceInputState; studentId: string }) {
+type CalibrationProps = {
+  camera: DeviceInputState; studentId: string;
+  /** Start as soon as the camera is on (the parent just chose calibration). */
+  autoStart?: boolean;
+  /** Short wording for the parent's dashboard instead of the child's card. */
+  variant?: 'child' | 'parent';
+  onClose?(): void;
+};
+
+export function AttentionCalibration({ camera, studentId, autoStart = false, variant = 'child', onClose }: CalibrationProps) {
   const [phase, setPhase] = useState<Phase>('ready');
   const [target, setTarget] = useState<Point | null>(null);
   const [step, setStep] = useState('');
@@ -30,6 +39,12 @@ export function AttentionCalibration({ camera, studentId }: { camera: DeviceInpu
   const active = camera.status === 'active' && !!camera.stream;
 
   useEffect(() => () => { cancelled.current = true; }, []);
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || !active || autoStarted.current) return;
+    autoStarted.current = true;
+    void run();
+  });
 
   async function run() {
     if (!camera.stream) return;
@@ -104,6 +119,22 @@ export function AttentionCalibration({ camera, studentId }: { camera: DeviceInpu
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
     }
   }
+
+  if (variant === 'parent') return <div className="stack">
+    {!active && phase === 'ready' && <p className="muted" role="status">Turning the camera on…</p>}
+    {phase === 'running' && <p className="muted" role="status">Calibrating…</p>}
+    {phase === 'done' && <p className="notice" role="status">Calibrated for 12 hours.</p>}
+    {phase === 'failed' && <p className="notice" role="alert">{message}</p>}
+    {phase !== 'running' && <div className="row">
+      {(phase === 'failed' || (phase === 'ready' && active && autoStarted.current)) && <button type="button" className="btn btn-primary" onClick={() => void run()}>Try again</button>}
+      {onClose && <button type="button" className="btn" onClick={onClose}>{phase === 'done' ? 'Done' : 'Close'}</button>}
+    </div>}
+    <div ref={stage} className={phase === 'running' ? styles.stage : styles.hidden} aria-hidden={phase !== 'running'}>
+      <p className={styles.step} role="status">{step}</p>
+      {target && <span className={styles.dot} style={{ left: `${target[0] * 100}%`, top: `${target[1] * 100}%` }} />}
+      <button type="button" className={`btn ${styles.stop}`} onClick={() => { cancelled.current = true; setPhase('ready'); }}>Stop</button>
+    </div>
+  </div>;
 
   return <section className={`card stack ${styles.calibration}`} aria-labelledby="attention-calibration-title">
     <h2 id="attention-calibration-title">Attention calibration</h2>

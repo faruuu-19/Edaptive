@@ -209,8 +209,23 @@ def refresh_delays(db, row, now_ms=None):
     return False
 
 
+def drop_physical(state):
+    """Remove the old Physical class placeholder from a saved day, and the break that only led to it.
+
+    Movement now happens in the breaks between lessons, so a day ends with its last lesson. Returns True
+    when something was removed."""
+    slots = [s for s in state["slots"] if s.get("subject") != "physical"]
+    if len(slots) == len(state["slots"]):
+        return False
+    while slots and slots[-1]["kind"] == "break":
+        slots.pop()
+    state["slots"] = slots
+    return True
+
+
 def snapshot(row, now=None):
     state = copy.deepcopy(row.state)
+    drop_physical(state)
     now = now or time.time() * 1000
     for slot in state["slots"]:
         phase = slot["status"]

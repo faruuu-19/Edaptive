@@ -46,7 +46,6 @@ const day = {
     { id: 'b1', kind: 'break', subject: 'break', title: 'Break', class_phase: 'waiting', start_ms: at('02:15'), end_ms: at('02:20') },
     lesson('science', '02:20'),
     lesson('english', '02:45'),
-    { id: 'p', kind: 'unavailable', subject: 'physical', title: 'Physical class', class_phase: 'coming_soon', start_ms: at('03:10'), end_ms: at('03:30') },
   ],
 };
 
@@ -88,6 +87,9 @@ test('the timetable rows use the same wording as the home cards', () => {
   for (const simple of [true, false]) {
     const html = renderToStaticMarkup(React.createElement(DayPlan, { timetable: day, simple }));
     for (const subject of ['math', 'science', 'english']) assert.ok(html.includes(status.subjectStatus(day, subject).text), `${subject} (${simple ? 'child' : 'parent'})`);
-    assert.ok(html.includes('Coming soon'));
+    assert.ok(!html.includes('Physical'), 'movement happens in the breaks; there is no Physical class row');
+    // A subject with no lesson today still shows its place in the day as Coming soon.
+    const noEnglish = { ...day, slots: day.slots.map(s => s.subject === 'english' ? { id: 'e', kind: 'unavailable', subject: 'english', title: 'English', class_phase: 'coming_soon', start_ms: s.start_ms, end_ms: s.end_ms } : s) };
+    assert.ok(renderToStaticMarkup(React.createElement(DayPlan, { timetable: noEnglish, simple })).includes('Coming soon'));
   }
 });

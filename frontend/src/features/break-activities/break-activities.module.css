@@ -1,4 +1,6 @@
 .card { border-top: 6px solid var(--mustard); }
+.supportLine { font-size: 1.2rem; line-height: 1.5; margin: 0; }
+.visualCard { width: min(1440px, calc(100vw - 40px)); align-self: center; }
 .title { margin: 0; font-family: var(--display); font-size: clamp(2rem, 4.5vw, 2.8rem); }
 .line { font-size: clamp(1.5rem, 3.2vw, 2rem); line-height: 1.45; margin: 0; }
 .steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.6rem; font-size: clamp(1.4rem, 3vw, 1.8rem); line-height: 1.4; }

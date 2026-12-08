@@ -10,6 +10,7 @@ import {
   type BreakEvent, type Camera, type Speak,
 } from './break-flow';
 import styles from './break-activities.module.css';
+import { ActivityExperience } from './ActivityExperience';
 
 type Day = Parameters<typeof breakWindow>[0];
 type Props = { studentId: string; schedule: Day & { server_now_ms?: number }; busy?: boolean; onJoin: () => void };
@@ -86,16 +87,17 @@ export function BreakTime({ studentId, schedule, busy = false, onJoin }: Props) 
     {nextReady && <div className={styles.actions}><button className="btn btn-primary" disabled={busy} onClick={onJoin}>Join class</button></div>}
   </section>;
 
-  return <section className={`card stack ${styles.card}`} aria-label="Break time">
+  const visualActivity = !nextReady ? (state.phase === 'doing' ? state.activity : state.phase === 'offer' ? offers[state.index] : null) : null;
+
+  return <section className={`card stack ${styles.card} ${visualActivity ? styles.visualCard : ''}`} aria-label="Break time">
     <p className="eyebrow">Break time{nextTitle && !nextReady ? ` · ${nextTitle} next` : ''}</p>
-    <h2 className={styles.title}>{view.title}</h2>
-    <p className={styles.line} role="status">{view.line}</p>
+    {visualActivity ? <ActivityExperience key={`${key}:${visualActivity.id}:${state.phase}`} activity={visualActivity} doing={state.phase === 'doing'} onComplete={() => dispatch({ type: 'done' })} /> : <h2 className={styles.title}>{view.title}</h2>}
+    <p className={visualActivity ? styles.supportLine : styles.line} role="status">{view.line}</p>
     {state.phase === 'offer' && view.steps.length > 0 && <ul className={styles.details} aria-label="About this activity">{view.steps.map(s => <li key={s}>{s}</li>)}</ul>}
-    {state.phase === 'doing' && !nextReady && <ol className={styles.steps}>{view.steps.map(s => <li key={s}>{s}</li>)}</ol>}
     {view.showCamera && <div className={styles.camera}><SelfView state={camera} onRetry={camera.retry} /></div>}
     {view.reminder && <p className="notice" role="alert">{view.reminder}</p>}
     {view.actions.length > 0 && <div className={styles.actions}>
-      {view.actions.map(a => <button key={a.id} className={a.primary ? 'btn btn-primary' : 'btn'} disabled={a.id === 'join' && busy}
+      {view.actions.filter(a => !visualActivity || state.phase !== 'doing' || a.id !== 'done').map(a => <button key={a.id} className={a.primary ? 'btn btn-primary' : 'btn'} disabled={a.id === 'join' && busy}
         onClick={() => (a.id === 'join' ? onJoin() : dispatch({ type: a.id } as BreakEvent))}>{a.label}</button>)}
     </div>}
     {view.actions.length === 0 && <p className={styles.quiet}>{nextTitle ? `${nextTitle} will be ready soon. Your class card is below.` : 'Enjoy the rest of your break.'}</p>}

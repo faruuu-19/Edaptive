@@ -1,0 +1,56 @@
+.experience { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.25fr); border: 2px solid var(--ink); border-radius: 24px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); background: var(--surface); }
+.instructions { padding: clamp(20px, 3vw, 40px); background: var(--paper); min-width: 0; }
+.title { font-family: var(--display); font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.12; margin: 12px 0 20px; display: flex; align-items: center; gap: 12px; }
+.stars { display: inline-flex; flex: none; width: 62px; height: 42px; position: relative; color: var(--mustard); }
+.stars svg { width: 25px; fill: currentColor; stroke: var(--ink); stroke-width: 1.5; animation: twinkle 3s ease-in-out infinite; }
+.stars svg:nth-child(2) { width: 18px; align-self: end; animation-delay: .6s; }
+.stars svg:nth-child(3) { width: 15px; align-self: start; animation-delay: 1.2s; }
+.intro, .currentStep { font-size: clamp(1.35rem, 2.1vw, 2rem); line-height: 1.5; }
+.intro { margin: 0 0 24px; }
+.overview { display: grid; gap: 20px; padding: 0; margin: 0; list-style: none; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.5; }
+.overview li { display: flex; align-items: flex-start; gap: 12px; }
+.overview li > span { display: grid; place-items: center; background: var(--mustard-soft); border: 2px solid var(--ink); border-radius: 50%; width: 36px; height: 36px; flex: none; font-weight: bold; }
+.art { display: flex; flex-direction: column; justify-content: center; gap: 20px; min-width: 0; background: var(--mustard-soft); padding: 20px; border-left: 2px solid var(--ink); }
+.scene { width: 100%; aspect-ratio: 1672 / 941; position: relative; overflow: hidden; border-radius: 16px; border: 2px solid var(--ink); }
+.background { width: 100%; height: 100%; display: block; }
+.character { position: absolute; height: auto; transform: translateX(-50%); }
+.windowScene { aspect-ratio: 1677 / 938; }
+.windowScene .character { clip-path: inset(0 35.9% 0 35.9%); }
+.sceneCaption { display: flex; gap: 14px; justify-content: center; align-items: center; font-family: var(--display); font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
+.still { display: none; }
+.paused .animated { display: none; }
+.paused .still { display: block; }
+.motionButton { align-self: center; }
+.stepMarkers { display: flex; gap: 12px; }
+.stepMarkers span { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); font-weight: bold; }
+.stepMarkers [aria-current] { background: var(--mustard); box-shadow: 2px 2px 0 var(--ink); }
+.stepMarkers .stepFinished { background: var(--teal-soft); }
+.currentStep { animation: arrive .4s ease-out; margin: 20px 0; font-family: var(--body); font-weight: 700; }
+.tool { border-top: 2px dashed var(--rule); padding-top: 16px; margin-top: 24px; }
+.music { display: grid; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 2px dashed var(--rule); font-size: 1.15rem; }
+.music label { font-weight: 700; }
+.music audio { width: 100%; }
+.music p { font-size: 1rem; line-height: 1.5; margin: 0; }
+.toolLabel { font-size: 1.15rem; margin: 0 0 12px; line-height: 1.5; }
+.progress { font-size: 1.25rem; font-weight: 700; margin: 10px 0; }
+.numbers { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 8px; }
+.numbers button { min-height: 48px; font: 700 1.4rem var(--body); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; background: var(--surface); cursor: pointer; }
+.numbers button:not(:disabled) { box-shadow: 3px 3px 0 var(--ink); background: var(--mustard-soft); }
+.numbers button:disabled { cursor: default; opacity: .65; }
+.numbers .counted:disabled { opacity: 1; background: var(--teal-soft); }
+.numbers .counted:nth-child(5n+2) { background: var(--mustard-soft); }
+.numbers .counted:nth-child(5n+3) { background: var(--tomato-soft); }
+.numbers .counted:nth-child(5n+4) { background: var(--ground); }
+.numbers .counted:nth-child(5n+5) { background: var(--mustard); }
+.numbers button:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
+.timer { margin: 16px auto; width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--ink); background: conic-gradient(var(--mustard) var(--timer-progress), var(--mustard-soft) 0); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.timer strong { font: 800 3.8rem var(--display); line-height: 1; }
+.timer span { font-size: 1rem; }
+.timerActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.completion { font-size: 1.1rem; font-weight: 700; min-height: 1.5em; margin: 12px 0; }
+.next { margin-top: 20px; min-height: 56px; font-size: 1.25rem; width: 100%; }
+.hint { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes twinkle { 0%, 100% { transform: scale(.85) rotate(-8deg); } 50% { transform: scale(1.08) rotate(8deg); } }
+@media (max-width: 800px) { .experience { grid-template-columns: 1fr; } .art { grid-row: 1; border-left: 0; border-bottom: 2px solid var(--ink); padding: 12px; } .sceneCaption { display: none; } .instructions { padding: 20px; } .title { font-size: 2rem; } }
+@media (prefers-reduced-motion: reduce) { .stars svg, .currentStep { animation: none; } .animated { display: none; } .still { display: block; } .motionButton { display: none; } }

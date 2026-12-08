@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import DbSession
 from app.core.household import get_household
-from app.core.identity import Actor, install_actor_resolver, install_pin_confirmer
+from app.core.identity import Actor, ParentActor, install_actor_resolver, install_pin_confirmer
 from app.modules.auth import service
 from app.modules.auth.pin import PIN_PATTERN
 from app.session_log import append
@@ -44,6 +44,11 @@ class PinBody(BaseModel):
 
 class ParentBody(BaseModel):
     pin: str = ""
+
+
+class ChangePinBody(BaseModel):
+    current_pin: Pin
+    new_pin: Pin
 
 
 class StudentBody(BaseModel):
@@ -95,6 +100,13 @@ def unlock_parent(body: ParentBody, response: Response, db: DbSession) -> None:
     if service.parent_pin_required() and not PIN_PATTERN.fullmatch(body.pin):
         raise HTTPException(422, "Use 4 to 6 digits.")
     _set_cookie(response, _run(lambda: service.sign_in_parent(db, body.pin)))
+
+
+@router.post("/pin", status_code=status.HTTP_204_NO_CONTENT)
+def change_pin(body: ChangePinBody, actor: ParentActor, response: Response, db: DbSession) -> None:
+    """Parent only. Changes the PIN, signs out every other device and keeps this one signed in."""
+    token = _run(lambda: service.change_pin(db, actor.household_id, body.current_pin, body.new_pin))
+    _set_cookie(response, token)
 
 
 @router.post("/student", status_code=status.HTTP_204_NO_CONTENT)

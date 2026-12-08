@@ -9,6 +9,7 @@ from app.core.db import get_db, get_engine
 from app.main import create_app
 
 PARENT_PIN = "2468"
+NEW_PARENT_PIN = "1357"  # used by the PIN change tests
 
 
 def _db_available() -> bool:

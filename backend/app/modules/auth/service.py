@@ -93,6 +93,26 @@ def sign_in_parent(db: Session, pin: str) -> str:
     return _open_session(db, household.id, "parent", None)
 
 
+def change_pin(db: Session, household_id: uuid.UUID, current_pin: str, new_pin: str) -> str:
+    """Replace the parent PIN and sign out every device of the household.
+
+    The current PIN goes through `_check_pin`, so a wrong one counts toward the usual lockout.
+    Every open session of the household (the caller's included) is revoked, then a fresh
+    parent session is opened for the caller. Returns its token.
+    """
+    _check_pin(db, household_id, current_pin)
+    if new_pin == current_pin:
+        raise AuthError(400, "new PIN must be different")
+    record = db.get(ParentPin, household_id, with_for_update=True)
+    record.pin_hash = hash_pin(new_pin)
+    db.execute(
+        update(AuthSession)
+        .where(AuthSession.household_id == household_id, AuthSession.revoked_at.is_(None))
+        .values(revoked_at=_now())
+    )
+    return _open_session(db, household_id, "parent", None)
+
+
 def sign_in_student(db: Session, student_id: uuid.UUID) -> str:
     """Children pick their profile; no child passwords."""
     household = get_household(db)

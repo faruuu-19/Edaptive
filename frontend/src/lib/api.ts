@@ -53,7 +53,7 @@ async function authPost(path: string, body?: unknown) {
   await post<void>(path, body);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
-    try { localStorage.setItem(AUTH_CHANGED_EVENT, crypto.randomUUID()); } catch { /* storage may be disabled */ }
+    try { localStorage.setItem(AUTH_CHANGED_EVENT, `${Date.now()}-${Math.random()}`); } catch { /* storage may be disabled */ }
   }
 }
 
@@ -62,6 +62,9 @@ export const setupHousehold = (pin: string) => post<void>("/api/auth/setup", { p
 export const unlockParent = (pin = "") => authPost("/api/auth/parent", { pin });
 export const pickProfile = (studentId: string) => authPost("/api/auth/student", { student_id: studentId });
 export const signOut = () => authPost("/api/auth/logout");
+// Parent only. Signs out every other device; this browser gets a fresh parent session.
+export const changeParentPin = (currentPin: string, newPin: string) =>
+  authPost("/api/auth/pin", { current_pin: currentPin, new_pin: newPin });
 
 // --- profiles -----------------------------------------------------------------------
 

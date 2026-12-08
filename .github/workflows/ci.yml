@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  feature-tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Attention monitoring
+            script: test:attention
+          - name: Avatar lip sync
+            script: test:avatar
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+
+  concept-cards:
+    name: Concept cards / ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Catalog and saved lesson integrity
+            directory: .
+            command: python tools/verify_runtime.py
+          - name: All lesson and card regressions
+            directory: .
+            command: python -m unittest discover -s tests -v
+          - name: English concept validation
+            directory: .
+            command: |
+              module='English Concept Cards Curriculum/grade1/Module 1 - Time to Recall'
+              python curriculum_authoring/validate_english_concept_cards.py --curriculum "$module/curriculum-outcomes.json" "$module"/*.concept.json
+          - name: English assessment bindings and routes
+            directory: .
+            command: python curriculum_authoring/build_grade1_english_assessments.py
+          - name: Science concept validation
+            directory: .
+            command: python curriculum_authoring/validate_science_concept_cards.py
+          - name: Science assessment bindings and routes
+            directory: .
+            command: python curriculum_authoring/build_grade1_science_assessments.py
+          - name: Maths exact arithmetic and answer verification
+            directory: authoring/assessment
+            command: python -m unittest discover -s tests -v
+          - name: Contract schemas and examples
+            directory: backend
+            command: python -m pytest tests/test_contracts.py -v
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.17'
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/uv.lock
+            authoring/assessment/requirements.txt
+      - run: uv python install 3.12
+      - run: uv sync --frozen --project backend
+      - name: Install exact arithmetic test dependencies
+        run: uv pip install --python backend/.venv/bin/python --requirement authoring/assessment/requirements.txt
+      - name: Use the provisioned test environment
+        run: echo "$GITHUB_WORKSPACE/backend/.venv/bin" >> "$GITHUB_PATH"
+      - name: Run ${{ matrix.name }}
+        working-directory: ${{ matrix.directory }}
+        run: ${{ matrix.command }}
+
+  repository-check:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgresql+psycopg://edaptive:edaptive@localhost:5433/edaptive
+      REQUIRE_DB: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: edaptive
+          POSTGRES_PASSWORD: edaptive
+          POSTGRES_DB: edaptive
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U edaptive -d edaptive"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.17'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv python install 3.12
+      - run: uv sync --frozen --project backend
+      - run: npm ci --prefix frontend
+      - run: make migrate
+      - run: make check

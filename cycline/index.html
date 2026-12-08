@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities · Park Road</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #98c951; }
+    body { min-height: 100svh; display: grid; place-items: center; }
+    .scene { position: relative; width: min(100vw, 177.6833svh); aspect-ratio: 1672 / 941; overflow: hidden; }
+    .background { display: block; width: 100%; height: 100%; }
+    .boy { position: absolute; bottom: 9%; width: 24%; height: auto; }
+    .beckoning { left: 14%; }
+    .cycling { right: 13%; }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="Two boys on a road beside a sunny park">
+    <img class="background" src="assets/park-road.png" alt="A park with a road in the foreground">
+    <img class="boy beckoning" src="assets/beckoning.gif" alt="Boy beckoning on the left side of the road">
+    <img class="boy cycling" src="assets/cycling.gif" alt="Boy cycling on the right side of the road">
+  </main>
+</body>
+</html>

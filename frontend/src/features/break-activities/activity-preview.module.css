@@ -1,0 +1,8 @@
+.preview { width: min(1440px, 100%); margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 48px; }
+.header, .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; padding-bottom: 24px; border-bottom: 2px dashed var(--rule); }
+.choices :global(.btn) { font-size: 1rem; min-height: 44px; }
+.footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 28px; }
+.footer :global(.btn) { font-size: 1.25rem; min-height: 56px; }
+.footer p { flex-basis: 100%; font-size: 1rem; color: var(--muted); line-height: 1.5; }
+.message { font-size: 1.5rem; }

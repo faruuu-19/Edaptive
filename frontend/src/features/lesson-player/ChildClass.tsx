@@ -3,20 +3,31 @@
 import Link from 'next/link';
 import type { PreparedSlot, SavedTimetable, LearningProgress, MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { needsMemoryHelp, preparationPercent } from './preparation-message';
-import { ModuleRoadmap } from './ModuleRoadmap';
+import { ModuleRoadmap, pathModules, type PathSubject } from './ModuleRoadmap';
+import { SUBJECT_NAMES } from './slot-status';
 import { Pip } from '@/features/theme';
 import styles from './timetable.module.css';
 
 const clock = (ms: number) =>
   new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' }).format(ms);
 
-function MathsMark() {
-  return <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M7 4v6M4 7h6" /><path d="M14 7h6" /><path d="M4.5 15.5l5 5M9.5 15.5l-5 5" /><path d="M14 16h6M14 20h6" />
+const MARKS: Record<string, React.ReactNode> = {
+  math: <><path d="M7 4v6M4 7h6" /><path d="M14 7h6" /><path d="M4.5 15.5l5 5M9.5 15.5l-5 5" /><path d="M14 16h6M14 20h6" /></>,
+  english: <><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z" /><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" /></>,
+  science: <><path d="M9 3h6" /><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3" /><path d="M7 15h10" /></>,
+};
+
+/** The class card's picture: the subject of this class. */
+function SubjectMark({ subject }: { subject?: string }) {
+  return <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {MARKS[subject ?? ''] ?? MARKS.math}
   </svg>;
 }
 
+
 type Props = {
+  /** The subject this page belongs to; nothing about the other subjects is shown. */
+  subjectFilter?: PathSubject;
   grade?: number;
   mathsModules: MathsModulesByGrade;
   progress: LearningProgress | null;
@@ -31,7 +42,9 @@ type Props = {
 };
 
 /** A calm class card followed by the child's grade-specific curriculum path. */
-export function ChildClass({ grade, mathsModules, progress, loaded, schedule, slot, busy, error, onJoin, onSnooze, onRejoin }: Props) {
+export function ChildClass({ subjectFilter, grade, mathsModules, progress, loaded, schedule, slot, busy, error, onJoin, onSnooze, onRejoin }: Props) {
+  const subject = SUBJECT_NAMES[subjectFilter ?? slot?.subject ?? ''] ?? 'Maths';
+  const pathSubject: PathSubject = subjectFilter ?? (slot?.subject === 'science' || slot?.subject === 'english' ? slot.subject : 'math');
   const ready = slot?.preparation?.status === 'ready';
   const percent = preparationPercent(slot?.preparation);
   const dead = slot?.preparation?.status === 'cancelled' || slot?.preparation?.status === 'failed';
@@ -49,33 +62,40 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
   if (!loaded) {
     body = error ? null : <p role="status">Getting your day ready…</p>;
   } else if (schedule?.status === 'completed') {
-    body = <p className={styles.childNote} role="status">{schedule.slots.some(s => s.kind === 'lesson' && s.class_phase === 'unfinished') ? 'Maths class has finished for today. Your next lesson is on the next school day.' : 'You’ve finished your Maths lesson.'}</p>;
+    body = <p className={styles.childNote} role="status">{schedule.slots.some(s => s.kind === 'lesson' && s.class_phase === 'unfinished') ? 'Today’s classes have finished. Your next lessons are on the next school day.' : 'You’ve finished today’s lessons.'}</p>;
   } else if (!active) {
     body = <p className={styles.childNote}>Your parent can set your daily school start time in the parent area.</p>;
   } else if (!slot) {
-    body = <p className={styles.childNote} role="status">Your Maths lesson isn’t ready yet.</p>;
+    body = <p className={styles.childNote} role="status">{subjectFilter ? `There is no ${subject} class today.` : 'Your lesson isn’t ready yet.'}</p>;
   } else if (slot.class_phase === 'exited') {
-    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label="Maths class">
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
-      <h2 className={styles.classTitle}>You left Maths class</h2>
+      <h2 className={styles.classTitle}>You left {subject} class</h2>
       <p className={styles.classLine}>You can come back until {clock(slot.end_ms)}. Your place is saved.</p>
       <div className={styles.classActions}>
         <button className={`btn btn-primary ${styles.big}`} disabled={busy} onClick={onRejoin}>Rejoin class</button>
       </div>
     </section>;
-  } else if (slot.class_phase === 'unfinished') {
-    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label="Maths class">
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+  } else if (slot.class_phase === 'completed') {
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
-      <h2 className={styles.classTitle}>Maths class has finished for today</h2>
-      <p className={styles.classLine}>Tomorrow you’ll start your next Maths lesson.</p>
+      <h2 className={styles.classTitle}>You finished {subject} today</h2>
+      <p className={styles.classLine}>Your next {subject} lesson is on the next school day.</p>
+    </section>;
+  } else if (slot.class_phase === 'unfinished') {
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
+      <Pip className="ui-class-pip" size={120} waving />
+      <h2 className={styles.classTitle}>{subject} class has finished for today</h2>
+      <p className={styles.classLine}>Tomorrow you’ll start your next {subject} lesson.</p>
     </section>;
   } else if (slot.class_phase === 'ringing') {
-    body = <section className={`card ${styles.classCard} ui-class-card`} role="alert" aria-label="Maths class">
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="alert" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
-      <h2 className={styles.classTitle}>It’s time for Maths!</h2>
+      <h2 className={styles.classTitle}>It’s time for {subject}!</h2>
       <p className={styles.classLine}>{ready ? 'Your lesson is ready.' : 'Your teacher is almost ready.'}</p>
       {trouble}
       {!ready && !dead && <label className={styles.classProgress}>
@@ -88,10 +108,10 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
       </div>
     </section>;
   } else {
-    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label="Maths class">
-      <div className={`${styles.classArt} ui-class-art`}><MathsMark /></div>
+    body = <section className={`card ${styles.classCard} ui-class-card`} role="status" aria-label={`${subject} class`}>
+      <div className={`${styles.classArt} ui-class-art`}><SubjectMark subject={slot.subject} /></div>
       <Pip className="ui-class-pip" size={120} waving />
-      <h2 className={styles.classTitle}>Maths starts at {clock(slot.start_ms)}</h2>
+      <h2 className={styles.classTitle}>{subject} starts at {clock(slot.start_ms)}</h2>
       {ready && <p className={styles.classLine} role="status">Your lesson is ready.</p>}
       {!ready && slot.delay_notice && <p className={styles.classLine} role="status">{slot.delay_notice}</p>}
       {trouble}
@@ -105,7 +125,8 @@ export function ChildClass({ grade, mathsModules, progress, loaded, schedule, sl
     </header>
     <h1>A day of learning</h1>
     {body}
-    {grade && <ModuleRoadmap grade={grade} modules={mathsModules[grade] ?? []} progress={progress} currentModule={slot?.module} />}
+    {/* The path of this class's own subject; between classes, the Maths path. */}
+    {grade && <ModuleRoadmap key={pathSubject} subject={pathSubject} grade={grade} modules={pathModules(pathSubject, grade, mathsModules[grade] ?? [])} progress={progress} currentModule={slot?.subject === pathSubject ? slot.module : undefined} />}
     {error && <p className="error" role="alert">{error}</p>}
   </div>;
 }

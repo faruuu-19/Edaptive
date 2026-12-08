@@ -1,6 +1,6 @@
 # speech_service: local speech-to-text, Track C (Ibrahim)
 
-Turns a child's short spoken answer into text on this computer, with faster-whisper `base.en` on the CPU (int8, English only). It runs as its own small process on `127.0.0.1:8767`, not in the browser and not inside the backend.
+Turns a child's short spoken answer into text on this computer, with faster-whisper `base.en` on the CPU (int8, English only). It runs as its own small process on `127.0.0.1:8768`, not in the browser and not inside the backend.
 
 ## Privacy
 
@@ -29,7 +29,7 @@ From the repo root, with the backend running on port 8000:
 ~/edaptive-speech/venv/bin/python -B -m speech_service.service
 ```
 
-Options: `--model-dir` (default `~/edaptive-speech/models/base.en`), `--port` (default 8767), `--backend-url` (default `BACKEND_URL` or `http://127.0.0.1:8000`, loopback only). The model is loaded and warmed up before the first request.
+Options: `--model-dir` (default `~/edaptive-speech/models/base.en`), `--port` (default 8768), `--backend-url` (default `BACKEND_URL` or `http://127.0.0.1:8000`, loopback only). When the QA app uses port 8010, pass `--backend-url http://127.0.0.1:8010`. The model is loaded and warmed up before the first request.
 
 The browser never calls this service directly. It posts to the frontend's same-origin `/speech-api/transcribe/{student_id}` route, which forwards the session cookie here. Set `EDAPTIVE_SPEECH_URL` on the frontend if the service is on another local port.
 

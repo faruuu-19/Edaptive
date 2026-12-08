@@ -1,0 +1,438 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l04.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l04",
+    "version": 2,
+    "sha256": "0309c3149f13fb1de2645d8f35cfa4d39f00dc8285771770b612d4c6cc6325d7"
+  },
+  "checkpoint": "same_view",
+  "target": {
+    "id": "science_g1_u1_l04:target",
+    "outcome": "Compare two views from the same spot and identify that the Moon’s position can change over time.",
+    "evidence": "Point to the Moon in both views and identify whether it stayed in the same place relative to the landmark.",
+    "fresh_context": "Use a new fixed skyline with the same Moon drawn in a different pair of places.",
+    "exclude_taught_beats": [
+      "landmarks",
+      "same_view"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l04:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "barn",
+        "moon_shape": "round",
+        "positions": [
+          "low left",
+          "high middle"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "place",
+          "label": "Its place"
+        },
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        }
+      ],
+      "rubric": {
+        "correct": "place",
+        "signatures": {
+          "shape": "place_means_shape",
+          "nothing": "moon_stays_in_place"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l04:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "tower",
+        "moon_shape": "round",
+        "positions": [
+          "high left",
+          "high left"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        }
+      ],
+      "rubric": {
+        "correct": "nothing",
+        "signatures": {
+          "shape": "place_means_shape"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l04:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "tree",
+        "moon_shape": "round",
+        "positions": [
+          "low right",
+          "high right"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        }
+      ],
+      "rubric": {
+        "correct": "place",
+        "signatures": {
+          "shape": "place_means_shape",
+          "nothing": "moon_stays_in_place"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l04:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "fence",
+        "moon_shape": "round",
+        "positions": [
+          "high right",
+          "low left"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        }
+      ],
+      "rubric": {
+        "correct": "place",
+        "signatures": {
+          "shape": "place_means_shape",
+          "nothing": "moon_stays_in_place"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l04:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "bridge",
+        "moon_shape": "round",
+        "positions": [
+          "high middle",
+          "high middle"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        },
+        {
+          "id": "shape",
+          "label": "Its shape"
+        }
+      ],
+      "rubric": {
+        "correct": "nothing",
+        "signatures": {
+          "shape": "place_means_shape"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l04:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "school",
+        "moon_shape": "round",
+        "positions": [
+          "low middle",
+          "high left"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        }
+      ],
+      "rubric": {
+        "correct": "place",
+        "signatures": {
+          "shape": "place_means_shape",
+          "nothing": "moon_stays_in_place"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l04:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What changed about the Moon?",
+      "stimulus": {
+        "kind": "fixed_view_sequence",
+        "landmark": "water tank",
+        "moon_shape": "round",
+        "positions": [
+          "high right",
+          "high right"
+        ],
+        "labels": [
+          "Before",
+          "Later"
+        ],
+        "example_data": true
+      },
+      "choices": [
+        {
+          "id": "shape",
+          "label": "Its shape"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing changed"
+        },
+        {
+          "id": "place",
+          "label": "Its place"
+        }
+      ],
+      "rubric": {
+        "correct": "nothing",
+        "signatures": {
+          "shape": "place_means_shape"
+        }
+      },
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "The Moon can look as if it moved to a different place in the same view.",
+      "teacher_action": "Align two pictures of a shed. Point to the round Moon in each. Its place changed. Its shape stayed round.",
+      "speech": [
+        "The Moon can look as if it moved to a different place in the same view."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "The Moon can look as if it moved to a different place in the same view.",
+    "worked_model": "Align two pictures of a shed. Point to the round Moon in each. Its place changed. Its shape stayed round.",
+    "revision_speech": [
+      "The Moon can look as if it moved to a different place in the same view."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Interruption, type LessonControls, type QuestionAnswerer } from './interruption';
 import { initialInterruptionState, type InterruptionState } from './interruption-state';
@@ -20,7 +20,7 @@ export type LessonSlot = {
 
 /** A question makes sense once the teacher has started this part, and not while leaving. */
 export const canAsk = (lesson: Pick<LessonSlot, 'phase' | 'leaving'>) =>
-  !lesson.leaving && (lesson.phase === 'playing' || lesson.phase === 'paused' || lesson.phase === 'complete');
+  !lesson.leaving;
 
 /** React wrapper around Interruption. After each render it uses the latest controls the player passed. */
 export function useInterruption(lesson: LessonSlot, answer?: QuestionAnswerer) {
@@ -31,10 +31,12 @@ export function useInterruption(lesson: LessonSlot, answer?: QuestionAnswerer) {
 
   // If the part changes or the teacher restarts underneath an open question, close it. The
   // player only resumes from its own paused state, so this never talks over a new part.
-  const { partId, phase } = lesson;
+  const { partId, leaving } = lesson;
+  const previousPart = useRef(partId);
   useEffect(() => {
-    if (phase === 'ready' || phase === 'preparing') void interruption.cancel();
-  }, [interruption, partId, phase]);
+    if (previousPart.current !== partId || leaving) void interruption.cancel();
+    previousPart.current = partId;
+  }, [interruption, partId, leaving]);
 
   const subscribe = useCallback((cb: () => void) => interruption.subscribe(cb), [interruption]);
   const state: InterruptionState = useSyncExternalStore(subscribe, interruption.getState, () => initialInterruptionState);

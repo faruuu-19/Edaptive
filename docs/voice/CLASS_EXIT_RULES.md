@@ -35,7 +35,7 @@ rest of the day. These are the rules the system follows. They are implemented in
 | **Snooze** | Only before class, only once per class | Moves this class and all later ones by 5 minutes (as before) |
 | **Parent** | Sees the status; cannot join, leave or snooze for the child | n/a |
 
-Other classes (Science, English, Physical class are placeholders today) keep their times when
+Other classes (Science and English) keep their times when
 Maths is left early. The child simply waits for the next class.
 
 ## What the child sees

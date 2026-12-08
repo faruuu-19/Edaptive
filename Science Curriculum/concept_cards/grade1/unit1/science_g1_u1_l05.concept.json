@@ -1,0 +1,92 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 1,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 5,
+  "concept_id": "science_g1_u1_l05",
+  "title": "Why Other Stars Are Hard to See by Day",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_05/lesson_05.json",
+    "sha256": "95a7e3bbd5015897011027322cfb9c9e5e3fe3eb0e71ba3c676347dd2d475adb",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      24,
+      25
+    ]
+  },
+  "learning_target": "Explain that other stars can still be in the sky even when daylight makes them hard to see.",
+  "scope_boundary": "Focus on visibility. Save constellation names, star distances and seasonal star patterns for separate teaching.",
+  "approved_claims": [
+    "The Sun is a star. Other stars can be in the daytime sky, but the bright sky usually makes them hard to see."
+  ],
+  "prerequisites": [
+    {
+      "concept_id": "science_g1_u1_l02",
+      "learning_target": "Use a model to show that a place has day when it faces the Sun and night when it faces away."
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "dark_sky",
+      "action": "Show the star photo and point at several bright spots.",
+      "notice": "The spots stand out against a dark sky.",
+      "speech": [
+        "Look at the dark sky.",
+        "These little points of light are stars."
+      ],
+      "media": [
+        {
+          "pdf_page": 25,
+          "file": "page_025_img1.png",
+          "show": "Stars against the dark background."
+        }
+      ],
+      "introduces_terms": {},
+      "uses_terms": []
+    },
+    {
+      "id": "bright_background",
+      "action": "Show two simple dot pictures with identical dots. Lighten only the second background. Label it a model.",
+      "notice": "The same dots are harder to see against the bright background.",
+      "speech": [
+        "The dots stay in both pictures.",
+        "They are harder to see here.",
+        "The bright sky makes other stars hard to see by day."
+      ],
+      "media": [],
+      "introduces_terms": {},
+      "uses_terms": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "The other stars go away in daytime.",
+      "evidence": "Says a star no longer exists because the bright background hides it.",
+      "reteach": "Lower the background brightness on the same unchanged dots."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "bright_background",
+    "evidence": "Choose the explanation that the bright sky hides other stars from view. A picture choice or short spoken answer is enough.",
+    "fresh_context": "Use a different pair of dot backgrounds with a fresh arrangement. Keep position and number of dots fixed.",
+    "taught_beat_ids": [
+      "dark_sky",
+      "bright_background"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Card visuals or on-screen model"
+    ],
+    "actions": [
+      "View and point on screen."
+    ],
+    "limits": [
+      "Use pictures. Never ask the child to look directly at the Sun."
+    ]
+  }
+}

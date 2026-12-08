@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttentionSampledV1",
+  "description": "Attention over one window of a class, measured in the child's browser from the camera picture. Only numbers: no picture, video or face data. Sent only when the parent allowed the camera and attention monitoring. Time the camera could not judge (no face, a blink, a hidden tab) is unknown, never inattentive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timetable_id",
+    "slot_id",
+    "mode",
+    "window_s",
+    "engagement",
+    "face_present",
+    "attentive_s",
+    "inattentive_s",
+    "unknown_s",
+    "look_aways"
+  ],
+  "properties": {
+    "timetable_id": { "type": "string", "format": "uuid" },
+    "slot_id": { "type": "string", "format": "uuid" },
+    "concept_id": { "$ref": "../../common/ids.schema.json#/$defs/ConceptId" },
+    "mode": {
+      "description": "simple: head and eye direction against the child's own resting position. calibrated: gaze on the screen from a personal calibration.",
+      "type": "string",
+      "enum": ["simple", "calibrated"]
+    },
+    "window_s": { "description": "Length of the window in seconds.", "type": "integer", "minimum": 1, "maximum": 600 },
+    "engagement": {
+      "description": "Attentive share of the time that could be judged (0-1), or null when nothing could be judged.",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "face_present": { "description": "Share of the window with a face in view (0-1).", "type": "number", "minimum": 0, "maximum": 1 },
+    "attentive_s": { "type": "number", "minimum": 0 },
+    "inattentive_s": { "type": "number", "minimum": 0 },
+    "unknown_s": { "type": "number", "minimum": 0 },
+    "look_aways": { "description": "Times the child turned from attentive to sustained looking away.", "type": "integer", "minimum": 0 }
+  }
+}

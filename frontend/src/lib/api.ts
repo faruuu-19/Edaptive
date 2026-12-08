@@ -46,7 +46,7 @@ export async function checkHealth(): Promise<boolean> {
 
 // --- auth ---------------------------------------------------------------------------
 
-export type AuthStatus = { setup_complete: boolean; actor: Actor | null };
+export type AuthStatus = { setup_complete: boolean; actor: Actor | null; parent_pin_required?: boolean };
 
 export const AUTH_CHANGED_EVENT = 'edaptive-auth-changed';
 async function authPost(path: string, body?: unknown) {
@@ -59,7 +59,7 @@ async function authPost(path: string, body?: unknown) {
 
 export const getAuthStatus = () => request<AuthStatus>("/api/auth/status");
 export const setupHousehold = (pin: string) => post<void>("/api/auth/setup", { pin });
-export const unlockParent = (pin: string) => authPost("/api/auth/parent", { pin });
+export const unlockParent = (pin = "") => authPost("/api/auth/parent", { pin });
 export const pickProfile = (studentId: string) => authPost("/api/auth/student", { student_id: studentId });
 export const signOut = () => authPost("/api/auth/logout");
 // Parent only. Signs out every other device; this browser gets a fresh parent session.

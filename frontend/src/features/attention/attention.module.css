@@ -1,0 +1,49 @@
+/* Parent choice */
+.choice { display: flex; flex-direction: column; gap: 10px; }
+.choiceStatus { font-size: .9rem; font-weight: 700; }
+.options { display: grid; gap: 4px; border: 0; margin: 0; padding: 0; }
+.options:disabled { opacity: .6; }
+.legend { font-weight: 700; margin-bottom: 4px; padding: 0; }
+.option { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: .95rem; cursor: pointer; }
+.option:has(input:checked) strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.option input { margin-top: 4px; accent-color: var(--ink); }
+
+/* Device-check preview */
+.preview { max-width: 280px; }
+
+/* Calibration (before class only) */
+.calibration { position: relative; }
+.hidden { display: none; }
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--paper);
+}
+.step {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dot {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--tomato);
+  box-shadow: 0 0 0 6px var(--paper);
+  transition: left .25s ease, top .25s ease;
+}
+.stop { position: absolute; right: 16px; bottom: 16px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

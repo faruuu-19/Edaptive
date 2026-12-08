@@ -12,17 +12,22 @@ from app.core.identity import CurrentActor, ParentActor, ensure_student_access
 from .models import ConsentDecision
 
 router = APIRouter()
-KINDS = ("camera", "microphone", "lesson_alarm")
+KINDS = ("camera", "microphone", "lesson_alarm", "attention_monitoring", "attention_calibration")
 DEVICE_KINDS = ("camera", "microphone")
+# Attention monitoring runs in the browser on the camera picture; only numbers leave it.
+ATTENTION_KINDS = ("attention_monitoring", "attention_calibration")
 # Camera and microphone grants count only under the policy the parent saw when live input
 # existed. Older "no-input-v1" grants were saved when the dashboard said nothing would turn on,
 # so they are shown as not allowed and the parent has to allow the device again.
 DEVICE_POLICY = "device-input-v1"
 NO_INPUT_POLICY = "no-input-v1"
+ATTENTION_POLICY = "attention-v1"
 
 
 def policy_for(kind):
-    return DEVICE_POLICY if kind in DEVICE_KINDS else NO_INPUT_POLICY
+    if kind in DEVICE_KINDS:
+        return DEVICE_POLICY
+    return ATTENTION_POLICY if kind in ATTENTION_KINDS else NO_INPUT_POLICY
 
 
 class ConsentInput(BaseModel):
@@ -103,10 +108,24 @@ def device_input(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
     return {kind: is_granted(latest(db, actor, student_id, kind), kind) for kind in DEVICE_KINDS}
 
 
+@router.get("/{student_id}/attention")
+def attention(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
+    """The parent's attention choice, as the child's browser may read it. Monitoring needs the camera."""
+    ensure_student_access(actor, student_id)
+    require_child(db, actor, student_id)
+    enabled = is_granted(latest(db, actor, student_id, "camera"), "camera") and is_granted(
+        latest(db, actor, student_id, "attention_monitoring"), "attention_monitoring"
+    )
+    calibration = enabled and is_granted(
+        latest(db, actor, student_id, "attention_calibration"), "attention_calibration"
+    )
+    return {"enabled": enabled, "calibration": calibration}
+
+
 @router.put("/{student_id}/{kind}")
 def decide(
     student_id: uuid.UUID,
-    kind: Literal["camera", "microphone", "lesson_alarm"],
+    kind: Literal["camera", "microphone", "lesson_alarm", "attention_monitoring", "attention_calibration"],
     body: ConsentInput,
     actor: ParentActor,
     db: DbSession,

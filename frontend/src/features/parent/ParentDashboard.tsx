@@ -3,21 +3,28 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import { askBrowserPermission, type BrowserPermission } from '@/features/device-input';
+import { BreakParticipation, BreakSettingsCard } from '@/features/break-activities';
 import { Avatar } from '@/features/home-profile';
 import { lessonAlarm } from '@/features/voice';
 import { getProfile, signOut, type Profile } from '@/lib/api';
 import { getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine } from '@/lib/lesson-delivery-api';
 import { getPermissions, setPermission, type PermissionKind, type Permissions } from '@/lib/parent-api';
+import { AttentionChoice, type AttentionMode } from '@/features/attention';
 import { AttendanceLog } from './AttendanceLog';
 import { ClassStatus } from './ClassStatus';
+import { LessonEvaluations } from './LessonEvaluations';
+import { Reviews } from './Reviews';
 import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
 
-const permissionText = (name: string): Record<PermissionKind, { title: string; about: string; allow: string }> => ({
-  camera: { title: 'Camera', about: `Lessons may use ${name}’s camera on this computer to check attention. Pictures stay on the computer and are never recorded.`, allow: 'Allow camera' },
-  microphone: { title: 'Voice input', about: `Lessons may use ${name}’s microphone on this computer so ${name} can answer by speaking. Audio stays on the computer and is never recorded.`, allow: 'Allow voice input' },
-  lesson_alarm: { title: 'Lesson alarm sound', about: `Plays a short chime on ${name}’s device when class time starts. ${name} can’t turn this on or off.`, allow: 'Allow lesson alarm' },
-});
+const DEVICES = ['camera', 'microphone'] as const;
+const isDevice = (kind: PermissionKind): kind is (typeof DEVICES)[number] => kind === 'camera' || kind === 'microphone';
+const BROWSER_PROBLEM: Record<Exclude<BrowserPermission, 'granted'>, string> = {
+  blocked: 'Blocked by the browser. Allow it in site settings, then try again.',
+  no_device: 'No camera or mic found.',
+  unavailable: 'Allow this on the child’s computer.',
+};
 
 export function ParentDashboard({ studentId }: { studentId: string }) {
   const router = useRouter();
@@ -30,6 +37,7 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
   const [timeSaved, setTimeSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savingPermission, setSavingPermission] = useState<PermissionKind | null>(null);
+  const [browserNote, setBrowserNote] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -45,12 +53,46 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
     catch (error) { setActionError((error as Error).message); }
     finally { setSaving(false); }
   }
+  /**
+   * Camera and microphone are one choice. Allowing also answers the browser's own question now, on this
+   * computer, so the child is never asked in class: the camera then opens by itself and the child only
+   * switches the microphone on and off.
+   */
+  async function decideDevices(granted: boolean) {
+    setSavingPermission('camera'); setActionError(''); setBrowserNote('');
+    try {
+      if (granted) {
+        for (const kind of DEVICES) {
+          const answer = await askBrowserPermission(kind);
+          if (answer !== 'granted') { setBrowserNote(BROWSER_PROBLEM[answer]); break; }
+        }
+      }
+      let latest: Permissions | null = null;
+      for (const kind of DEVICES) latest = await setPermission(studentId, kind, granted);
+      if (latest) setPermissions(latest);
+    } catch (error) { setActionError((error as Error).message); }
+    finally { setSavingPermission(null); }
+  }
   async function decide(kind: PermissionKind, granted: boolean) {
     // Clicking Allow is the browser gesture that lets this device play the chime later.
     if (kind === 'lesson_alarm' && granted) void lessonAlarm().unlock();
     setSavingPermission(kind); setActionError('');
     try { setPermissions(await setPermission(studentId, kind, granted)); }
     catch (error) { setActionError((error as Error).message); }
+    finally { setSavingPermission(null); }
+  }
+  /** Attention is one choice with three answers, saved as two permissions (monitoring, calibration). */
+  async function decideAttention(mode: AttentionMode) {
+    setSavingPermission('attention_monitoring'); setActionError('');
+    try {
+      // Turning off saves monitoring first, so there is never a moment with only calibration on.
+      const steps: [PermissionKind, boolean][] = mode === 'off'
+        ? [['attention_monitoring', false], ['attention_calibration', false]]
+        : [['attention_calibration', mode === 'calibrated'], ['attention_monitoring', true]];
+      let latest: Permissions | null = null;
+      for (const [kind, granted] of steps) latest = await setPermission(studentId, kind, granted);
+      if (latest) setPermissions(latest);
+    } catch (error) { setActionError((error as Error).message); }
     finally { setSavingPermission(null); }
   }
   async function lock() {
@@ -61,46 +103,85 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
   if (loadError) return <div className="stack"><p className="error" role="alert">{loadError}</p><Link className="btn" href="/parent">Back to Children</Link></div>;
   if (!profile || !permissions) return <p role="status">Loading your child’s dashboard…</p>;
 
+  const granted = (kind: PermissionKind) => permissions.permissions.some(p => p.kind === kind && p.granted);
+  const devices = permissions.permissions.filter(p => isDevice(p.kind));
+  const devicesAllowed = devices.length === DEVICES.length && devices.every(p => p.granted);
+  const devicesPartly = !devicesAllowed && devices.some(p => p.granted);
+  const attentionMode: AttentionMode = !granted('attention_monitoring') ? 'off' : granted('attention_calibration') ? 'calibrated' : 'simple';
+  const name = profile.display_name;
+
   return <div className={`stack ${styles.dashboard}`}>
     <header className="row spread">
-      <div><p className="eyebrow">Parent area</p><h1>{profile.display_name}’s dashboard</h1></div>
+      <div><p className="eyebrow">Parent area</p><h1>{name}’s dashboard</h1></div>
       <div className="row"><Link className="btn" href="/parent">Children</Link><button className="btn btn-dark" onClick={() => void lock()}>Lock</button></div>
     </header>
     <div className={`card row spread ${styles.childSummary}`}>
-      <div className="row"><Avatar name={profile.display_name} avatarKey={profile.avatar_key} size={58} /><div><strong>{profile.display_name}</strong><p className="muted">Grade {profile.grade}</p></div></div>
+      <div className="row"><Avatar name={name} avatarKey={profile.avatar_key} size={58} /><div><strong>{name}</strong><p className="muted">Grade {profile.grade}</p></div></div>
       <div><span className="eyebrow">Daily school time</span><p className={styles.schoolTime}>{routine?.start_time ?? 'Not set yet'}</p><small className="muted">Pakistan time</small></div>
     </div>
     {actionError && <p className="error" role="alert">{actionError}</p>}
-    <ClassStatus studentId={studentId} name={profile.display_name} />
-    <AttendanceLog studentId={studentId} name={profile.display_name} />
-    <div className={styles.grid}>
-      <ProgressCard studentId={studentId} name={profile.display_name} />
+
+    <section className={styles.group} aria-labelledby="today-title">
+      <h2 id="today-title" className={styles.groupTitle}>Today</h2>
+      <ClassStatus studentId={studentId} name={name} />
+      <Reviews studentId={studentId} name={name} />
+    </section>
+
+    <section className={styles.group} aria-labelledby="setup-title">
+      <h2 id="setup-title" className={styles.groupTitle}>Set up</h2>
       <section className="card stack" aria-labelledby="school-time-title">
-        <h2 id="school-time-title">School start time</h2>
-        <p>Choose the daily time that suits {profile.display_name}. The system organises lessons, class length, breaks and preparation.</p>
-        <form className="stack" onSubmit={saveTime}>
-          <label className="field">Daily start · Pakistan time<input className="input" type="time" required value={startTime} onChange={event => { setStartTime(event.target.value); setTimeSaved(false); }} /></label>
-          <button className="btn btn-primary" disabled={saving || !startTime}>{saving ? 'Saving…' : 'Save start time'}</button>
-          {timeSaved && <p className="notice" role="status">Daily start time saved.</p>}
-          {routine && <p className="muted">{routine.message}</p>}
+        <h3 id="school-time-title">School start time</h3>
+        <form className={styles.timeForm} onSubmit={saveTime}>
+          <label className="field">Daily start (Pakistan time)<input className="input" type="time" required value={startTime} onChange={event => { setStartTime(event.target.value); setTimeSaved(false); }} /></label>
+          <button className="btn btn-primary" disabled={saving || !startTime}>{saving ? 'Saving…' : 'Save'}</button>
+          <Link className="btn" href={`/timetable?student=${studentId}`}>See {name}’s day</Link>
         </form>
-        <Link className="btn" href={`/timetable?student=${studentId}`}>See {profile.display_name}’s day</Link>
+        {timeSaved && <p className="notice" role="status">Saved.</p>}
       </section>
-      <section className="card stack" aria-labelledby="evaluations-title">
-        <h2 id="evaluations-title">Evaluations</h2>
-        <p role="status"><strong>No evaluations yet.</strong> Results will appear here once {profile.display_name} has been assessed.</p>
-      </section>
-      <section className="card stack" aria-labelledby="permissions-title">
-        <h2 id="permissions-title">Permissions</h2>
-        <p>Your choices are saved for this child. Camera and voice permissions saved before live input was added need to be allowed again.</p>
-        {permissions.permissions.map(permission => { const text = permissionText(profile.display_name)[permission.kind]; return <div className={styles.permission} key={permission.kind}>
-          <div className="row spread"><h3>{text.title}</h3><span className={styles.permissionStatus}>{permission.granted ? 'Allowed' : 'Not allowed'}</span></div>
-          <p>{text.about}</p>
-          <button className="btn" disabled={savingPermission !== null} onClick={() => void decide(permission.kind, !permission.granted)}>{savingPermission === permission.kind ? 'Saving…' : permission.granted ? 'Revoke permission' : text.allow}</button>
-        </div>; })}
-        <p className="notice">Allowing does not switch anything on by itself. The browser will also ask before the camera or microphone opens. Revoking closes an open camera or microphone shortly afterwards, and at once if you unlock the parent area on this computer. No audio or video is recorded, stored or sent anywhere.</p>
-        <p className="muted">The lesson teacher’s spoken voice works independently of microphone permission.</p>
-      </section>
-    </div>
+      <details className={styles.fold}>
+        <summary><strong>Break activities</strong></summary>
+        <BreakSettingsCard key={`break-settings-${studentId}`} studentId={studentId} />
+      </details>
+    </section>
+
+    <section className={styles.group} aria-labelledby="progress-title">
+      <h2 id="progress-title" className={styles.groupTitle}>Progress</h2>
+      <ProgressCard studentId={studentId} name={name} />
+      <details className={styles.fold}>
+        <summary><strong>Attendance</strong></summary>
+        <AttendanceLog studentId={studentId} name={name} />
+      </details>
+      <details className={styles.fold}>
+        <summary><strong>Break choices</strong></summary>
+        <BreakParticipation key={`break-participation-${studentId}`} studentId={studentId} />
+      </details>
+    </section>
+
+    <section className={styles.group} aria-labelledby="evaluations-group-title">
+      <h2 id="evaluations-group-title" className={styles.groupTitle}>Evaluations</h2>
+      <LessonEvaluations key={studentId} studentId={studentId} />
+    </section>
+
+    <section className={styles.group} aria-labelledby="permissions-title">
+      <h2 id="permissions-title" className={styles.groupTitle}>Permissions</h2>
+      <div className={styles.permissionGrid}>
+        <div className={`card ${styles.permissionBox}`}>
+          <div className="row spread"><h3>Camera and mic</h3><span className={styles.permissionStatus}>{devicesAllowed ? 'Allowed' : devicesPartly ? 'Partly' : 'Off'}</span></div>
+          <p className="muted">Used in class. Never recorded.</p>
+          <button className={devicesAllowed ? 'btn' : 'btn btn-primary'} disabled={savingPermission !== null} onClick={() => void decideDevices(!devicesAllowed)}>
+            {savingPermission === 'camera' ? 'Saving…' : devicesAllowed ? 'Turn off' : 'Allow'}</button>
+          {browserNote && <p className="notice" role="alert">{browserNote}</p>}
+        </div>
+        {permissions.permissions.filter(p => p.kind === 'lesson_alarm').map(permission => <div className={`card ${styles.permissionBox}`} key={permission.kind}>
+          <div className="row spread"><h3>Lesson alarm</h3><span className={styles.permissionStatus}>{permission.granted ? 'Allowed' : 'Off'}</span></div>
+          <p className="muted">A chime when class starts.</p>
+          <button className="btn" disabled={savingPermission !== null} onClick={() => void decide(permission.kind, !permission.granted)}>{savingPermission === permission.kind ? 'Saving…' : permission.granted ? 'Turn off' : 'Allow'}</button>
+        </div>)}
+        <div className={`card ${styles.permissionBox}`}>
+          <AttentionChoice childName={name} studentId={studentId} mode={attentionMode} cameraAllowed={granted('camera')}
+            saving={savingPermission !== null} onChoose={choice => void decideAttention(choice)} />
+        </div>
+      </div>
+    </section>
   </div>;
 }

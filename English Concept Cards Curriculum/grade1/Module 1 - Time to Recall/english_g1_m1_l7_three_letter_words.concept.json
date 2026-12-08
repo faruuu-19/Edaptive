@@ -1,0 +1,141 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l7_three_letter_words",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Trace and copy a short word",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_10"
+  },
+  "skill": {
+    "type": "handwriting",
+    "outcome": "Trace and copy a visible three-letter word in the same letter order.",
+    "evidence": "A reviewer observes tracing on the guide and checks that the separate copy contains the same three letters in left-to-right order.",
+    "evidence_modes": [
+      "written_work_human_review",
+      "adult_observation"
+    ],
+    "out_of_scope": [
+      "Spelling from memory",
+      "Reading an unseen word",
+      "Naming a picture"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Trace and copy individual letters on a line.",
+      "if_unverified": "Let the child follow each model letter with a finger before copying."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 7; src_book_07; english_g1_m1_l7_three_letter_words",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "word",
+      "term": "word",
+      "child_meaning": "Letters put together in a form we can read."
+    }
+  ],
+  "examples": [
+    {
+      "id": "cat_model",
+      "text": "cat",
+      "role": "model",
+      "explanation": "Point to c, a and t from left to right. Then model tracing and copying from the visible guide.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "cat_copy",
+      "text": "cat   |   blank copy line",
+      "role": "model",
+      "explanation": "Trace the dotted word, then copy the three letters in the same order on the empty guide.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "letters_out_of_order",
+      "observed_response_pattern": "Copies the three letters with the last two switched.",
+      "possible_explanation": "The child may be copying letter shapes without tracking the order.",
+      "reteach_example_id": "cat_model"
+    }
+  ],
+  "assets": [
+    {
+      "id": "word_guide",
+      "kind": "visual",
+      "locator": "assets/trace-cat.svg",
+      "status": "approved"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "show_word",
+      "action": "show_visual",
+      "example_ids": [
+        "cat_model"
+      ],
+      "asset_ids": [
+        "word_guide"
+      ],
+      "introduces_terms": [
+        "word"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "This word is cat. Start on the left. The first letter is C. The middle letter is A. The last letter is T."
+      ],
+      "fallback_speech": [
+        "Look at cat. Read the letters from left to right."
+      ]
+    },
+    {
+      "id": "copy_word",
+      "action": "show_visual",
+      "example_ids": [
+        "cat_copy"
+      ],
+      "asset_ids": [
+        "word_guide"
+      ],
+      "introduces_terms": [],
+      "uses_terms": [
+        "word"
+      ],
+      "speech": [
+        "Trace the dotted word first.",
+        "Keep the word where you can see it.",
+        "Start on the left. Copy the first letter, then the next, then the last."
+      ],
+      "fallback_speech": [
+        "Trace the dotted word first.",
+        "Start on the left. Copy the first letter, then the next, then the last."
+      ],
+      "protected_speech": [
+        "Trace the dotted word first.",
+        "Start on the left. Copy the first letter, then the next, then the last."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l7_three_letter_words_check",
+    "after_beat_id": "copy_word",
+    "skill_type": "handwriting",
+    "required_term_ids": [
+      "word"
+    ]
+  },
+  "recap": [
+    "Start on the left. Copy each letter in the same order."
+  ]
+}

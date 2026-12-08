@@ -1,6 +1,7 @@
 import type { DeliveryContext } from "@/lib/lesson-delivery-api";
 import { streamPreviewSpeech, type SpeechFrame } from "@/lib/voice-preview-api";
 
+export type SpeechStream = (signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>) => Promise<void>;
 export type NarrationCallbacks = { onPlaying: () => void; onCaption: (index: number) => void; onComplete: () => void };
 
 /** Silence between one sentence and the next, so the teacher breathes and the avatar's mouth is shut. */
@@ -80,6 +81,7 @@ export class LiveNarrator {
   private receivedDone = false;
   private playing = false;
   private stopped = false;
+  private paused = false;
   private caption = -1;
   private utterance = -1; // the sentence being delivered, so chunks of one sentence are not mistaken for new sentences
   private gapMs = SENTENCE_GAP_MS;
@@ -90,8 +92,11 @@ export class LiveNarrator {
     this.analyser.connect(this.context.destination);
   }
 
-  async speak(segmentId: string, voice: string, callbacks: NarrationCallbacks, delivery?: DeliveryContext) {
-    await this.context.resume();
+  /** `stream` replaces the lesson narration request, for example with the spoken answer to a question. */
+  async speak(segmentId: string, voice: string, callbacks: NarrationCallbacks, delivery?: DeliveryContext, stream?: SpeechStream) {
+    // A turn can be replaced before it starts speaking; its context is then closed and must not be touched.
+    if (this.stopped) return;
+    if (!this.paused) await this.context.resume().catch(error => { if (!this.stopped) throw error; });
     if (this.stopped) return;
     let sinkReady = false;
     let sinkFinished = false;
@@ -112,7 +117,7 @@ export class LiveNarrator {
       }
     };
     try {
-      await streamPreviewSpeech(segmentId, voice, this.controller.signal, async (frame: SpeechFrame) => {
+      const onFrame = async (frame: SpeechFrame) => {
         if (this.stopped) return;
         if (frame.type === "done") { this.receivedDone = true; if (sinkReady) this.sink?.end(); complete(); return; }
         if (frame.type === "lecture") {
@@ -134,6 +139,7 @@ export class LiveNarrator {
               onComplete: () => { sinkFinished = true; complete(); },
             });
             sinkReady = true;
+            if (this.paused) this.sink.pause();
           } catch {
             // A worklet can fail even when WebGL loaded. Keep the real lesson audible.
             this.sink.stop();
@@ -165,7 +171,9 @@ export class LiveNarrator {
         source.onended = () => { this.sources.delete(source); source.disconnect(); complete(); };
         source.start(starts);
         if (!this.playing) { this.playing = true; callbacks.onPlaying(); }
-      }, delivery);
+      };
+      if (stream) await stream(this.controller.signal, onFrame);
+      else await streamPreviewSpeech(segmentId, voice, this.controller.signal, onFrame, delivery);
     } catch (error) {
       const cancelled = this.stopped;
       this.cancel();
@@ -173,8 +181,9 @@ export class LiveNarrator {
     }
   }
 
-  async pause() { if (!this.stopped) { this.sink?.pause(); await this.context.suspend(); } }
-  async resume() { if (!this.stopped) { this.sink?.resume(); await this.context.resume(); } }
+  // Pausing can race with the turn changing (which closes the context): a closed context needs nothing more.
+  async pause() { this.paused = true; if (!this.stopped) { this.sink?.pause(); await this.context.suspend().catch(() => undefined); } }
+  async resume() { this.paused = false; if (!this.stopped) { this.sink?.resume(); await this.context.resume().catch(() => undefined); } }
   /** `interrupt` is false only when the part finished by itself, so the sink can play its last sound out. */
   cancel(interrupt = true) {
     if (interrupt) this.sink?.stop();

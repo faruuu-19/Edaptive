@@ -1,0 +1,478 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 3,
+  "assessment_id": "science_g1_u1_l03.assessment.3",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l03",
+    "version": 2,
+    "sha256": "f90ffd347af9c46128f7ee0beb862b74b495bb9558e3200d571f9a277d24c079"
+  },
+  "checkpoint": "daylight_together",
+  "target": {
+    "id": "science_g1_u1_l03:target",
+    "outcome": "Compare two daylight records and identify which one has more time between sunrise and sunset.",
+    "evidence": "Select the record with the longer daylight interval. No clock arithmetic is required.",
+    "fresh_context": "Select the longer of two new daylight bars. Both start at the left and use one mark per hour.",
+    "exclude_taught_beats": [
+      "same_clock",
+      "daylight_bars",
+      "daylight_together"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You picked the bar that shows more time with daylight.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l03:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 6,
+            "sunset_hour": 16,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 10,
+            "sunset_hour": 18,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l03:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 9,
+            "sunset_hour": 17,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 7,
+            "sunset_hour": 18,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l03:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 5,
+            "sunset_hour": 15,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 17,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l03:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 8,
+            "sunset_hour": 15,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 6,
+            "sunset_hour": 18,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l03:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 5,
+            "sunset_hour": 17,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 19,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l03:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 7,
+            "sunset_hour": 15,
+            "color": "orange"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 6,
+            "sunset_hour": 16,
+            "color": "gold"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "B",
+        "signatures": {}
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l03:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which bar shows more time with daylight?",
+      "stimulus": {
+        "kind": "daylight_bars",
+        "x_label": "Time of day",
+        "unit": "hour",
+        "shared_scale": [
+          0,
+          24
+        ],
+        "example_data": true,
+        "series": [
+          {
+            "label": "A",
+            "sunrise_hour": 6,
+            "sunset_hour": 19,
+            "color": "gold"
+          },
+          {
+            "label": "B",
+            "sunrise_hour": 9,
+            "sunset_hour": 20,
+            "color": "orange"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "A",
+          "label": "Top bar"
+        },
+        {
+          "id": "B",
+          "label": "Bottom bar"
+        }
+      ],
+      "rubric": {
+        "correct": "A",
+        "signatures": {
+          "B": "later_sunset_always_more"
+        }
+      },
+      "rephrase": "Look at both bars. Take your time and choose one.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "Daylight lasts from when the Sun comes up to when it goes down. A longer bar shows more daylight.",
+      "teacher_action": "Show nine daylight marks in one row and seven in another. Start both rows at the left.",
+      "speech": [
+        "Let us try a different pair.",
+        "One bar shows nine daylight hours.",
+        "The other shows seven daylight hours.",
+        "Nine hours is more time than seven hours."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "Daylight lasts from when the Sun comes up to when it goes down. A longer bar shows more daylight.",
+    "worked_model": "Show nine daylight marks in one row and seven in another. Start both rows at the left.",
+    "revision_speech": [
+      "Let us try a different pair.",
+      "One bar shows nine daylight hours.",
+      "The other shows seven daylight hours.",
+      "Nine hours is more time than seven hours."
+    ],
+    "seen_stimulus_ids_required": true
+  },
+  "home_practice": "At home, draw a short daylight bar and a long one. Point to the one with more daylight."
+}

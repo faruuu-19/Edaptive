@@ -25,9 +25,30 @@ export async function getPreviewLesson(signal: AbortSignal): Promise<PreviewLess
 
 export async function streamPreviewSpeech(segmentId: string, voice: string, signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>, delivery?: DeliveryContext) {
   const response = await fetch(delivery ? `/api/lesson_delivery/${delivery.timetableId}/narrate` : "/voice-preview-api/narrate", {
-    method: "POST", body: JSON.stringify({ segment_id: segmentId, voice, ...(delivery ? { slot_id: delivery.slotId } : {}) }),
+    method: "POST", body: JSON.stringify(delivery ? { slot_id: delivery.slotId, turn_id: segmentId, voice } : { segment_id: segmentId, voice }),
     headers: { "Content-Type": "application/json" }, cache: "no-store", signal,
   });
+  return readSpeech(response, onFrame);
+}
+
+/** The teacher's spoken answer to a mid-lesson question; the server only speaks an answer it gave. */
+export async function streamAnswerSpeech(delivery: DeliveryContext, text: string, speech: string, signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>) {
+  const response = await fetch(`/api/lesson_delivery/${delivery.timetableId}/question/speak`, {
+    method: "POST", body: JSON.stringify({ slot_id: delivery.slotId, text, speech }),
+    headers: { "Content-Type": "application/json" }, cache: "no-store", signal,
+  });
+  return readSpeech(response, onFrame);
+}
+
+/** One fixed break line in the class voice (lesson_delivery/breaks). The server refuses any other words. */
+export async function streamBreakSpeech(studentId: string, line: { line: string; activity_id?: string; first?: boolean }, signal: AbortSignal, onFrame: (frame: SpeechFrame) => void | Promise<void>) {
+  const response = await fetch(`/api/lesson_delivery/breaks/${studentId}/speak`, {
+    method: "POST", body: JSON.stringify(line), headers: { "Content-Type": "application/json" }, cache: "no-store", signal,
+  });
+  return readSpeech(response, onFrame);
+}
+
+async function readSpeech(response: Response, onFrame: (frame: SpeechFrame) => void | Promise<void>) {
   if (!response.ok || !response.body) {
     const error = await response.json().catch(() => null);
     throw new Error(error?.detail ?? "The teacher could not start. Please retry.");

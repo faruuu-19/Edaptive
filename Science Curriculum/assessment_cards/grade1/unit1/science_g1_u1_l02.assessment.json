@@ -1,0 +1,397 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g1_u1_l02.assessment.v2",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g1_u1_l02",
+    "version": 2,
+    "sha256": "d1ead5097788966f2a060d0f11dfcaa98b219bf7f0931826bba811d5cbe6d8a4"
+  },
+  "checkpoint": "turn",
+  "target": {
+    "id": "science_g1_u1_l02:target",
+    "outcome": "Use a model to show that a place has day when it faces the Sun and night when it faces away.",
+    "evidence": "Use a new model to identify which marked place has day and which has night using light direction.",
+    "fresh_context": "Change the lamp and marker positions. Include a prediction about what happens to the same marker after Earth turns.",
+    "exclude_taught_beats": [
+      "light_side",
+      "turn"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g1_u1_l02:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the dot where it is day.",
+      "stimulus": {
+        "kind": "lit_earth",
+        "lamp_side": "left",
+        "marker_shape": "circle",
+        "marked_places": [
+          {
+            "id": "left",
+            "height": "high"
+          },
+          {
+            "id": "right",
+            "height": "low"
+          }
+        ],
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "left",
+          "label": "Left dot"
+        },
+        {
+          "id": "right",
+          "label": "Right dot"
+        }
+      ],
+      "rubric": {
+        "correct": "left",
+        "signatures": {
+          "right": "faces_away_means_day"
+        }
+      },
+      "correct_feedback": "The light shines on that dot. It is day there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g1_u1_l02:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "After the turn, will it be day or night at the dot?",
+      "stimulus": {
+        "kind": "turning_earth",
+        "lamp_side": "right",
+        "marker_side": "right",
+        "marker_shape": "square",
+        "turn": "half_turn",
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "day",
+          "label": "Day"
+        },
+        {
+          "id": "night",
+          "label": "Night"
+        }
+      ],
+      "rubric": {
+        "correct": "night",
+        "signatures": {}
+      },
+      "correct_feedback": "The dot turns away from the light. It is night there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g1_u1_l02:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the dot where it is day.",
+      "stimulus": {
+        "kind": "lit_earth",
+        "lamp_side": "right",
+        "marker_shape": "triangle",
+        "marked_places": [
+          {
+            "id": "left",
+            "height": "low"
+          },
+          {
+            "id": "right",
+            "height": "middle"
+          }
+        ],
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "left",
+          "label": "Left dot"
+        },
+        {
+          "id": "right",
+          "label": "Right dot"
+        }
+      ],
+      "rubric": {
+        "correct": "right",
+        "signatures": {
+          "left": "faces_away_means_day"
+        }
+      },
+      "correct_feedback": "The light shines on that dot. It is day there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g1_u1_l02:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the dot where it is night.",
+      "stimulus": {
+        "kind": "lit_earth",
+        "lamp_side": "left",
+        "marker_shape": "diamond",
+        "marked_places": [
+          {
+            "id": "left",
+            "height": "high"
+          },
+          {
+            "id": "right",
+            "height": "high"
+          }
+        ],
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "left",
+          "label": "Left dot"
+        },
+        {
+          "id": "right",
+          "label": "Right dot"
+        }
+      ],
+      "rubric": {
+        "correct": "right",
+        "signatures": {
+          "left": "faces_away_means_day"
+        }
+      },
+      "correct_feedback": "That dot is on the dark side. It is night there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g1_u1_l02:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "After the turn, will it be day or night at the dot?",
+      "stimulus": {
+        "kind": "turning_earth",
+        "lamp_side": "right",
+        "marker_side": "left",
+        "marker_shape": "diamond",
+        "turn": "half_turn",
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "day",
+          "label": "Day"
+        },
+        {
+          "id": "night",
+          "label": "Night"
+        }
+      ],
+      "rubric": {
+        "correct": "day",
+        "signatures": {}
+      },
+      "correct_feedback": "The dot turns into the light. It is day there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g1_u1_l02:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Tap the dot where it is day.",
+      "stimulus": {
+        "kind": "lit_earth",
+        "lamp_side": "right",
+        "marker_shape": "star",
+        "marked_places": [
+          {
+            "id": "left",
+            "height": "low"
+          },
+          {
+            "id": "right",
+            "height": "high"
+          }
+        ],
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "left",
+          "label": "Left dot"
+        },
+        {
+          "id": "right",
+          "label": "Right dot"
+        }
+      ],
+      "rubric": {
+        "correct": "right",
+        "signatures": {
+          "left": "faces_away_means_day"
+        }
+      },
+      "correct_feedback": "The light shines on that dot. It is day there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g1_u1_l02:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "After the turn, will it be day or night at the dot?",
+      "stimulus": {
+        "kind": "turning_earth",
+        "lamp_side": "left",
+        "marker_side": "right",
+        "marker_shape": "star",
+        "turn": "half_turn",
+        "scale": "diagram"
+      },
+      "choices": [
+        {
+          "id": "day",
+          "label": "Day"
+        },
+        {
+          "id": "night",
+          "label": "Night"
+        }
+      ],
+      "rubric": {
+        "correct": "day",
+        "signatures": {}
+      },
+      "correct_feedback": "The dot turns into the light. It is day there.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "It is day on the light side. It is night on the dark side.",
+      "teacher_action": "Keep the lamp on. Turn a ball with a striped marker. Show the marker moving out of the light.",
+      "speech": [
+        "It is day on the light side. It is night on the dark side."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "It is day on the light side. It is night on the dark side.",
+    "worked_model": "Keep the lamp on. Turn a ball with a striped marker. Show the marker moving out of the light.",
+    "revision_speech": [
+      "It is day on the light side. It is night on the dark side."
+    ],
+    "seen_stimulus_ids_required": true
+  }
+}

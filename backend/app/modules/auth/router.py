@@ -42,6 +42,10 @@ class PinBody(BaseModel):
     pin: Pin
 
 
+class ParentBody(BaseModel):
+    pin: str = ""
+
+
 class ChangePinBody(BaseModel):
     current_pin: Pin
     new_pin: Pin
@@ -60,6 +64,7 @@ class ActorOut(BaseModel):
 class StatusOut(BaseModel):
     setup_complete: bool
     actor: ActorOut | None
+    parent_pin_required: bool = True
 
 
 def _set_cookie(response: Response, token: str) -> None:
@@ -81,6 +86,7 @@ def auth_status(request: Request, db: DbSession) -> StatusOut:
     return StatusOut(
         setup_complete=get_household(db) is not None,
         actor=ActorOut(**actor.__dict__) if actor else None,
+        parent_pin_required=service.parent_pin_required(),
     )
 
 
@@ -90,7 +96,9 @@ def setup(body: PinBody, response: Response, db: DbSession) -> None:
 
 
 @router.post("/parent", status_code=status.HTTP_204_NO_CONTENT)
-def unlock_parent(body: PinBody, response: Response, db: DbSession) -> None:
+def unlock_parent(body: ParentBody, response: Response, db: DbSession) -> None:
+    if service.parent_pin_required() and not PIN_PATTERN.fullmatch(body.pin):
+        raise HTTPException(422, "Use 4 to 6 digits.")
     _set_cookie(response, _run(lambda: service.sign_in_parent(db, body.pin)))
 
 

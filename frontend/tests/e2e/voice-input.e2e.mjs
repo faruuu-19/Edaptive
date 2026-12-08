@@ -1,7 +1,7 @@
 // End-to-end test of voice input (Track C, Final-1 week 4).
 //
 // Drives a real headless Chrome over the DevTools protocol against the running app: the
-// frontend (localhost:3000), the backend (localhost:8000) and the speech helper (127.0.0.1:8767).
+// frontend (localhost:3000), the backend (localhost:8000) and the speech helper (127.0.0.1:8768).
 // Chrome's fake microphone plays a sentence made on the fly with macOS `say` and ffmpeg, and its
 // fake camera shows a test picture. Nothing is installed and no file is left behind.
 //
@@ -25,9 +25,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const FRONTEND = 'http://localhost:3000';
-const BACKEND = 'http://localhost:8000';
-const SPEECH = 'http://127.0.0.1:8767';
+const FRONTEND = process.env.EDAPTIVE_E2E_FRONTEND ?? 'http://localhost:3000';
+const BACKEND = process.env.EDAPTIVE_E2E_BACKEND ?? 'http://localhost:8000';
+const SPEECH = 'http://127.0.0.1:8768';
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FFMPEG = process.env.FFMPEG_PATH ?? '/usr/local/bin/ffmpeg';
 const PIN = process.env.EDAPTIVE_E2E_PARENT_PIN ?? '';
@@ -231,7 +231,7 @@ const DOM = `({
   input(label, within) {
     const root = this.region(within);
     const tag = root && [...root.querySelectorAll('label')].find(l => l.textContent.trim() === label);
-    return tag && document.getElementById(tag.htmlFor);
+    return tag && (document.getElementById(tag.htmlFor) || tag.querySelector('input, textarea'));
   },
   text(within) { const root = this.region(within); return root ? root.innerText.replace(/\\s+/g, ' ') : ''; },
   status(within) { const root = this.region(within); const s = root && root.querySelector('[role=status]'); return s ? s.innerText.trim() : ''; },
@@ -515,52 +515,41 @@ async function scenarioF() {
     await page.click('Start practice', PRACTICE);
     await page.waitForStatus('The teacher is talking', PRACTICE);
 
-    // Ask by voice.
+    // The lesson microphone sends speech automatically, then stays available for follow-ups.
     let started = Date.now();
-    await page.click('I have a question', PRACTICE);
+    await page.click('Turn on microphone', PRACTICE);
     await page.waitForStatus('The teacher is paused', PRACTICE);
-    time('f', 'question: press to teacher paused', Date.now() - started);
-    await page.waitForText('What is your question?', 'dialog');
-    await page.waitFor('microphone open for the question', d => !!d.button('Say your answer', 'dialog'));
-    assert.equal(await teacher(page), 'The teacher is paused', 'teacher is quiet while the microphone is open');
-    assert.equal(await page.liveTracks('audio'), 1);
-    const heard = await speak(page, 'f', {
-      within: 'dialog', label: 'Your question', speechMs, check: t => /spider/i.test(t),
-    });
-    await page.click('Ask', 'dialog');
-    await page.waitForText(NO_ANSWER, 'dialog');
-    assert.equal(await page.liveTracks('audio'), 0, 'microphone closed once the question was sent');
+    time('f', 'microphone on to teacher paused', Date.now() - started);
+    await page.waitFor('microphone open for the conversation', d => d.liveTracks('audio') === 1);
+    await page.waitForText(NO_ANSWER, 'Talk to your teacher', 30000);
+    const heard = QUESTION;
+    assert.equal(await page.liveTracks('audio'), 1, 'microphone stays on for a follow-up');
     assert.equal(await teacher(page), 'The teacher is paused');
+    assert.equal(await page.eval(d => /What you asked|Recent questions/.test(d.text('Talk to your teacher'))), false);
     started = Date.now();
-    await page.click('Keep going', 'dialog');
+    await page.click('Turn off microphone', PRACTICE);
     await page.waitForStatus('The teacher is talking', PRACTICE);
-    time('f', 'Keep going to teacher talking', Date.now() - started);
-    assert.equal(await page.eval(() => !!document.querySelector('dialog[open]')), false, 'question panel closed');
-    assert.equal(await page.liveTracks('audio'), 0, 'no microphone open while the teacher talks');
-    assert.ok((await page.eval(d => d.status('Microphone'))).startsWith('Microphone is off'), 'microphone card shows off');
+    time('f', 'microphone off to teacher talking', Date.now() - started);
+    assert.equal(await page.liveTracks('audio'), 0);
 
-    // Escape while asking carries on.
-    await page.click('I have a question', PRACTICE);
+    // Muting also works before an utterance completes.
+    await page.click('Turn on microphone', PRACTICE);
     await page.waitForStatus('The teacher is paused', PRACTICE);
-    await page.waitFor('microphone open for the question', d => !!d.button('Say your answer', 'dialog'));
-    await page.key('Escape', 'Escape', 27);
+    await page.click('Turn off microphone', PRACTICE);
     await page.waitForStatus('The teacher is talking', PRACTICE);
-    await page.waitFor('panel and microphone closed after Escape',
-      d => !document.querySelector('dialog[open]') && d.liveTracks('audio') === 0);
+    await page.waitFor('microphone closed after muting', d => d.liveTracks('audio') === 0);
 
-    // "Hear this part again" restarts the part.
-    await page.waitFor('practice part a few seconds in', d => /played 1 time, ([2-9]|\d\d) seconds in/.test(d.text('Practice question')));
+    // Typing remains available without opening a microphone; replay starts the same part again.
     const typed = 'Why do we carry the one?';
-    await page.click('I have a question', PRACTICE);
+    await page.click('Type a question', PRACTICE);
     await page.waitForStatus('The teacher is paused', PRACTICE);
-    await page.type('Your question', typed, 'dialog');
-    await page.click('Ask', 'dialog');
-    await page.waitForText(NO_ANSWER, 'dialog');
-    await page.waitForText(heard, 'dialog');   // the earlier question is in this lesson's list
-    await page.click('Hear this part again', 'dialog');
+    await page.type('Say something or type here', typed, 'Talk to your teacher');
+    await page.click('Send', 'Talk to your teacher');
+    await page.waitForText(NO_ANSWER, 'Talk to your teacher');
+    assert.equal(await page.liveTracks('audio'), 0);
+    await page.click('Hear this part again', 'Talk to your teacher');
     await page.waitForStatus('The teacher is talking', PRACTICE);
     await page.waitForText('Part played 2 times, 0 seconds in', PRACTICE, 3000);
-    assert.equal(await page.liveTracks('audio'), 0);
     return {
       log: await page.networkLog(), baseline, after: await page.storage(), storageEvents: page.storageEvents,
       words: [heard, typed],
@@ -600,13 +589,12 @@ test('d. browser permission blocked: blocked message shows and typing still work
 
     await page.click('Start practice', PRACTICE);
     await page.waitForStatus('The teacher is talking', PRACTICE);
-    await page.click('I have a question', PRACTICE);
-    await page.waitForText('The microphone is blocked on this computer. You can type instead.', 'dialog');
-    assert.equal(await page.eval(d => !!d.button('Say your answer', 'dialog')), false, 'no speak button without a microphone');
-    await page.type('Your question', 'What is a fraction?', 'dialog');
-    await page.click('Ask', 'dialog');
-    await page.waitForText(NO_ANSWER, 'dialog');
-    await page.click('Keep going', 'dialog');
+    await page.click('Turn on microphone', PRACTICE);
+    await page.waitForText('The microphone is blocked on this computer', 'Talk to your teacher');
+    await page.type('Say something or type here', 'What is a fraction?', 'Talk to your teacher');
+    await page.click('Send', 'Talk to your teacher');
+    await page.waitForText(NO_ANSWER, 'Talk to your teacher');
+    await page.click('Back to the lesson', 'Talk to your teacher');
     await page.waitForStatus('The teacher is talking', PRACTICE);
   });
 });

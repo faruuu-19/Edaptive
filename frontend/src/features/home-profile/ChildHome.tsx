@@ -11,14 +11,28 @@ import styles from "./home-profile.module.css";
 import { BookIcon, FlaskIcon, MathsIcon, SwitchIcon } from "./icons";
 import { Pip } from "@/features/theme";
 
-// Maths is the Mid-1 slice; English and Science reuse the same pipeline later (roadmap).
 const SUBJECTS = [
-  { key: "math", Icon: MathsIcon, art: "var(--tomato-soft)", name: "Maths", tag: "numbers & patterns", note: "", current: true },
-  { key: "english", Icon: BookIcon, art: "var(--mustard-soft)", name: "English", tag: "stories & words", note: "Coming soon", current: false },
-  { key: "science", Icon: FlaskIcon, art: "var(--teal-soft)", name: "Science", tag: "wonder & discovery", note: "Coming soon", current: false },
+  { key: "math", Icon: MathsIcon, art: "var(--tomato-soft)", name: "Maths", tag: "numbers & patterns" },
+  { key: "science", Icon: FlaskIcon, art: "var(--teal-soft)", name: "Science", tag: "wonder & discovery" },
+  { key: "english", Icon: BookIcon, art: "var(--mustard-soft)", name: "English", tag: "stories & words" },
 ];
 
-export function ChildHome({ profile, mathsHref, mathsNote, aside }: { profile: Profile; mathsHref?: string; mathsNote?: ReactNode; aside?: ReactNode }) {
+type Props = {
+  profile: Profile;
+  /** Each subject's line, e.g. today's lesson status. A subject without one says "Coming soon". */
+  notes?: Partial<Record<string, ReactNode>>;
+  /** Subjects that open somewhere when tapped. */
+  hrefs?: Partial<Record<string, string>>;
+  /** The subject of the next class, highlighted. */
+  currentSubject?: string;
+  aside?: ReactNode;
+  /** Subject keys in today's class order; the cards follow it. Others keep the default order after them. */
+  order?: string[];
+};
+
+export function ChildHome({ profile, notes = {}, hrefs = {}, currentSubject = "math", aside, order = [] }: Props) {
+  const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length + SUBJECTS.findIndex(s => s.key === key));
+  const subjects = [...SUBJECTS].sort((a, b) => rank(a.key) - rank(b.key));
   const router = useRouter();
 
   async function switchProfile() {
@@ -48,7 +62,9 @@ export function ChildHome({ profile, mathsHref, mathsNote, aside }: { profile: P
       <div className="ui-subjects-block">
       <h2 className="ui-section-title" style={{ fontWeight: 600 }}>Your <span className="ui-accent">subjects</span></h2>
       <div className={`${styles.subjects} ui-subjects`}>
-        {SUBJECTS.map(({ key, Icon, art, name, tag, note, current }) => {
+        {subjects.map(({ key, Icon, art, name, tag }) => {
+          const current = key === currentSubject;
+          const href = hrefs[key];
           const className = `${styles.subject} ${current ? styles.subjectCurrent : ""} ui-subject ${current ? "ui-subject-current" : ""}`;
           const content = <>
             <div className={`${styles.subjectArt} ui-subject-art`} style={{ background: art }}>
@@ -56,11 +72,11 @@ export function ChildHome({ profile, mathsHref, mathsNote, aside }: { profile: P
             </div>
             <span className={`${styles.subjectName} ui-subject-name`}>{name}</span>
             <span className="ui-subject-tag ui-playful-only">{tag}</span>
-            <span className={`${styles.subjectNote} ui-subject-note`}>{key === "math" ? mathsNote : note}</span>
-            {key === "math" && mathsHref && <span className="ui-subject-go ui-playful-only" aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>}
+            <span className={`${styles.subjectNote} ui-subject-note`}>{notes[key] ?? "Coming soon"}</span>
+            {href && <span className="ui-subject-go ui-playful-only" aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>}
           </>;
-          return key === "math" && mathsHref ? (
-            <Link key={key} data-subject={key} className={`${className} ${styles.subjectLink}`} href={mathsHref}>
+          return href ? (
+            <Link key={key} data-subject={key} className={`${className} ${styles.subjectLink}`} href={href}>
               {content}
             </Link>
           ) : <div key={key} data-subject={key} className={className}>{content}</div>;

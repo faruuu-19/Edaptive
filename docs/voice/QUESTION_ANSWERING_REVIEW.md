@@ -1,0 +1,35 @@
+# Mid-lesson question answering review
+
+V4 scored 98/117 with Qwen and 87/117 with rules. Qwen supplied 43 replies. Those counts measure the original scorer's lexical checks, not correctness or teaching value. The stored timings measure text production. They do not include transcription, Kokoro startup, or playback. The live path checks lexical overlap and numbers, but previously let cited evidence satisfy topic coverage even if the actual reply missed the target. The model's own paraphrase could also reinterpret an unsupported question. Relevant words and a valid source ID cannot prove relevance or entailment.
+
+| V4 miss | Cause and judgment |
+| --- | --- |
+| `m2_say_ten` | Understanding discarded “say” and number words. Retrieval favored the currently spoken ten-frame fact over the labelled Say Ten card explanation. Checker evaluated matching vocabulary and acceptable numbers instead of the named phrase. |
+| `m2_how_take_from_ten`, `m2_how_make_ten`, `m3_why_five_up`, `m3_how_round` | Retrieval treated operands as unimportant; nearby examples beat exact ones. The checker permitted numbers from other shown facts. |
+| `en_lines_whatif_wobbly`, `m1_whatif_wrong`, `m4_whatif_forget`, `m2_whatif_no_ones` | The prompt asked for consequences without requiring the selected fact to supply them. Fallback preferred generic methods or generic reassurance. The card supports specific next steps in several of these cases. |
+| `en_lines_purpose`, `en_lines_wrong_premise`, `en_letters_why_two`, `m1_why_five_whole`, `m3_how_halfway`, `sc_what_if_stop` | Loose retrieval let one overlapping word win. The “our lesson says” prefix signaled uncertainty but left definitions and unrelated examples ranked above what the child needed. The halfway procedure needs a midpoint; the Earth question asks about losing the daily turning pattern. |
+| `en_letters_difference_bd`, `sc_isit_sun_off`, `m2_another_way`, `en_lines_how_hold`, `en_lines_how_vertical`, `m1_why_fingers`, `m1_isit_parts`, `m4_explain_again`, `sc_why_night` | Several card-path failures are sentence-length failures. Some are also semantic: b/d should give both directions, Sun off needs a clear correction, and pencil grip is outside this card's teaching scope. The honest prefix can itself make a short sentence score long. |
+| `edge_follow_up_that` | Rewriting the follow-up as the previous question erased its “why”. No reliable anaphora resolution remained. |
+| `off_silly_big` | The arithmetic parser accepted one token per operand and fell through to the draft dictionary's meaning of add. |
+| `en_lines_why_trace` | Qwen's reason about copying marks is defensible. The scorer demands one of a narrow group of literal words. Rules' definition alone is weak despite passing. |
+| `m4_why_ones_first` | Genuine miss. Saying that the method starts at the right repeats the instruction and gives no reason about regrouping into the next place. |
+| `m4_why_called_regroup` | Swapping ten ones for one ten helps explain regrouping, although it could explicitly say the group changes. The scorer's required words miss valid “swap” wording. |
+| `m2_check_during_q` | Generic rechecking is reasonable, but repeating work can repeat the same error. The scorer wants a ten-frame or counting check. A relevant card hint can give that without the result. |
+| `m3_whatif_exact`, `m3_difference_round_exact`, `sc_how_day_night` | Rule-only misses caused by alias/intent handling, and a fallback that selected an isolated sentence about daytime instead of the transition across both states. |
+
+## False passes in the stored runs
+
+I read the passing replies in both files. The following are incorrect, circular, incomplete, overly broad, or only superficially responsive. Many have a shared word with the child but fail to supply the requested move.
+
+| Area | Passing IDs that need review |
+| --- | --- |
+| Lines and writing | `en_lines_isit_circle` conflates the circle with its outline. `en_lines_why_bend` is circular. `en_lines_why_lift` repeats instructions without explaining the effect. `en_lines_how_curved` describes the shape. `en_lines_how_hold` gives an unhelpful and out-of-scope instruction. `en_lines_how_vertical` identifies a shape instead of demonstrating how to draw it. `en_lines_example` supplies no new example. `en_lines_explain_again` repeats the wording. Rules' `en_lines_why_slanted` and `en_lines_why_trace` give definitions alone. |
+| Letter shapes | `en_letters_meaning_capital` is circular if a learner does not know “capital.” Rules' `en_letters_isit` never states the two shapes are the same letter. |
+| Hidden numbers | `m1_how_find_hiding` and `m1_how_during_q` state the concept without a next step. Rules' `m1_how_know_three` discusses two instead of three, `m1_why_count_dots` defines counting, and `m1_whatif_wrong` gives no way to catch a double count. |
+| Place value and addition | `m2_why_make_ten` repeats the computation. `m2_whatif_no_ones` assumes addition or subtraction without making its scope clear. `m4_why_line_up` rules discuss digit limits instead of matching places. `m4_how_check` relies on repeating the same procedure. `m4_another_way_left` wrongly rules out other addition methods rather than scoping the answer to this written method. `m4_example` from Qwen repeats directions without an example. `m4_answer_request` uses a rounding clue in an addition lesson, as does rules' `m4_during_q_how`. |
+| Context and speech | `edge_long` ignores what to do with the extra ten. Rules' `edge_speech_four` swaps in an unrelated sum. Rules' `edge_roman_urdu` gives an instance without the rounding rule. `app_how_long` asserts “soon” without timetable evidence. `off_other_lesson` scores in-bank as an arithmetic answer even in another subject. It tests an approved extension rather than off-topic refusal. |
+| Science | `sc_meaning_earth` labels the model without defining Earth. `sc_why_night` could imply the entire planet faces away rather than one place. `sc_how_day_night` has the same ambiguity. Rules' `sc_why_light_day` identifies objects in the demonstration without connecting light to daytime. |
+
+## Evidence and test limits
+
+The original bank spans seven cards, concentrates on Grade 1, and has one follow-up, one off-topic Science case and little variation in teaching state. Some benchmark turns are hand-authored and are not equivalent to a saved runtime turn. Prefix word matching can reward “curved” in a wrong statement, and the novelty check can reward a single irrelevant new word. Short safety examples miss indirect disclosures. The same named examples were reused during earlier prompt edits, so their apparent improvement can reflect tuning. The new 66-item synthetic bank uses seven disjoint cards across all three subjects and tests follow-ups, unclear speech, direct requests during an exercise, wrong premises and unrelated questions. The baseline was captured before implementation. Its labels still need teacher review, and it does not represent real microphone recognition. The original scorer and old bank remain unchanged.

@@ -86,6 +86,7 @@ export class AvatarVoice implements AvatarVoiceSink {
   async prepare(sampleRate: number, callbacks: NonNullable<AvatarVoice['callbacks']>) {
     this.callbacks = callbacks;
     try {
+      if (!this.audible()) throw new Error('The teacher audio was shut down.');
       await this.begin(sampleRate);
     } catch (error) {
       this.stop();
@@ -160,19 +161,24 @@ export class AvatarVoice implements AvatarVoiceSink {
     this.plan = null;
     this.callbacks = null;
     this.clearGestures();
-    if (this.unavailable) return;
+    if (this.unavailable || !this.audible()) return;
     try { this.head.streamInterrupt(); } catch { /* not streaming */ }
     this.head.stopSpeaking();
     this.head.stopGesture(300);
   }
 
   // TalkingHead's stop() suspends its audio clock and animation together; start() resumes both.
+  // Neither handles a closed AudioContext (a replaced teacher), so skip them then.
   pause() {
-    this.head.stop();
+    if (this.audible()) this.head.stop();
   }
 
   resume() {
-    this.head.start();
+    if (this.audible()) this.head.start();
+  }
+
+  private audible() {
+    return this.head.audioCtx?.state !== 'closed';
   }
 
   private begin(sampleRate: number): Promise<void> {

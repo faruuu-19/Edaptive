@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getAuthStatus } from '@/lib/api';
-import { getLessonAlarmSetting, getTimetables } from '@/lib/lesson-delivery-api';
+import { getLessonAlarmSetting } from '@/lib/lesson-delivery-api';
+import { chooseDay } from './DayPlan';
+import { useSchoolDay } from './school-day';
+import { SUBJECT_NAMES } from './slot-status';
 import { lessonAlarm } from '@/features/voice';
 
 /**
@@ -13,8 +16,7 @@ import { lessonAlarm } from '@/features/voice';
  */
 export function ScheduledAlarm() {
   const pathname = usePathname();
-  const [student, setStudent] = useState(false);
-  const [due, setDue] = useState(false);
+  const [studentId, setStudentId] = useState<string | null>(null);
   const [sound, setSound] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   useEffect(() => {
@@ -22,22 +24,23 @@ export function ScheduledAlarm() {
     async function poll() {
       try {
         const status = await getAuthStatus();
-        if (!active) return;
-        const id = status.actor?.role === 'student' ? status.actor.student_id : null;
-        setStudent(!!id);
-        if (id) {
-          const result = await getTimetables(id);
-          const alarm = await getLessonAlarmSetting(id).catch(() => ({ granted: false }));
-          const timetable = result.timetables.find(t => t.status === 'active');
-          const slot = timetable?.slots.find(s => s.id === timetable.current_slot_id);
-          if (active) { setDue(slot?.class_phase === 'ringing'); setSound(alarm.granted); }
-        } else { setDue(false); setSound(false); }
-      } catch { if (active) setDue(false); }
+        const id = status.actor?.role === 'student' ? status.actor.student_id ?? null : null;
+        const alarm = id ? await getLessonAlarmSetting(id).catch(() => ({ granted: false })) : { granted: false };
+        if (active) { setStudentId(id); setSound(alarm.granted); }
+      } catch { if (active) setStudentId(null); }
       if (active) timer = setTimeout(poll, 1500);
     }
     void poll();
     return () => { active = false; clearTimeout(timer); };
   }, []);
+  // The same shared timetable every other page reads, so the notice appears and clears with them.
+  const school = useSchoolDay(studentId);
+  const day = chooseDay(school.timetables);
+  const timetable = day?.status === 'active' ? day : undefined;
+  const ringing = timetable?.slots.find(s => s.id === timetable.current_slot_id && s.class_phase === 'ringing');
+  const student = !!studentId;
+  const due = student && !!ringing;
+  const subject = SUBJECT_NAMES[ringing?.subject ?? ''] ?? 'your';
   useEffect(() => {
     if (!student) return;
     let active = true;
@@ -55,11 +58,11 @@ export function ScheduledAlarm() {
     return () => { active = false; lessonAlarm().stop(); };
   }, [due, sound]);
   const needsTap = student && due && sound && !audioReady;
-  // On the Maths screen the class card already says it is time; a second notice there is noise.
+  // On the class screen the class card already says it is time; a second notice there is noise.
   if (!student || !due || (pathname.startsWith('/timetable') && !needsTap)) return null;
   return <aside className="page" aria-label="Scheduled class notification">
     <div className="card row spread" role="alert">
-      <p>{needsTap ? 'Tap to hear your class chime.' : 'It’s time for your Maths class.'}</p>
+      <p>{needsTap ? 'Tap to hear your class chime.' : `It’s time for your ${subject} class.`}</p>
       {needsTap && <button className="btn" onClick={() => { void lessonAlarm().unlock().then(setAudioReady); }}>Enable sound</button>}
       {!pathname.startsWith('/timetable') && <Link className="btn btn-primary" href="/timetable">Open class</Link>}
     </div>

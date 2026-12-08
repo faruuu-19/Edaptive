@@ -1,0 +1,133 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l5_write_alphabet_order",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Find a missing letter in alphabet order",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_8"
+  },
+  "skill": {
+    "type": "alphabet_sequence",
+    "outcome": "Choose or type the missing letter between two shown neighbours in the alphabet.",
+    "evidence": "Complete new short letter sequences, preserving the requested capital or lowercase form.",
+    "evidence_modes": [
+      "selection",
+      "typed_text"
+    ],
+    "out_of_scope": [
+      "Handwriting",
+      "Writing all 26 letters",
+      "Naming a letter sound"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Recognise the printed letters used in the examples.",
+      "if_unverified": "Show the complete three-letter row before using a gap."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 6; src_book_06; english_g1_m1_l5_write_alphabet_order",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "order",
+      "term": "alphabet order",
+      "child_meaning": "The usual order of the letters."
+    }
+  ],
+  "examples": [
+    {
+      "id": "upper",
+      "text": "G   H   I",
+      "role": "model",
+      "explanation": "Read from left to right. H comes after G and before I.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "lower",
+      "text": "p   q   r",
+      "role": "model",
+      "explanation": "Read from left to right. Small q comes between small p and small r.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "skips_middle",
+      "observed_response_pattern": "Puts I in the space between G and I.",
+      "possible_explanation": "The child may copy the letter they see after the gap.",
+      "reteach_example_id": "upper"
+    }
+  ],
+  "assets": [],
+  "teaching_beats": [
+    {
+      "id": "upper_order",
+      "action": "show_text",
+      "example_ids": [
+        "upper"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [
+        "order"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "Read the letters from left to right.",
+        "H comes after G and before the letter I."
+      ],
+      "fallback_speech": [
+        "Read the letters from left to right.",
+        "H comes after G and before the letter I."
+      ],
+      "protected_speech": [
+        "Read the letters from left to right.",
+        "H comes after G and before the letter I."
+      ]
+    },
+    {
+      "id": "lower_order",
+      "action": "show_text",
+      "example_ids": [
+        "lower"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "order"
+      ],
+      "speech": [
+        "Small q comes after small p and before small r.",
+        "Look at the letters beside small q."
+      ],
+      "fallback_speech": [
+        "Small q comes after small p and before small r."
+      ],
+      "protected_speech": [
+        "Small q comes after small p and before small r."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l5_write_alphabet_order_check",
+    "after_beat_id": "lower_order",
+    "skill_type": "alphabet_sequence",
+    "required_term_ids": [
+      "order"
+    ]
+  },
+  "recap": [
+    "Read the letters from left to right. Find the letter that comes between them."
+  ]
+}

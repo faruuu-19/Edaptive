@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "English concept card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "concept_id", "card_version", "subject", "grade", "title", "status", "curriculum", "skill", "prerequisites", "sources", "terms", "examples", "likely_confusions", "assets", "teaching_beats", "checkpoint", "recap"],
+  "properties": {
+    "schema_version": {"const": "english-concept-card-1.0"},
+    "concept_id": {"type": "string", "pattern": "^english_g[1-9][0-9]*_m[1-9][0-9]*_l[1-9][0-9]*_[a-z0-9]+(?:_[a-z0-9]+)*$"},
+    "card_version": {"type": "integer", "minimum": 1},
+    "subject": {"const": "english"},
+    "grade": {"type": "integer", "minimum": 1},
+    "title": {"$ref": "#/$defs/text"},
+    "status": {"enum": ["draft", "reviewed"]},
+    "curriculum": {
+      "type": "object", "additionalProperties": false, "required": ["id", "edition", "outcome_id"],
+      "properties": {"id": {"$ref": "#/$defs/text"}, "edition": {"$ref": "#/$defs/text"}, "outcome_id": {"$ref": "#/$defs/text"}}
+    },
+    "skill": {
+      "type": "object", "additionalProperties": false, "required": ["type", "outcome", "evidence", "evidence_modes", "out_of_scope"],
+      "properties": {
+        "type": {"$ref": "#/$defs/skill_type"},
+        "outcome": {"$ref": "#/$defs/text"},
+        "evidence": {"$ref": "#/$defs/text"},
+        "evidence_modes": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["selection", "typed_text", "transcript", "spoken_human_review", "written_work_human_review", "adult_observation"]}
+        },
+        "out_of_scope": {"$ref": "#/$defs/texts", "minItems": 1}
+      }
+    },
+    "prerequisites": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["skill", "if_unverified"],
+        "properties": {"skill": {"$ref": "#/$defs/text"}, "if_unverified": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "handoff": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from_concept_id", "required_targets", "prior_evidence_limit", "if_unverified", "if_prior_gap"],
+      "properties": {
+        "from_concept_id": {"$ref": "#/$defs/text"},
+        "required_targets": {"$ref": "#/$defs/texts", "minItems": 1, "uniqueItems": true},
+        "prior_evidence_limit": {"$ref": "#/$defs/text"},
+        "if_unverified": {"$ref": "#/$defs/text"},
+        "if_prior_gap": {"$ref": "#/$defs/text"}
+      }
+    },
+    "sources": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "reference", "locator", "status"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"}, "reference": {"$ref": "#/$defs/text"}, "locator": {"$ref": "#/$defs/text"},
+          "status": {"enum": ["verified", "unverified"]}, "verbatim_text": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "terms": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "term", "child_meaning"],
+        "properties": {"id": {"$ref": "#/$defs/text"}, "term": {"$ref": "#/$defs/text"}, "child_meaning": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "examples": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "text", "role", "explanation", "source_id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"}, "text": {"$ref": "#/$defs/text"}, "role": {"enum": ["model", "intentional_error", "source_quote"]},
+          "explanation": {"$ref": "#/$defs/text"}, "source_id": {"$ref": "#/$defs/text"},
+          "correction_id": {"$ref": "#/$defs/text"},
+          "linguistic_check": {
+            "oneOf": [
+              {
+                "type": "object", "additionalProperties": false, "required": ["kind", "singular", "plural"],
+                "properties": {"kind": {"const": "plural_noun"}, "singular": {"$ref": "#/$defs/text"}, "plural": {"$ref": "#/$defs/text"}}
+              },
+              {
+                "type": "object", "additionalProperties": false, "required": ["kind", "token_index", "expected_pos"],
+                "properties": {
+                  "kind": {"const": "part_of_speech"}, "token_index": {"type": "integer", "minimum": 0},
+                  "expected_pos": {"enum": ["ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM", "PART", "PRON", "PROPN", "SCONJ", "VERB"]}
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "likely_confusions": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "observed_response_pattern", "possible_explanation", "reteach_example_id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"}, "observed_response_pattern": {"$ref": "#/$defs/text"},
+          "possible_explanation": {"$ref": "#/$defs/text"}, "reteach_example_id": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "assets": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "kind", "locator", "status"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"}, "kind": {"enum": ["visual", "audio", "video"]}, "locator": {"$ref": "#/$defs/text"},
+          "status": {"enum": ["approved", "missing", "review_required"]}
+        }
+      }
+    },
+    "teaching_beats": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "action", "example_ids", "asset_ids", "introduces_terms", "uses_terms", "speech", "fallback_speech"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"}, "action": {"enum": ["explain", "show_text", "show_visual", "play_audio", "play_video"]},
+          "example_ids": {"$ref": "#/$defs/texts"}, "asset_ids": {"$ref": "#/$defs/texts"},
+          "introduces_terms": {"$ref": "#/$defs/texts"}, "uses_terms": {"$ref": "#/$defs/texts"},
+          "speech": {"$ref": "#/$defs/texts", "minItems": 1}, "fallback_speech": {"$ref": "#/$defs/texts", "minItems": 1},
+          "protected_speech": {"$ref": "#/$defs/texts", "minItems": 1, "uniqueItems": true}
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object", "additionalProperties": false, "required": ["id", "after_beat_id", "skill_type", "required_term_ids"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "after_beat_id": {"$ref": "#/$defs/text"},
+        "skill_type": {"$ref": "#/$defs/skill_type"}, "required_term_ids": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "recap": {"$ref": "#/$defs/texts", "minItems": 1}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "skill_type": {
+      "enum": ["letter_recognition", "alphabet_sequence", "letter_name_dictation", "phonics_recognition", "pronunciation", "decoding", "spelling", "vocabulary_recognition", "vocabulary_use", "reading_comprehension", "listening_comprehension", "grammar", "writing", "handwriting", "dialogue", "literary_analysis"]
+    }
+  }
+}

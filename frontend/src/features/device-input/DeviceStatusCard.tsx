@@ -56,7 +56,8 @@ function CameraPreview({ stream }: { stream: MediaStream }) {
     const video = ref.current;
     if (!video) return;
     video.srcObject = stream;
-    return () => { video.srcObject = null; };
+    void video.play().catch(() => { /* The visible controls let the child retry playback. */ });
+    return () => { video.pause(); video.srcObject = null; };
   }, [stream]);
   return <video ref={ref} className={styles.preview} autoPlay muted playsInline aria-label="Camera preview" />;
 }

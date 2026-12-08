@@ -224,7 +224,7 @@ def main():
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR)
-    parser.add_argument("--port", type=int, default=8767)
+    parser.add_argument("--port", type=int, default=8768)
     parser.add_argument(
         "--backend-url", default=os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
     )

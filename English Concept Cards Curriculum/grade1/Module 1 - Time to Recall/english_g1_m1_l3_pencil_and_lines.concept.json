@@ -1,0 +1,183 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l3_pencil_and_lines",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Trace straight and curved lines",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "u1_outcome_3"
+  },
+  "skill": {
+    "type": "handwriting",
+    "outcome": "Trace vertical, horizontal, slanted and curved paths on a paper guide.",
+    "evidence": "A reviewer observes the tracing or inspects a written sample for whether the marks follow and complete each path.",
+    "evidence_modes": [
+      "written_work_human_review",
+      "adult_observation"
+    ],
+    "out_of_scope": [
+      "Pencil grip",
+      "Colouring within a picture",
+      "Typing a line name"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Have paper and a pencil ready.",
+      "if_unverified": "Model tracing with a finger. Wait for paper or a usable equivalent before collecting tracing evidence."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 4; src_book_04; english_g1_m1_l3_pencil_and_lines",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "vertical",
+      "term": "vertical",
+      "child_meaning": "A straight line that goes up and down."
+    },
+    {
+      "id": "horizontal",
+      "term": "horizontal",
+      "child_meaning": "A straight line that goes across."
+    },
+    {
+      "id": "slanted",
+      "term": "slanted",
+      "child_meaning": "A straight line that leans."
+    },
+    {
+      "id": "curved",
+      "term": "curved",
+      "child_meaning": "A line that bends."
+    }
+  ],
+  "examples": [
+    {
+      "id": "straight_paths",
+      "text": "Four trace paths, with the first two straight and upright or across.",
+      "role": "model",
+      "explanation": "The first line stands upright. The second line goes across.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "slope_and_curve",
+      "text": "Four trace paths, with the third slanted and the last curved.",
+      "role": "model",
+      "explanation": "The leaning line stays straight. The last line bends.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "curve_as_slope",
+      "observed_response_pattern": "Draws one straight slanted stroke over the curved path.",
+      "possible_explanation": "The child may notice the lean but miss the bend.",
+      "reteach_example_id": "slope_and_curve"
+    }
+  ],
+  "assets": [
+    {
+      "id": "line_guide",
+      "kind": "visual",
+      "locator": "assets/trace-line-paths.svg",
+      "status": "approved"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "straight",
+      "action": "show_visual",
+      "example_ids": [
+        "straight_paths"
+      ],
+      "asset_ids": [
+        "line_guide"
+      ],
+      "introduces_terms": [
+        "vertical",
+        "horizontal"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "Find the line that stands up. We call it vertical. The next line goes across. We call it horizontal."
+      ],
+      "fallback_speech": [
+        "Vertical goes up and down. Horizontal goes across."
+      ]
+    },
+    {
+      "id": "bend",
+      "action": "show_visual",
+      "example_ids": [
+        "slope_and_curve"
+      ],
+      "asset_ids": [
+        "line_guide"
+      ],
+      "introduces_terms": [
+        "slanted",
+        "curved"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "A slanted line leans and stays straight.",
+        "A curved line bends.",
+        "Look at the leaning line. Now follow the bend in the next line."
+      ],
+      "fallback_speech": [
+        "A slanted line leans and stays straight.",
+        "A curved line bends."
+      ],
+      "protected_speech": [
+        "A slanted line leans and stays straight.",
+        "A curved line bends."
+      ]
+    },
+    {
+      "id": "trace",
+      "action": "explain",
+      "example_ids": [
+        "straight_paths",
+        "slope_and_curve"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "vertical",
+        "horizontal",
+        "slanted",
+        "curved"
+      ],
+      "speech": [
+        "Put your finger on a dot. Follow the line with your finger. Then trace it on your paper."
+      ],
+      "fallback_speech": [
+        "Start at the dot. Follow the path with your pencil."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l3_pencil_and_lines_check",
+    "after_beat_id": "trace",
+    "skill_type": "handwriting",
+    "required_term_ids": [
+      "vertical",
+      "horizontal",
+      "slanted",
+      "curved"
+    ]
+  },
+  "recap": [
+    "Some lines stay straight. A curved line bends. Keep your pencil on the path."
+  ]
+}

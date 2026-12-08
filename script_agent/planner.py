@@ -35,6 +35,10 @@ REWRITE_TYPES=('hook','lecture','worked_example','watch_out','recap')
 
 
 def plan_lesson(concept, assessment, metaphor='detectives', outline=None, rewrite=False):
+    from .adaptive import is_adaptive, compile_lesson
+    if is_adaptive(concept, assessment):
+        if outline is not None or rewrite:raise ValueError('Adaptive teaching preserves authored lines; legacy outline/rewrite options do not apply')
+        return compile_lesson(concept, assessment)
     c=copy.deepcopy(concept); a=copy.deepcopy(assessment)
     if metaphor not in ('detectives','builders','explorers'):raise ValueError('Unknown metaphor')
     if a.get('linked_concept',{}).get('concept_id')!=c.get('concept_id'):raise ValueError('Linked concept mismatch')

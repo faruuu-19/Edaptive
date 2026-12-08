@@ -14,7 +14,7 @@ function load(file, overrides = {}, globals = {}) {
   const loaded = { exports: {} };
   vm.runInNewContext(source, {
     module: loaded, exports: loaded.exports, globalThis, Float32Array, Uint8Array, DataView, RangeError,
-    AbortController, Promise, ...globals,
+    AbortController, Promise, setTimeout, clearTimeout, ...globals,
     require: id => (id in overrides ? overrides[id] : nodeRequire(id)),
   });
   return loaded.exports;
@@ -313,9 +313,10 @@ test('the proxy forwards audio and the session cookie only to the local helper',
   const response = await call(route, { headers: { cookie: 'edaptive_session=abc' } });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).text, 'ten');
-  assert.equal(sent[0].url, `http://127.0.0.1:8767/transcribe/${KID}`);
+  assert.equal(sent[0].url, `http://127.0.0.1:8768/transcribe/${KID}`);
   assert.equal(sent[0].init.headers.Cookie, 'edaptive_session=abc');
   assert.equal(sent[0].init.body.byteLength, 3200);
+  assert.equal(sent[0].init.redirect, 'error');
 });
 
 test('the proxy says 503 when the helper is not running and passes refusals through', async () => {
@@ -349,4 +350,29 @@ test('speech input never records, stores, logs or sends audio anywhere but the h
   }
   const route = fs.readFileSync(new URL('../src/app/speech-api/transcribe/[studentId]/route.ts', import.meta.url), 'utf8');
   assert.ok(!/console\.|writeFile|appendFile|createWriteStream/.test(route), 'the proxy never logs or saves audio');
+});
+
+test('a silent microphone is not transcribed and cannot invent words from quiet', async () => {
+  const { deps, calls, say } = setup();
+  const stt = new SpeechToText('kid', deps);
+  const pending = stt.listen({});
+  await tick();
+  say(0.001, 500);
+  assert.equal(await pending, '');
+  assert.equal(calls.posts.length, 0);
+});
+
+test('a stalled capture finishes even when no audio chunks ever arrive', async () => {
+  const { deps, calls } = setup();
+  const stt = new SpeechToText('kid', deps, { maxMs: 5, silenceMs: 2500, threshold: 0.015 });
+  assert.equal(await stt.listen({}), '');
+  assert.equal(calls.posts.length, 0);
+  assert.equal(calls.closed, 1);
+});
+
+test('conversation allows a longer thinking pause within a spoken sentence', () => {
+  const end = speech.createEndpointer(RATE, { maxMs: 20000, silenceMs: 2500, threshold: 0.015 });
+  end.push(RATE, 0.2);
+  assert.equal(end.push(RATE * 2, 0.001), 'continue');
+  assert.equal(end.push(RATE / 2, 0.001), 'silence');
 });

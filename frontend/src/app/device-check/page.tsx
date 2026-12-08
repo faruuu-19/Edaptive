@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useAuthStatus } from "@/features/auth";
+import { AttentionCheck } from "@/features/attention";
 import { DeviceCheck } from "@/features/device-input";
 import { PracticeQuestion } from "@/features/lesson-interruption";
 import { SpeechAnswer } from "@/features/speech-input";
@@ -20,7 +21,8 @@ export default function DeviceCheckPage() {
       ) : studentId ? (
         <>
           <DeviceCheck key={studentId} studentId={studentId}
-            whileMicActive={stream => <SaySomething studentId={studentId} micStream={stream} />} />
+            whileMicActive={stream => <SaySomething studentId={studentId} micStream={stream} />}
+            withCamera={camera => <AttentionCheck studentId={studentId} camera={camera} />} />
           <PracticeQuestion key={`practice-${studentId}`} studentId={studentId} />
         </>
       ) : (

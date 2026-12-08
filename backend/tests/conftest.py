@@ -79,3 +79,14 @@ def student_client(db, child):
     client = _new_client(db)
     assert client.post("/api/auth/student", json={"student_id": child["id"]}).status_code == 204
     return client
+
+
+@pytest.fixture(autouse=True)
+def maths_first_day(request, monkeypatch):
+    """Older tests were written for a Maths-first day and read slot 0 as the Maths lesson. The real
+    order (Science, English, Maths) is pinned by test_day_order.py, which opts out with this marker."""
+    if request.node.get_closest_marker("real_day_order"):
+        return
+    from app.modules.lesson_delivery import routines
+
+    monkeypatch.setattr(routines, "DAY_ORDER", ("math", "science", "english"))

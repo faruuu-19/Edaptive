@@ -1,0 +1,110 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 1,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 1,
+  "unit": 1,
+  "lesson": 6,
+  "concept_id": "science_g1_u1_l06",
+  "title": "How Astronomers Use Sky Records",
+  "source": {
+    "path": "science_output_v2/grade1/unit1/lesson_06/lesson_06.json",
+    "sha256": "e05b26c6197986ee35cc696be95c2bccc3910858a0720d34295b4a84b909d622",
+    "pdf_title": "CKSci_G1U1 Sun, Moon, and Stars_SR.pdf",
+    "pdf_pages": [
+      28,
+      29,
+      30,
+      31
+    ]
+  },
+  "learning_target": "Use a repeated sky record to make a simple prediction about what may happen next.",
+  "scope_boundary": "Teach evidence and prediction. Save historical biographies and software or telescope details for later.",
+  "approved_claims": [
+    "Astronomers study objects in space. They use records of what they see to notice patterns and make predictions.",
+    "A prediction is an expectation based on evidence. It is not a guarantee."
+  ],
+  "prerequisites": [
+    {
+      "concept_id": "science_g1_u1_l04",
+      "learning_target": "Compare two views from the same spot and identify that the Moon’s position can change over time."
+    },
+    {
+      "concept_id": "science_g1_u1_l05",
+      "learning_target": "Explain that other stars can still be in the sky even when daylight makes them hard to see."
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "records",
+      "action": "Show the planetarium photo and a sky chart. Explain how saved sky views let us compare times.",
+      "notice": "A chart keeps information about what someone saw.",
+      "speech": [
+        "Astronomers study objects in space.",
+        "They can draw what they see.",
+        "They can look at those drawings again later."
+      ],
+      "media": [
+        {
+          "pdf_page": 30,
+          "file": "page_030_img1.png",
+          "show": "Planetarium dome showing the sky."
+        },
+        {
+          "pdf_page": 31,
+          "file": "page_031_img1.png",
+          "show": "Example of a recorded star map."
+        }
+      ],
+      "introduces_terms": {
+        "astronomer": "A scientist who studies objects in space."
+      },
+      "uses_terms": []
+    },
+    {
+      "id": "predict",
+      "action": "Lay out a picture record from two modeled evenings. In each, the same group of stars goes from low to high above a roof.",
+      "notice": "Both records show the same change. A later observation could check the prediction.",
+      "speech": [
+        "Each record shows the same change.",
+        "We expect it again next time.",
+        "That idea is a prediction.",
+        "We can check it later."
+      ],
+      "media": [],
+      "introduces_terms": {
+        "prediction": "An idea about what might happen next, based on what we have seen."
+      },
+      "uses_terms": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "A prediction is any guess.",
+      "evidence": "Chooses a result with no connection to the repeated records.",
+      "reteach": "Line up the two records and point to the change that repeats."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "predict",
+    "evidence": "Choose a next picture consistent with the repeated change and point to the record used.",
+    "fresh_context": "Use a new repeated position change by a different sky object. Present it as an example record, not a claim for all skies.",
+    "taught_beat_ids": [
+      "records",
+      "predict"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Card visuals or on-screen model"
+    ],
+    "actions": [
+      "View and point on screen."
+    ],
+    "limits": [
+      "Use pictures. Never ask the child to look directly at the Sun."
+    ]
+  }
+}

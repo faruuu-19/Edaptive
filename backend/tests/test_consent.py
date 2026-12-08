@@ -21,6 +21,10 @@ def test_permissions_default_off(parent_client, child):
         {"kind": "camera", "granted": False, "decided_at": None, "policy_version": "device-input-v1"},
         {"kind": "microphone", "granted": False, "decided_at": None, "policy_version": "device-input-v1"},
         {"kind": "lesson_alarm", "granted": False, "decided_at": None, "policy_version": "no-input-v1"},
+        *(
+            {"kind": kind, "granted": False, "decided_at": None, "policy_version": "attention-v1"}
+            for kind in ("attention_monitoring", "attention_calibration")
+        ),
     ]
 
 
@@ -31,7 +35,7 @@ def test_grant_and_revoke_persist_separately_without_overwriting_history(parent_
     parent_client.put(path(child, "/camera"), json={"granted": True})
     assert parent_client.put(path(child, "/camera"), json={"granted": False}).status_code == 200
     result = parent_client.get(path(child)).json()
-    states = {p["kind"]: p for p in result["permissions"] if p["kind"] != "lesson_alarm"}
+    states = {p["kind"]: p for p in result["permissions"] if p["kind"] in ("camera", "microphone")}
     assert states["camera"]["granted"] is False and states["microphone"]["granted"] is True
     assert all(p["decided_at"] is not None for p in states.values())
     assert result["input_available"] is True

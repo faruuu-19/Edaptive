@@ -57,6 +57,43 @@ export interface EventEnvelope {
   };
 }
 /**
+ * Attention over one window of a class, measured in the child's browser from the camera picture. Only numbers: no picture, video or face data. Sent only when the parent allowed the camera and attention monitoring. Time the camera could not judge (no face, a blink, a hidden tab) is unknown, never inattentive.
+ *
+ * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "AttentionSampledV1".
+ */
+export interface AttentionSampledV1 {
+  timetable_id: string;
+  slot_id: string;
+  /**
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
+   */
+  concept_id?: string;
+  /**
+   * simple: head and eye direction against the child's own resting position. calibrated: gaze on the screen from a personal calibration.
+   */
+  mode: "simple" | "calibrated";
+  /**
+   * Length of the window in seconds.
+   */
+  window_s: number;
+  /**
+   * Attentive share of the time that could be judged (0-1), or null when nothing could be judged.
+   */
+  engagement: number | null;
+  /**
+   * Share of the window with a face in view (0-1).
+   */
+  face_present: number;
+  attentive_s: number;
+  inattentive_s: number;
+  unknown_s: number;
+  /**
+   * Times the child turned from attentive to sustained looking away.
+   */
+  look_aways: number;
+}
+/**
  * One attendance record per class attempt: present when the child stayed for at least 70% of the lesson.
  *
  * This interface was referenced by `Contracts`'s JSON-Schema
@@ -66,7 +103,7 @@ export interface LessonAttendanceRecordedV1 {
   timetable_id: string;
   slot_id: string;
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id: string;
   /**
@@ -94,7 +131,7 @@ export interface LessonDeliveryChangedV1 {
   slot_id: string;
   action: "start" | "borrow" | "position" | "finish" | "cancel" | "exit" | "rejoin";
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id: string;
   /**
@@ -125,11 +162,46 @@ export interface SessionStartedV1 {
    */
   entry: "scheduled" | "free_practice";
   /**
-   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
    */
   concept_id?: string;
   /**
    * Version of a concept or assessment card. Events record the exact version a child saw.
    */
   card_version?: number;
+}
+/**
+ * A child asked the teacher a question in the middle of a lesson and got an answer. The question's words are never recorded, only what kind of answer was given and where it came from.
+ *
+ * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "StudentQuestionAskedV1".
+ */
+export interface StudentQuestionAskedV1 {
+  timetable_id: string;
+  slot_id: string;
+  /**
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
+   */
+  concept_id: string;
+  /**
+   * Version of a concept or assessment card. Events record the exact version a child saw.
+   */
+  card_version: number;
+  /**
+   * The lesson part the child was on when they asked.
+   */
+  turn_id: string;
+  /**
+   * answer: explained from the lesson. meaning: a word's meaning from the card. repeat: said the part again. hint: a clue instead of the answer to the current question. dont_know: the question was not about the lesson. grown_up: the child was told to talk to a trusted grown-up.
+   */
+  answer_kind: "answer" | "meaning" | "repeat" | "hint" | "dont_know" | "grown_up";
+  /**
+   * card: words from the lesson cards. model: written by the local model and checked by code. fixed: a fixed sentence.
+   */
+  answer_source: "card" | "model" | "fixed";
+  /**
+   * Controlled vocabulary term or title from the lesson card. Never a transcript.
+   */
+  topic?: string;
+  clarification_requested?: boolean;
 }

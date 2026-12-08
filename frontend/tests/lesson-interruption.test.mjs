@@ -38,6 +38,36 @@ function player({ playing = true, pause } = {}) {
 }
 const make = (p, extra = {}) => new Interruption({ controls: p.controls, context: CONTEXT, ...extra });
 
+test('spoken questions wait for audible completion and can be cancelled during playback', async () => {
+  let onComplete;
+  let stopped = 0;
+  const { askAndSpeak } = load('src/features/lesson-player/spoken-answer.ts', {
+    '@/features/voice': { LiveNarrator: class {
+      async speak(_segment, _voice, callbacks) { onComplete = callbacks.onComplete; }
+      cancel() { stopped++; }
+    } },
+    '@/lib/lesson-delivery-api': { askLessonQuestion: async () => ({ text: 'Ten ones make ten.', speech: 'ticket', check: true }) },
+    '@/lib/voice-preview-api': { streamAnswerSpeech: () => undefined },
+  });
+  const p = player();
+  const q = make(p, { answer: (question, _context, signal) => askAndSpeak({}, question, signal) });
+  await q.open();
+  const answer = q.submit('Why ten?');
+  await tick();
+  assert.equal(q.getState().status, 'answering');
+  assert.equal(q.getState().answer, 'Ten ones make ten.');
+  assert.equal(q.getState().checking, false);
+  onComplete();
+  await answer;
+  assert.equal(q.getState().checking, true);
+  q.again();
+  const cancelled = q.submit('Why ten?');
+  await tick();
+  await q.cancel();
+  await cancelled;
+  assert.equal(stopped, 1);
+});
+
 // --- pure state machine ----------------------------------------------------------------
 
 test('states move idle, pausing, asking, answering, answered, closing, idle', () => {
@@ -170,7 +200,7 @@ test('an answer from the answerer is shown, with the lesson context', async () =
   const q = make(p, { answer: async (question, context, signal) => { asked.push({ question, context, aborted: signal.aborted }); return { text: ' Ten ones. ' }; } });
   await q.open();
   await q.submit('  What is a ten? ');
-  assert.deepEqual(asked, [{ question: 'What is a ten?', context: CONTEXT, aborted: false }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(asked)), [{ question: 'What is a ten?', context: { ...CONTEXT, conversation: [] }, aborted: false }]);
   assert.deepEqual([q.getState().status, q.getState().answer], ['answered', 'Ten ones.']);
 });
 
@@ -273,4 +303,129 @@ test('lesson interruption never stores, logs or sends the question, or opens dev
   for (const file of files) {
     assert.ok(!forbidden.test(fs.readFileSync(new URL(file, dir), 'utf8')), `${file} uses a forbidden API`);
   }
+});
+
+// --- a conversation: the spoken answer plays until the child moves on, and another question can follow ---------
+
+test('after an answer the child can ask another question without closing', () => {
+  const r = state.reduceInterruption;
+  let s = r(r(state.initialInterruptionState, { type: 'open', wasPlaying: true }), { type: 'paused' });
+  s = r(r(s, { type: 'submit', question: 'why ten?' }), { type: 'answer', text: 'Ten ones make a ten.' });
+  const again = r(s, { type: 'again' });
+  assert.deepEqual([again.status, again.question, again.answer, again.wasPlaying], ['asking', '', null, true]);
+  assert.deepEqual([...again.history], ['why ten?'], 'earlier questions stay in the list');
+  for (const status of ['idle', 'pausing', 'asking', 'answering', 'closing']) {
+    const other = { ...s, status };
+    assert.equal(r(other, { type: 'again' }), other, `nothing to ask again from ${status}`);
+  }
+});
+
+test('the answer keeps its signal open while it is spoken, and moving on stops it', async () => {
+  for (const move of [q => q.close('resume'), q => q.again(), q => q.dispose(), q => q.cancel()]) {
+    let signal;
+    const q = make(player(), { answer: async (question, context, s) => { signal = s; return { text: 'Ten ones.' }; } });
+    await q.open();
+    await q.submit('What is a ten?');
+    assert.equal(signal.aborted, false, 'still speaking the answer');
+    await move(q);
+    assert.equal(signal.aborted, true, 'the spoken answer stops when the child moves on');
+  }
+});
+
+test('asking again goes back to the question box and the next answer works', async () => {
+  const p = player();
+  const replies = ['Ten ones.', 'Count the ones.'];
+  const q = make(p, { answer: async () => ({ text: replies.shift() }) });
+  await q.open();
+  await q.submit('What is a ten?');
+  q.again();
+  assert.equal(q.getState().status, 'asking');
+  await q.submit('How do I count the ones?');
+  assert.deepEqual([q.getState().status, q.getState().answer], ['answered', 'Count the ones.']);
+  await q.close('resume');
+  assert.deepEqual(p.calls, ['pause', 'resume'], 'the lesson carries on once, at the end');
+});
+
+// --- "Did you get it now?": yes goes back to the lesson, no or a new question keeps talking --------------------
+
+test('a reply is read as yes, no or another question', () => {
+  for (const yes of ['yes', 'Yes!', 'yeah', 'yep', 'ok', 'okay', 'got it', 'I got it', 'I get it now', 'I understand', 'yes thank you', 'uh huh'])
+    assert.equal(state.replyIntent(yes), 'yes', yes);
+  for (const no of ['no', 'No.', 'nope', 'not really', 'not yet', "I don't get it", 'I do not understand', 'still confused'])
+    assert.equal(state.replyIntent(no), 'no', no);
+  for (const other of ['yes but why ten?', 'yes but why ten', 'no how do I count ones', 'what is a one?', 'why do we count tens', '', '   '])
+    assert.equal(state.replyIntent(other), 'other', other);
+});
+
+async function checked(extra = {}) {
+  const p = player();
+  const asked = [];
+  let signal;
+  const q = make(p, { answer: async (question, context, s) => { asked.push(question); signal = s; return { text: 'Ten ones make a ten. Did you get it now?', checkUnderstanding: true }; }, ...extra });
+  await q.open();
+  await q.submit('What is a ten?');
+  return { p, q, asked, signal: () => signal };
+}
+
+test('the teacher checks understanding after an answer', async () => {
+  const { q } = await checked();
+  assert.deepEqual([q.getState().status, q.getState().checking], ['answered', true]);
+  assert.match(state.interruptionMessage(q.getState()), /yes/i);
+  const plain = make(player(), { answer: async () => ({ text: "Hmm, I don't know that one." }) });
+  await plain.open();
+  await plain.submit('dinosaurs?');
+  assert.equal(plain.getState().checking, false, 'no check after "I don\'t know"');
+});
+
+test('yes goes back to the lesson where it stopped', async () => {
+  const { p, q, signal } = await checked();
+  await q.reply('Yes, I got it');
+  assert.equal(q.getState().status, 'idle');
+  assert.deepEqual(p.calls, ['pause', 'resume']);
+  assert.equal(signal().aborted, true, 'the spoken answer stops');
+});
+
+test('no keeps the lesson paused and asks the child to try asking again', async () => {
+  const { p, q } = await checked();
+  await q.reply('not really');
+  assert.deepEqual([q.getState().status, q.getState().notYet], ['asking', true]);
+  assert.match(state.interruptionMessage(q.getState()), /okay/i);
+  assert.deepEqual(p.calls, ['pause']);
+});
+
+test('anything else is answered as another question', async () => {
+  const { p, q, asked } = await checked();
+  await q.reply('but why ten?');
+  assert.deepEqual(asked, ['What is a ten?', 'but why ten?']);
+  assert.equal(q.getState().status, 'answered');
+  assert.deepEqual(p.calls, ['pause']);
+});
+
+test('follow-ups receive only the last three in-memory turns and a new conversation starts empty', async () => {
+  const seen = [];
+  const q = make(player(), { answer: async (question, context) => {
+    seen.push(JSON.parse(JSON.stringify(context.conversation)));
+    return { text: `Explanation for ${question}` };
+  } });
+  await q.open();
+  for (let i = 0; i < 5; i++) {
+    if (i) q.again();
+    await q.submit(`question ${i}`);
+  }
+  assert.equal(seen[0].length, 0);
+  assert.equal(seen[4].length, 3);
+  assert.equal(seen[4][0].question, 'question 1');
+  await q.close('resume');
+  await q.open();
+  await q.submit('new question');
+  assert.equal(seen[5].length, 0);
+});
+
+test('closing while waiting for an assessment answer releases the hold without starting narration', async () => {
+  const p = player({ playing: false });
+  p.controls.release = () => p.calls.push('release');
+  const q = make(p);
+  await q.open();
+  await q.close('resume');
+  assert.deepEqual(p.calls, ['pause', 'release']);
 });

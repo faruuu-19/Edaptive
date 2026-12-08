@@ -19,7 +19,10 @@ from app.session_log import append
 
 from .models import Timetable
 
-VOICE = "http://127.0.0.1:8766"
+# The local voice and lesson service. Another loopback port can be chosen when 8766 is taken.
+VOICE = os.environ.get("EDAPTIVE_VOICE_URL", "http://127.0.0.1:8766")
+if not VOICE.startswith(("http://127.0.0.1:", "http://localhost:")):
+    raise RuntimeError("EDAPTIVE_VOICE_URL must be a loopback address.")
 # The teacher voice is unloaded between classes; reserving it may have to load the model again.
 RELOAD_TIMEOUT = 60
 
@@ -37,11 +40,10 @@ ATTENDANCE_PERCENT = 70
 
 
 def attendance_of(slot):
-    """(percent, present) for this attempt. A lesson carried over from yesterday only expects the rest."""
-    base = slot.get("attempt_base", 0)
-    expected = max(0, slot.get("segment_count", 0) - base)
-    heard = max(0, len(set(slot.get("narrated_positions", []))) - base)
-    if expected == 0:
+    """(percent, present) for this attempt: the teaching parts heard out of the lesson's teaching parts."""
+    expected = slot.get("teaching_total", 0)
+    heard = len(set((slot.get("runtime") or {}).get("teaching_heard", [])))
+    if expected <= 0:
         return 0, False
     return min(100, round(heard * 100 / expected)), heard * 100 >= ATTENDANCE_PERCENT * expected
 
@@ -83,10 +85,6 @@ def voice_request(path, payload=None, timeout=5):
         if not isinstance(detail, str) or not detail:
             detail = f"Local lesson service returned HTTP {error.code}."
         raise ValueError(detail) from None
-
-
-def estimate(lesson):
-    return lesson["timing"]
 
 
 def event(db, row, kind, slot, payload=None):
@@ -153,6 +151,7 @@ SCHOOL_ZONE = ZoneInfo("Asia/Karachi")
 STEP_MS = 300000  # delays are whole five-minute steps, like the snooze
 MAX_DELAY_MS = 240 * 60000  # after this the class is simply not held today and the day-end rules apply
 NOT_WAITED_FOR = {"ready", "failed", "cancelled"}
+SUBJECT_TITLES = {"math": "Maths", "science": "Science", "english": "English"}
 
 
 def wall_clock(ms):
@@ -191,7 +190,8 @@ def delay_unready_classes(state, now_ms):
             delayed_from_ms=first_due,
             delay_minutes=(total + delta) // 60000,
             delay_notice=(
-                f"Your Maths class will start at {wall_clock(slot['start_ms'])} instead of "
+                f"Your {SUBJECT_TITLES.get(slot.get('subject', 'math'), 'next')} class will start at"
+                f" {wall_clock(slot['start_ms'])} instead of "
                 f"{wall_clock(first_due)}. Your lesson is still being prepared."
             ),
         )
@@ -209,8 +209,23 @@ def refresh_delays(db, row, now_ms=None):
     return False
 
 
+def drop_physical(state):
+    """Remove the old Physical class placeholder from a saved day, and the break that only led to it.
+
+    Movement now happens in the breaks between lessons, so a day ends with its last lesson. Returns True
+    when something was removed."""
+    slots = [s for s in state["slots"] if s.get("subject") != "physical"]
+    if len(slots) == len(state["slots"]):
+        return False
+    while slots and slots[-1]["kind"] == "break":
+        slots.pop()
+    state["slots"] = slots
+    return True
+
+
 def snapshot(row, now=None):
     state = copy.deepcopy(row.state)
+    drop_physical(state)
     now = now or time.time() * 1000
     for slot in state["slots"]:
         phase = slot["status"]
@@ -229,6 +244,14 @@ def snapshot(row, now=None):
         elif phase == "exited":
             phase = "exited" if can_rejoin(slot, now) else "unfinished"
         slot["class_phase"] = phase
+        if "runtime" in slot:
+            rt = slot.pop("runtime")
+            # The saved learner state and the turn stay on the server; the turn is fetched on its own.
+            slot["runtime"] = {
+                "phase": rt.get("phase"),
+                "heard": len(rt.get("teaching_heard", [])),
+                "waiting": "adult_review" if rt.get("phase") == "waiting_review" else None,
+            }
     current = next(
         (s for s in state["slots"] if s["kind"] == "lesson" and s["status"] not in CLOSED),
         None,
@@ -243,7 +266,7 @@ def snapshot(row, now=None):
     }
 
 
-def act(db, row, slot_id, action, position=None, *, voice_reserved=False):
+def act(db, row, slot_id, action, *, voice_reserved=False):
     state = copy.deepcopy(row.state)
     if row.status != "active":
         raise ValueError("This timetable has ended.")
@@ -299,26 +322,8 @@ def act(db, row, slot_id, action, position=None, *, voice_reserved=False):
         if slot["status"] != "started":
             raise ValueError("The lesson is not active.")
         slot["last_seen_ms"] = now
-    elif action == "position":
-        if slot["status"] != "started":
-            raise ValueError("The lesson is not active.")
-        if not isinstance(position, int) or not 0 <= position < slot["segment_count"]:
-            raise ValueError("Invalid lesson position.")
-        # Acknowledgement follows completion of narration or the reflection checkpoint.
-        if position > slot.get("position", 0) and slot.get("position", 0) not in slot.get(
-            "narrated_positions", []
-        ):
-            raise ValueError("Listen to the current part before moving ahead.")
-        if position > slot.get("position", 0) + 1:
-            raise ValueError("Complete the current part before moving ahead.")
-        slot["position"] = position
-        slot["last_seen_ms"] = now
     elif action == "finish":
-        if (
-            slot["status"] != "started"
-            or slot.get("position", 0) != slot["segment_count"] - 1
-            or slot.get("position", 0) not in slot.get("narrated_positions", [])
-        ):
+        if slot["status"] != "started" or (slot.get("runtime") or {}).get("phase") != "finished":
             raise ValueError("Complete the lesson before ending it.")
         slot.update(status="completed", ended_at_ms=now)
         # Overruns extend the next break and subsequent slots; they never overlap.
@@ -451,10 +456,18 @@ def expire_disconnected(db, row, now_ms, release_jobs=None):
 
 def apply_prepared(state, index, lesson, status):
     slot = state["slots"][index]
-    timing = {**estimate(lesson), "minutes": CLASS_MINUTES}
+    timing = {
+        "minutes": CLASS_MINUTES,
+        "estimated_minutes": lesson.get("estimated_minutes"),
+        "basis": "adaptive_package",
+        "estimated": True,
+        "buffer_seconds": slot.get("timing", {}).get("buffer_seconds", 180),
+    }
     delta = slot["start_ms"] + CLASS_MINUTES * 60000 - slot["end_ms"]
     slot["end_ms"] += delta
-    slot.update(timing=timing, segment_count=len(lesson["segments"]), preparation=status)
+    slot.update(timing=timing, teaching_total=lesson["teaching_total"], preparation=status)
+    if type(lesson.get("card_version")) is int:
+        slot["card_version"] = lesson["card_version"]
     shift(state, index + 1, delta)
 
 
@@ -493,8 +506,10 @@ def apply_preparation_status(state, index, status, lesson=None):
             raise ValueError("The prepared lesson could not be checked.")
         if lesson.get("concept_id") != slot["concept_id"]:
             raise ValueError("Prepared lesson identity does not match the scheduled lesson.")
-        if not lesson.get("segments"):
-            raise ValueError("The prepared lesson has no playable parts.")
+        if lesson.get("deliverable") is not True:
+            raise ValueError("The prepared lesson cannot run in the app yet.")
+        if not isinstance(lesson.get("teaching_total"), int) or lesson["teaching_total"] < 1:
+            raise ValueError("The prepared lesson has no teaching parts.")
         apply_prepared(state, index, lesson, {**status, "status": "ready", "percent": 100})
     return status["status"] in {"queued", "preparing"}
 

@@ -1,0 +1,141 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g1_m1_l1_alphabet_names",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 1,
+  "title": "Match capital and small letters",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g1_federal_2017_supplied_text",
+    "edition": "supplied-text-2017-module-1",
+    "outcome_id": "p02_teaching_point_letter_case"
+  },
+  "skill": {
+    "type": "letter_recognition",
+    "outcome": "Choose the small letter that belongs with a shown capital letter.",
+    "evidence": "Select the matching small letter on fresh visual pairs.",
+    "evidence_modes": [
+      "selection"
+    ],
+    "out_of_scope": [
+      "Saying letter names or sounds",
+      "Writing or tracing a letter",
+      "Picture vocabulary"
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Look at two letter shapes.",
+      "if_unverified": "Show both shapes side by side and point to each before explaining the match."
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook",
+      "reference": "Supplied Grade 1 English textbook transcription in english_g1_curriculum.json",
+      "locator": "Printed book page 2; src_book_02; english_g1_m1_l1_alphabet_names",
+      "status": "verified"
+    }
+  ],
+  "terms": [
+    {
+      "id": "capital",
+      "term": "capital letter",
+      "child_meaning": "The form used for big A."
+    },
+    {
+      "id": "small",
+      "term": "small letter",
+      "child_meaning": "The other form, like small a."
+    }
+  ],
+  "examples": [
+    {
+      "id": "a_pair",
+      "text": "A   a",
+      "role": "model",
+      "explanation": "Both forms are the letter A.",
+      "source_id": "textbook"
+    },
+    {
+      "id": "d_contrast",
+      "text": "D   d   b",
+      "role": "model",
+      "explanation": "Use upright printed d and b with distinct tall lines and round parts. Point to each tall line. Small d has its tall line on the right. Small b has its tall line on the left. Match D with d. Keep this explanation accurate even when the option positions change.",
+      "source_id": "textbook"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "similar_shapes",
+      "observed_response_pattern": "Chooses small b to match capital D.",
+      "possible_explanation": "The similar round shapes may be overriding the letter pair.",
+      "reteach_example_id": "d_contrast"
+    }
+  ],
+  "assets": [],
+  "teaching_beats": [
+    {
+      "id": "show_a",
+      "action": "show_text",
+      "example_ids": [
+        "a_pair"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [
+        "capital",
+        "small"
+      ],
+      "uses_terms": [],
+      "speech": [
+        "Look at the letter on the left. It is capital A. The small letter next to it is also the letter A."
+      ],
+      "fallback_speech": [
+        "Capital A is on the left. The small letter next to it is the same letter."
+      ]
+    },
+    {
+      "id": "compare_d",
+      "action": "show_text",
+      "example_ids": [
+        "d_contrast"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [
+        "capital",
+        "small"
+      ],
+      "speech": [
+        "Look at the tall lines in these two small letters.",
+        "Small d has its tall line on the right.",
+        "Small b has its tall line on the left.",
+        "Capital D goes with small d."
+      ],
+      "fallback_speech": [
+        "Small d has its tall line on the right.",
+        "Small b has its tall line on the left.",
+        "Capital D goes with small d."
+      ],
+      "protected_speech": [
+        "Small d has its tall line on the right.",
+        "Small b has its tall line on the left.",
+        "Capital D goes with small d."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g1_m1_l1_alphabet_names_check",
+    "after_beat_id": "compare_d",
+    "skill_type": "letter_recognition",
+    "required_term_ids": [
+      "capital",
+      "small"
+    ]
+  },
+  "recap": [
+    "Big and small forms of the same letter go together.",
+    "Look at the shape before you choose."
+  ]
+}

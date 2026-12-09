@@ -153,6 +153,7 @@ def copying(text, kind):
     layout = {"kind": kind, "exact_text": text, "trace_guide": "dotted_ruled",
               "copy_space": "empty_ruled", "requires_reviewed_letterforms": True}
     if kind == "trace_copy_pair":
+        layout["paper_guide"] = True
         criterion = "In the copy, preserve the capital and small forms, including their distinct visible features."
         signature = "The child gives the small letter the shape of its capital, even where the displayed models differ."
         steps = ["Trace over the dotted letters.", "Make each shape again in the empty space. Keep the big and small shapes."]
@@ -163,11 +164,16 @@ def copying(text, kind):
     return make_case(
         f"{kind}:{text}", layout,
         observation(["Observe that the trace follows the dotted model, with tolerance for small wobbles.", criterion], signature),
-        {mode: "Trace the dots. Then copy the shapes in the empty space."
+        ({"written_work_human_review": "Trace both letters. Then copy them next to the dots.",
+          "adult_observation": "Trace both letters on paper. Then copy them next to the dots."}
+         if kind == "trace_copy_pair" else
+         {mode: "Trace the dots. Then copy the shapes in the empty space."
+          for mode in ("written_work_human_review", "adult_observation")}),
+        {mode: ("Go over both dotted letters. Then make both shapes in an empty space."
+                if kind == "trace_copy_pair" else "Go over the dots. Make the same shapes in the empty space.")
          for mode in ("written_work_human_review", "adult_observation")},
-        {mode: "Go over the dots. Make the same shapes in the empty space."
-         for mode in ("written_work_human_review", "adult_observation")},
-        "You kept the shapes I showed.",
+        ("You followed the dots and kept the two letter shapes."
+         if kind == "trace_copy_pair" else "You kept the shapes I showed."),
         [{"action": "trace_displayed_text", "text": letters, "speech": steps[0]},
          {"action": "copy_displayed_text", "text": letters, "speech": steps[1]}],
     )
@@ -307,9 +313,16 @@ def author(cards):
                  coverage="Keep line types separately observed. A short route samples the skill. Untested line types remain unknown.",
                  lesson_targets=["vertical", "horizontal", "slanted", "curved"])
     pairs = ("Tt", "Cc", "Ii", "Ll", "Ff", "Ee", "Hh", "Jj", "Uu", "Yy")
-    yield create(4, [copying(pair, "trace_copy_pair") for pair in pairs],
+    handwriting = create(4, [copying(pair, "trace_copy_pair") for pair in pairs],
                  blocked_on=["Reviewed ruled letterform guides and a reviewer or reviewed written sample"],
-                 coverage="Report the capital-and-small pairs observed. Retain the need for fresh letter pairs for transfer.")
+                 coverage=("Report which pairs the learner traced and copied. A grown-up may supply a dotted model "
+                           "of the displayed pair without showing the child how to trace or copy it. "
+                           "A demonstration or a typed response does not establish handwriting evidence."))
+    handwriting["card_version"] = 3
+    handwriting["assessment_card_id"] = f"{by_number[4]['concept_id']}.assessment.3"
+    handwriting["home_practice"] = ("At home, ask a grown-up for two dotted letters. "
+                                    "Trace them, then copy them next to the dots.")
+    yield handwriting
     sequences = ("BCD", "rst", "KLM", "GHI", "def", "NOP", "uvw", "EFG", "ijk", "STU")
     yield create(5, [sequence(row, orders[i % 3]) for i, row in enumerate(sequences)],
                  coverage="Report the consecutive gaps checked and whether both capital and small forms were checked.")

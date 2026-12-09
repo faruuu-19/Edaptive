@@ -95,7 +95,7 @@ def daylight(first, second, colors):
     lengths = [b-a for a,b in (first, second)]
     answer = "A" if lengths[0] > lengths[1] else "B"
     wrong = "B" if answer == "A" else "A"
-    return choice("Tap the bar with more daylight.",
+    return choice("Which bar shows more time with daylight?",
                   dict(kind="daylight_bars", x_label="Time of day", unit="hour",
                        shared_scale=[0,24], example_data=True, series=records),
                   options(("A", "Top bar"), ("B", "Bottom bar")), answer,
@@ -165,8 +165,8 @@ def lesson_cases():
         ((5,15),(9,17),("orange","gold")),((8,15),(6,18),("gold","orange")),
         ((5,17),(9,19),("orange","gold")),((7,15),(6,16),("orange","gold")),
         ((6,19),(9,20),("gold","orange"))]],
-        "Daylight is the time from sunrise to sunset.",
-        "Line up two sample bars from 7 to 16 and from 11 to 18. Compare their lengths from start to end.")
+        "Daylight lasts from when the Sun comes up to when it goes down. A longer bar shows more daylight.",
+        "Show nine daylight marks in one row and seven in another. Start both rows at the left.")
     yield ([moon_position(place,a,b,order) for place,a,b,order in [
         ("barn","low left","high middle",("place","shape","nothing")),
         ("tower","high left","high left",("shape","nothing","place")),
@@ -218,8 +218,15 @@ def build(concept_path, cases, claim, reteach):
                           "Draw the Moon in one view only. Point to the Moon and then to the two skies.")
         revision_speech = ["Both skies are light.", "We see the Moon in this one.",
                            "We do not see it in that one.", "We can sometimes see the Moon in the day."]
-    version = 2 if concept["grade"] == 1 else 1
-    return dict(schema_version="science-adaptive-assessment-1.0",status="pilot_draft",card_version=version,
+    if key == "science_g1_u1_l03":
+        revision_speech = ["Let us try a different pair.", "One bar shows nine daylight hours.",
+                           "The other shows seven daylight hours.", "Nine hours is more time than seven hours."]
+        items["worked"]["speech"] = revision_speech
+        for item in items.values():
+            if item["independent"]:
+                item["rephrase"] = "Look at both bars. Take your time and choose one."
+    version = 3 if key == "science_g1_u1_l03" else 2 if concept["grade"] == 1 else 1
+    assessment = dict(schema_version="science-adaptive-assessment-1.0",status="pilot_draft",card_version=version,
                 assessment_id=f"{key}.assessment.v{version}", subject="science", grade=concept["grade"], unit=concept["unit"],
                 linked_concept=dict(id=key,version=concept["card_version"],sha256=sha256(raw).hexdigest()),
                 checkpoint=concept["assessment_handoff"]["after_beat_id"],
@@ -229,7 +236,8 @@ def build(concept_path, cases, claim, reteach):
                             exclude_taught_beats=concept["assessment_handoff"]["taught_beat_ids"]),
                 entry="entry", max_scored_presentations=6, max_worked_examples=1,
                 max_neutral_rephrases_per_item=1, controls=CONTROLS,
-                feedback=dict(correct="You found it.", retry="Let’s look at another one.",
+                feedback=dict(correct=("You picked the bar that shows more time with daylight."
+                                       if key == "science_g1_u1_l03" else "You found it."), retry="Let’s look at another one.",
                               unclear="Take your time. You can try again.",
                               pause="We can stop here for a bit."), items=items,
                 handoff=dict(verdict_schema="science-learning-verdict-1.0",
@@ -252,6 +260,11 @@ def build(concept_path, cases, claim, reteach):
                              revision_checks=["revision_1","revision_2"], claim=claim,
                              worked_model=revision_model, revision_speech=revision_speech,
                              seen_stimulus_ids_required=True))
+    if key == "science_g1_u1_l03":
+        assessment["assessment_id"] = f"{key}.assessment.3"
+        assessment["home_practice"] = ("At home, draw a short daylight bar and a long one. "
+                                       "Point to the one with more daylight.")
+    return assessment
 
 
 def validate(card, concept_path):

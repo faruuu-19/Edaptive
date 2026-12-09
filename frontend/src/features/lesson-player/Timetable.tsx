@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { BreakTime, breakWindow } from '@/features/break-activities';
 import { useAuthStatus } from '@/features/auth';
 import { SelfView, useDeviceInput } from '@/features/device-input';
-import { useAttention } from '@/features/attention';
+import { useAttention, useFaceVerification } from '@/features/attention';
 import { getProfile, listProfiles, type Profile } from '@/lib/api';
 import { deliveryAction, getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine, type MathsModulesByGrade } from '@/lib/lesson-delivery-api';
 import { applyTimetable, useSchoolDay } from './school-day';
@@ -75,6 +75,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {}, sub
   // A fresh object each render is fine: useAttention keeps only the latest one in a ref.
   const attentionContext = inClass && timetableId && currentSlotId ? { timetableId, slotId: currentSlotId, conceptId: slot?.concept_id } : null;
   const attention = useAttention(camera, inClass ? student : null, attentionContext);
+  useFaceVerification(inClass ? camera.stream : null, student, timetableId, currentSlotId);
   useEffect(() => { if (inClass && cameraState === 'idle') startCamera(); }, [inClass, cameraState, startCamera]);
   useEffect(() => {
     if (!timetableId || !currentSlotId || !isStarted || parent) return;
@@ -107,7 +108,7 @@ export function Timetable({ autoStart = false, studentId, mathsModules = {}, sub
   if (!parent && status.actor.student_id !== student) return <p>Loading your learning day…</p>;
 
   if (!parent && slot?.class_phase === 'started') return <div className="stack">
-    <LessonPlayer key={slot.id} selfView={inClass ? <SelfView state={camera} onRetry={camera.retry} attention={attention.level} /> : undefined} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} answer={(question, context, signal) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, question, signal, context.conversation)} notice={signal => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, "quiet", signal, [], "quiet_reminder")} />} />
+    <LessonPlayer key={slot.id} selfView={inClass ? <SelfView state={camera} onRetry={camera.retry} attention={attention.level} /> : undefined} delivery={{ timetableId: schedule!.id, slotId: slot.id }} studentId={student} autoStart={playOnStart} onLeave={async () => { await action('exit', true); }} interruption={lesson => <AskQuestion studentId={student} lesson={lesson} answer={(question, context, signal) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, question, signal, context.conversation)} notice={(signal, reason) => askAndSpeak({ timetableId: schedule!.id, slotId: slot.id }, "reminder", signal, [], reason)} />} />
     {(error || pollError) && <p className="error" role="alert">{error || pollError}</p>}
   </div>;
 

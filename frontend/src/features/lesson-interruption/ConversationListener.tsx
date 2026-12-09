@@ -7,7 +7,7 @@ import { SpeechToText, speechMessage } from '@/features/speech-input';
 export function ConversationListener({ studentId, stream, onSpeech, onQuiet }: {
   studentId: string; stream: MediaStream;
   onSpeech: (text: string) => Promise<void>;
-  onQuiet: () => Promise<void>;
+  onQuiet: (reason: 'quiet_reminder' | 'noise_reminder') => Promise<void>;
 }) {
   const [message, setMessage] = useState('I’m listening. Take your time.');
   const callbacks = useRef({ onSpeech, onQuiet });
@@ -15,6 +15,7 @@ export function ConversationListener({ studentId, stream, onSpeech, onQuiet }: {
   useEffect(() => {
     let active = true;
     let quietNoticed = false;
+    let noiseNoticed = false;
     const started = Date.now();
     const speech = new SpeechToText(studentId, {}, { maxMs: 20_000, silenceMs: 2_500, threshold: 0.008 });
     const attempt = async () => {
@@ -32,10 +33,13 @@ export function ConversationListener({ studentId, stream, onSpeech, onQuiet }: {
           setMessage(speechMessage(speech.getState().status));
           return;
         }
-        setMessage('I couldn’t hear clear words. You can try again or turn off your microphone.');
-        if (!quietNoticed && Date.now() - started >= 20_000) {
+        if (speech.getState().status === 'noisy') {
+          setMessage(speechMessage('noisy'));
+          if (!noiseNoticed) { noiseNoticed = true; await callbacks.current.onQuiet('noise_reminder'); }
+        } else if (!quietNoticed && Date.now() - started >= 20_000) {
+          setMessage('I couldn’t hear clear words. You can try again or type here.');
           quietNoticed = true;
-          await callbacks.current.onQuiet();
+          await callbacks.current.onQuiet('quiet_reminder');
         }
         // A silent microphone never supplies an answer or changes an assessment score.
       }

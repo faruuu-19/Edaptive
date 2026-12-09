@@ -21,10 +21,14 @@ export function subjectProgress(progress: LearningProgress | null, grade: number
 }
 
 /** The modules (Science: units) a path shows, in order. */
-export function pathModules(subject: PathSubject, grade: number, mathsModules: MathsModule[]): MathsModule[] {
+export function pathModules(subject: PathSubject, grade: number, mathsModules: MathsModule[], progress?: LearningProgress | null): MathsModule[] {
   if (subject === 'math') return mathsModules;
   // Every unit of the grade, including the ones still ahead; progress fills in the ones started.
-  return (UNITS[subject][String(grade)] ?? []).map(item => ({ module: item.module, title: item.title ?? '' }));  // a unit the book names only by number
+  const listed = (UNITS[subject][String(grade)] ?? []).map(item => ({ module: item.module, title: item.title ?? '' }));  // a unit the book names only by number
+  if (listed.length) return listed;
+  // No unit list for this grade yet: show the units its lessons belong to.
+  const saved = progress && progress.grade === grade ? progress.subjects?.[subject]?.modules ?? [] : [];
+  return saved.map(item => ({ module: item.module, title: '' }));
 }
 
 export function ModuleRoadmap({ subject = 'math', grade, modules, progress, currentModule }: {
@@ -37,6 +41,8 @@ export function ModuleRoadmap({ subject = 'math', grade, modules, progress, curr
   const headingId = `${subject}-path-heading`;
   const current = saved?.next_required?.module ?? currentModule;
   const completed = modules.filter(item => saved?.modules.some(p => p.module === item.module && p.status === 'completed')).length;
+  // Units are long (6 or more lessons), so lessons taken is what moves first; whole units follow.
+  const lessonsTaken = (saved?.modules ?? []).reduce((sum, p) => sum + (p.delivered_lessons ?? 0), 0);
   const rows = Array.from({ length: Math.ceil(modules.length / 2) }, (_, i) => modules.slice(i * 2, i * 2 + 2));
 
   if (!modules.length) {
@@ -51,7 +57,7 @@ export function ModuleRoadmap({ subject = 'math', grade, modules, progress, curr
   return <section className={`${styles.roadmap} ${styles[subject]} ui-roadmap`} aria-labelledby={headingId}>
     <header className={styles.header}>
       <div><span className={styles.grade}>GRADE {grade} · {name.toUpperCase()}</span><h2 id={headingId}>Your learning path</h2></div>
-      <span className={styles.counter}>{completed} of {modules.length}<span>{part.toLowerCase()}s complete</span></span>
+      <span className={styles.counter}>{lessonsTaken} {lessonsTaken === 1 ? 'lesson' : 'lessons'} taken<span>{completed} of {modules.length} {part.toLowerCase()}s complete</span></span>
     </header>
     <p className={styles.intro}>Follow your next available lesson. Look what’s ahead.</p>
     <ol className={styles.path} aria-label={`Grade ${grade} ${name} ${part.toLowerCase()}s`}>

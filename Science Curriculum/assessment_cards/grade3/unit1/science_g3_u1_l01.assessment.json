@@ -1,0 +1,338 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g3_u1_l01.assessment.v2",
+  "subject": "science",
+  "grade": 3,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g3_u1_l01",
+    "version": 2,
+    "sha256": "45955837bf76f605a4ff4c8e042308c345c0b227f5857db3c409353f7ee78462"
+  },
+  "checkpoint": "explain",
+  "target": {
+    "id": "science_g3_u1_l01:target",
+    "outcome": "Predict what happens when two opposite pushes balance or one is stronger.",
+    "evidence": "Predict what happens when two opposite pushes balance or one is stronger. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use an unfamiliar example. Keep the tested condition explicit.",
+    "exclude_taught_beats": [
+      "observe",
+      "explain"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g3_u1_l01:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A box is at rest. Equal pushes act to the left and right."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It stays at rest"
+        },
+        {
+          "id": "choice_1",
+          "label": "It moves left"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It stays at rest.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g3_u1_l01:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A cart is at rest. A stronger push points right and a weaker one left."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It stays at rest"
+        },
+        {
+          "id": "choice_1",
+          "label": "It starts right"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It starts right.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g3_u1_l01:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A block is at rest. Equal arrows show opposite pushes."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It stays at rest"
+        },
+        {
+          "id": "choice_1",
+          "label": "It starts right"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It stays at rest.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g3_u1_l01:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A stronger push points left on a cart at rest."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It begins moving left"
+        },
+        {
+          "id": "choice_1",
+          "label": "It begins moving right"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It begins moving left.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g3_u1_l01:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A toy is at rest. Equal pushes act in opposite directions."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It starts moving to one side"
+        },
+        {
+          "id": "choice_1",
+          "label": "It stays at rest"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "It stays at rest.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g3_u1_l01:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A model cart starts at rest. The right arrow is longer than the left arrow."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It begins moving right"
+        },
+        {
+          "id": "choice_1",
+          "label": "The arrows cancel"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It begins moving right.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g3_u1_l01:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happens to the object at rest?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A cart is at rest. There is only one horizontal push, to the left."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "It cannot start moving"
+        },
+        {
+          "id": "choice_1",
+          "label": "It begins moving left"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. It begins moving left.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "Equal opposite pushes balance. A rested object can change its motion when one push is stronger.",
+      "teacher_action": "Draw two equal arrows on a toy at rest. Make one arrow larger and show which way the toy begins to move.",
+      "speech": [
+        "Look at the arrows on a stationary trolley. A longer left arrow means the left push is stronger."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "Equal opposite pushes balance. A stationary object can start moving toward the stronger push when it is unbalanced.",
+    "worked_model": "Look at the arrows on a stationary trolley. A longer left arrow means the left push is stronger.",
+    "revision_speech": [
+      "Look at the arrows on a stationary trolley. A longer left arrow means the left push is stronger."
+    ],
+    "seen_stimulus_ids_required": true
+  },
+  "readiness": {
+    "status": "authoring_draft",
+    "requirements": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked."
+    ],
+    "inspection": "Structured evidence card renderer and age-appropriate narration.",
+    "misconception_rule": "The choices do not isolate the named misconception everywhere. Keep difficulty unlabelled."
+  }
+}

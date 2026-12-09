@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, StrictBool
 from sqlalchemy import select
 
+from app.core.consent import DEVICE_POLICY, FACE_POLICY, face_consent_version, latest
 from app.core.db import DbSession
 from app.core.household import StudentProfile, get_active_profile
 from app.core.identity import CurrentActor, ParentActor, ensure_student_access
@@ -12,14 +13,20 @@ from app.core.identity import CurrentActor, ParentActor, ensure_student_access
 from .models import ConsentDecision
 
 router = APIRouter()
-KINDS = ("camera", "microphone", "lesson_alarm", "attention_monitoring", "attention_calibration")
+KINDS = (
+    "camera",
+    "microphone",
+    "lesson_alarm",
+    "attention_monitoring",
+    "attention_calibration",
+    "face_verification",
+)
 DEVICE_KINDS = ("camera", "microphone")
 # Attention monitoring runs in the browser on the camera picture; only numbers leave it.
 ATTENTION_KINDS = ("attention_monitoring", "attention_calibration")
 # Camera and microphone grants count only under the policy the parent saw when live input
 # existed. Older "no-input-v1" grants were saved when the dashboard said nothing would turn on,
 # so they are shown as not allowed and the parent has to allow the device again.
-DEVICE_POLICY = "device-input-v1"
 NO_INPUT_POLICY = "no-input-v1"
 ATTENTION_POLICY = "attention-v1"
 
@@ -27,6 +34,8 @@ ATTENTION_POLICY = "attention-v1"
 def policy_for(kind):
     if kind in DEVICE_KINDS:
         return DEVICE_POLICY
+    if kind == "face_verification":
+        return FACE_POLICY
     return ATTENTION_POLICY if kind in ATTENTION_KINDS else NO_INPUT_POLICY
 
 
@@ -51,19 +60,6 @@ def require_child(db, actor, student_id, lock=False):
     )
     if not profile:
         raise HTTPException(404, "Profile not found.")
-
-
-def latest(db, actor, student_id, kind):
-    return db.scalar(
-        select(ConsentDecision)
-        .where(
-            ConsentDecision.student_id == student_id,
-            ConsentDecision.household_id == actor.household_id,
-            ConsentDecision.kind == kind,
-        )
-        .order_by(ConsentDecision.id.desc())
-        .limit(1)
-    )
 
 
 def is_granted(decision, kind):
@@ -122,15 +118,39 @@ def attention(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
     return {"enabled": enabled, "calibration": calibration}
 
 
+@router.get("/{student_id}/face-verification")
+def face_verification(student_id: uuid.UUID, actor: CurrentActor, db: DbSession):
+    ensure_student_access(actor, student_id)
+    require_child(db, actor, student_id)
+    decision = latest(db, actor, student_id, "face_verification")
+    return {
+        "version": face_consent_version(db, actor, student_id),
+        "granted": is_granted(decision, "face_verification"),
+    }
+
+
 @router.put("/{student_id}/{kind}")
 def decide(
     student_id: uuid.UUID,
-    kind: Literal["camera", "microphone", "lesson_alarm", "attention_monitoring", "attention_calibration"],
+    kind: Literal[
+        "camera",
+        "microphone",
+        "lesson_alarm",
+        "attention_monitoring",
+        "attention_calibration",
+        "face_verification",
+    ],
     body: ConsentInput,
     actor: ParentActor,
     db: DbSession,
 ):
     require_child(db, actor, student_id, lock=True)
+    if (
+        kind == "face_verification"
+        and body.granted
+        and not is_granted(latest(db, actor, student_id, "camera"), "camera")
+    ):
+        raise HTTPException(409, "Allow the camera before setting up face verification.")
     previous = latest(db, actor, student_id, kind)
     policy = policy_for(kind)
     # A grant under an older policy must be renewed; a refusal is a refusal under any policy.
@@ -145,6 +165,21 @@ def decide(
                 kind=kind,
                 granted=body.granted,
                 policy_version=policy,
+            )
+        )
+        db.flush()
+    if (
+        kind == "camera"
+        and not body.granted
+        and is_granted(latest(db, actor, student_id, "face_verification"), "face_verification")
+    ):
+        db.add(
+            ConsentDecision(
+                student_id=student_id,
+                household_id=actor.household_id,
+                kind="face_verification",
+                granted=False,
+                policy_version=FACE_POLICY,
             )
         )
         db.flush()

@@ -1,0 +1,85 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 5,
+  "unit": 1,
+  "lesson": 1,
+  "concept_id": "science_g5_u1_l01",
+  "title": "Matter Has Mass and Volume",
+  "learning_target": "Distinguish evidence of mass from evidence of volume.",
+  "scope_boundary": "Assess this chapter's selected outcome only. Do not generalize beyond the model and stated conditions.",
+  "approved_claims": [
+    "Mass describes how much matter is present. Volume describes how much space it takes up."
+  ],
+  "prerequisites": [],
+  "source": {
+    "path": "science_output_v2/grade5/unit1/lesson_01/lesson_01.json",
+    "sha256": "410507c83a6a66ae434d30d6d24147a9e5c8a29a5c6f0584109fbf7e5bf7fb51",
+    "pdf_title": "CKSci_G5U1_Matter_SR.pdf",
+    "pdf_pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "title": "Properties of Matter",
+    "review_required": false,
+    "warnings": []
+  },
+  "teaching_beats": [
+    {
+      "id": "observe",
+      "action": "Draw two same-size blocks and a balance tilted toward one block. Label the readings or compare only the direction of tilt.",
+      "notice": "Two blocks fill the same amount of space. They have the same volume.",
+      "speech": [
+        "Two blocks fill the same amount of space. They have the same volume."
+      ],
+      "media": []
+    },
+    {
+      "id": "explain",
+      "action": "Point to each part of the displayed comparison as it is described.",
+      "notice": "That block has more mass. Equal volume does not guarantee equal mass.",
+      "speech": [
+        "Put one block on each side of a balance. One side goes down.",
+        "That block has more mass. Equal volume does not guarantee equal mass."
+      ],
+      "media": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "A larger volume always means more mass.",
+      "evidence": "The learner repeatedly selects the opposing explanation on distinct cases.",
+      "reteach": "Imagine equal-sized foam and clay cubes. Use a balance for mass. Use their dimensions for volume."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "explain",
+    "evidence": "Distinguish evidence of mass from evidence of volume. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use the new written situations. Keep the teaching and revision examples out of scored checks.",
+    "taught_beat_ids": [
+      "observe",
+      "explain"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Teacher-drawn or on-screen model"
+    ],
+    "actions": [
+      "Show the model and compare the evidence.",
+      "Invite the learner to point or select."
+    ],
+    "limits": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked.",
+      "Use drawings or records for heat, electricity, tools, magnets or moving equipment."
+    ]
+  }
+}

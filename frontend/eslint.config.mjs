@@ -27,6 +27,7 @@ const eslintConfig = defineConfig([
     ".next-qa/**",
     ".next-*/**", // extra local dev builds (EDAPTIVE_DIST_DIR)
     "public/mediapipe/**", // vendored, prebuilt camera library
+    "public/face-verification/wasm/**", // copied ONNX runtime
     "out/**",
     "build/**",
     "next-env.d.ts",

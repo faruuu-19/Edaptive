@@ -21,7 +21,7 @@ function quietStartupInfo() {
   };
 }
 
-export async function createFaceLandmarker(): Promise<FaceLandmarker> {
+export async function createFaceLandmarker(numFaces = 1): Promise<FaceLandmarker> {
   quietStartupInfo();
   const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
   const files = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
@@ -29,7 +29,7 @@ export async function createFaceLandmarker(): Promise<FaceLandmarker> {
   return FaceLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'CPU' },
     runningMode: 'VIDEO',
-    numFaces: 1,
+    numFaces,
     outputFacialTransformationMatrixes: true,
     outputFaceBlendshapes: false,
   });

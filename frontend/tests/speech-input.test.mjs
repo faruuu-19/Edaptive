@@ -87,6 +87,7 @@ test('listening stops at 20 seconds even while the child keeps talking', () => {
   let chunks = 0;
   while (end.push(CHUNK, 0.3) === 'continue') chunks++;
   assert.equal((chunks + 1) * 40, 20000);
+  assert.equal(end.sustainedSound, true);
 });
 
 // --- state machine and error mapping -------------------------------------------------

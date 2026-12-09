@@ -26,6 +26,18 @@ SCHOOL_ZONE = ZoneInfo("Asia/Karachi")
 BREAK_MINUTES = 5
 
 
+def missing_paths(progress, slots):
+    """Today's timetable has a Science or English class whose learning path was never saved
+    (for example, the lessons were added after the path was first built)."""
+    paths = progress.get("subjects") or {}
+    return any(
+        s["kind"] == "lesson"
+        and s.get("subject") in OTHER_SUBJECTS
+        and not (paths.get(s["subject"]) or {}).get("modules")
+        for s in slots
+    )
+
+
 def clock_now():
     return datetime.now(UTC)
 
@@ -289,7 +301,8 @@ def refresh_routine(db, routine, cards_loader=None, changed=False, force=False):
         elif any(
             s["kind"] == "lesson" and s["status"] in {"planned", "started", "exited"} for s in state["slots"]
         ):
-            if force or db.get(LearningProgress, routine.student_id) is None:
+            saved = db.get(LearningProgress, routine.student_id)
+            if force or saved is None or missing_paths(saved.state, state["slots"]):
                 try:
                     catalog = (cards_loader or (lambda: voice_request("/catalog")["cards"]))()
                     synchronize(

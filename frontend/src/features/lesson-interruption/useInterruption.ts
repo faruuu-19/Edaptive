@@ -16,6 +16,8 @@ export type LessonSlot = {
   /** The leave-class dialog is open. */
   leaving: boolean;
   controls: LessonControls;
+  /** While a question waits for an answer, prepare a submission for the child's confirmation. */
+  spokenAnswer?: (said: string) => (() => void) | undefined;
 };
 
 /** A question makes sense once the teacher has started this part, and not while leaving. */

@@ -1597,6 +1597,73 @@ def questions_asked(db, child):
     )
 
 
+def test_parent_notifications_are_scoped_and_deduplicated(
+    parent_client, student_client, child, db, monkeypatch
+):
+    result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
+    get_turn(student_client, result, slot)
+    base = f"/api/lesson_delivery/{result['id']}"
+    inbox = f"/api/lesson_delivery/notifications/{child['id']}"
+    assert student_client.get(inbox).status_code == 403
+    assert (
+        student_client.post(
+            f"{base}/question",
+            json={
+                "slot_id": slot["id"],
+                "question": "stupid",
+            },
+        )
+        .json()["text"]
+        .startswith("I’m not sure")
+    )
+    assert parent_client.get(inbox).json() == {"notifications": []}
+    for _ in range(2):
+        assert (
+            student_client.post(
+                f"{base}/question",
+                json={
+                    "slot_id": slot["id"],
+                    "question": "You are stupid",
+                },
+            )
+            .json()["text"]
+            .startswith("Let's use kind words")
+        )
+    monkeypatch.setattr(
+        router,
+        "voice_request",
+        lambda *a, **kw: {
+            "kind": "grown_up",
+            "source": "fixed",
+            "text": "Talk to a grown-up you trust.",
+            "parent_notice": "safety_concern",
+        },
+    )
+    safety = student_client.post(f"{base}/question", json={"slot_id": slot["id"], "question": "I got hurt"})
+    assert safety.status_code == 200
+    identity = f"{base}/identity-check/{slot['id']}"
+    assert student_client.post(identity, json={"consent_version": "expired"}).status_code == 403
+    consent = f"/api/consent/{child['id']}"
+    assert parent_client.put(f"{consent}/camera", json={"granted": True}).status_code == 200
+    assert parent_client.put(f"{consent}/face_verification", json={"granted": True}).status_code == 200
+    version = student_client.get(f"{consent}/face-verification").json()["version"]
+    for _ in range(2):
+        assert student_client.post(identity, json={"consent_version": version}).status_code == 204
+    assert parent_client.put(f"{consent}/face_verification", json={"granted": False}).status_code == 200
+    assert student_client.post(identity, json={"consent_version": version}).status_code == 403
+    rows = parent_client.get(inbox).json()["notifications"]
+    assert [row["category"] for row in rows] == [
+        "possible_identity_mismatch",
+        "safety_concern",
+        "abusive_language",
+    ]
+    assert all(row.keys() == {"category", "id", "occurred_at"} for row in rows)
+    assert student_client.get("/api/events?event_type=student.parent_attention").json() == []
+    assert (
+        student_client.post("/api/events", json={"event_type": "student.parent_attention"}).status_code == 403
+    )
+
+
 def test_off_topic_answer_does_not_check_understanding(parent_client, student_client, child, db, monkeypatch):
     result, slot = started_class(parent_client, student_client, child, db, monkeypatch)
     get_turn(student_client, result, slot)
@@ -1738,3 +1805,16 @@ def test_a_request_for_thinking_time_is_not_logged_as_a_question(
     assert response.status_code == 200 and response.json()["check"] is False
     assert response.json()["text"] == "Take your time."
     assert questions_asked(db, child) == []
+
+
+def test_learning_path_rebuilt_when_a_scheduled_subject_has_none():
+    from app.modules.lesson_delivery.routines import missing_paths
+
+    slots = [
+        {"kind": "lesson", "subject": "english"},
+        {"kind": "break"},
+        {"kind": "lesson", "subject": "math"},
+    ]
+    assert missing_paths({"subjects": {"english": {"modules": []}}}, slots)
+    assert missing_paths({}, slots)
+    assert not missing_paths({"subjects": {"english": {"modules": [{"module": 1}]}}}, slots)

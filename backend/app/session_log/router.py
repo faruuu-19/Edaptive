@@ -9,6 +9,7 @@ from app.core.identity import CurrentActor, ensure_student_access
 from app.session_log import store
 
 router = APIRouter(prefix="/api/events", tags=["session-log"])
+PARENT_NOTICES = "student.parent_attention"
 
 
 @router.post("", status_code=201)
@@ -19,6 +20,8 @@ def append_event(
 ) -> dict[str, int]:
     # A student may only log events about themselves; a parent may log for any of their children.
     student_id = event.get("student_id") if isinstance(event, dict) else None
+    if event.get("event_type") == PARENT_NOTICES:
+        raise HTTPException(403, "Only lesson delivery can record a parent notification.")
     if actor.role == "student" and student_id != str(actor.student_id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "students can only log their own events")
     try:
@@ -46,6 +49,7 @@ def list_events(
         session_id=session_id,
         student_id=student_id,
         event_types=event_type,
+        exclude_type=PARENT_NOTICES if actor.role == "student" else None,
         after_seq=after_seq,
         limit=limit,
     )

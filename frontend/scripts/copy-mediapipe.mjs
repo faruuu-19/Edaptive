@@ -14,3 +14,9 @@ try {
 await mkdir(to, { recursive: true });
 await cp(from, to, { recursive: true });
 console.log('copy-mediapipe: wasm copied to public/mediapipe/wasm');
+
+const ort = new URL('../node_modules/onnxruntime-web/dist/', import.meta.url);
+const faceWasm = new URL('../public/face-verification/wasm/', import.meta.url);
+await mkdir(faceWasm, { recursive: true });
+await Promise.all(['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'].map(file =>
+  cp(new URL(file, ort), new URL(file, faceWasm))));

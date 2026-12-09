@@ -82,3 +82,16 @@ export function ClassStatus({ studentId, name }: { studentId: string; name: stri
     <p className="muted">{summary.detail}</p>
   </section>;
 }
+
+export function ActiveClassConcern({ studentId, name }: { studentId: string; name: string }) {
+  const { timetables } = useSchoolDay(studentId);
+  const day = chooseDay(timetables);
+  const slot = day?.slots.find(candidate => candidate.id === day.current_slot_id);
+  if (!slot || slot.kind !== 'lesson') return null;
+  if (slot.runtime?.phase === 'blocked') return <p role="status"><strong>The lesson is blocked.</strong> Open the class to see what is missing.</p>;
+  const prep = slot.preparation;
+  if (!prep || !['waiting', 'ringing'].includes(slot.class_phase)
+    || !(needsMemoryHelp(prep) || prep.status === 'failed' || /unavailable/i.test(prep.message))) return null;
+  const notice = describeClass(name, day);
+  return <p role="status"><strong>{notice.headline}</strong> {notice.detail}</p>;
+}

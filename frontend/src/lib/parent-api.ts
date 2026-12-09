@@ -1,6 +1,6 @@
 import { request } from './api';
 
-export type PermissionKind = 'camera' | 'microphone' | 'lesson_alarm' | 'attention_monitoring' | 'attention_calibration';
+export type PermissionKind = 'camera' | 'microphone' | 'lesson_alarm' | 'attention_monitoring' | 'attention_calibration' | 'face_verification';
 export type Permission = { kind: PermissionKind; granted: boolean; decided_at: string | null; policy_version: string };
 export type Permissions = { student_id: string; permissions: Permission[]; input_available: boolean };
 export const getPermissions = (studentId: string) => request<Permissions>(`/api/consent/${studentId}`);
@@ -12,13 +12,6 @@ export type AttendanceRecord = {
 };
 export type Attendance = { student_id: string; threshold_percent: number; summary: { present: number; absent: number }; records: AttendanceRecord[] };
 export const getAttendance = (studentId: string) => request<Attendance>(`/api/attendance/${studentId}`);
-
-export type Participation = {
-  questions: number; lessons: number;
-  topics: { title: string; subject: string; topic: string; questions: number; clarifications: number; answered: number }[];
-};
-export const getParticipation = (studentId: string, signal?: AbortSignal) =>
-  request<Participation>(`/api/lesson_delivery/participation/${studentId}`, { signal });
 
 export type LessonHeadline = 'doing_well' | 'getting_there' | 'needs_practice' | 'not_enough';
 export type LessonFindings = {

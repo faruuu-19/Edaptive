@@ -41,6 +41,7 @@ def read(
     session_id: uuid.UUID | None = None,
     student_id: uuid.UUID | None = None,
     event_types: list[str] | None = None,
+    exclude_type: str | None = None,
     after_seq: int = 0,
     limit: int = 500,
 ) -> list[Event]:
@@ -52,4 +53,6 @@ def read(
         stmt = stmt.where(Event.student_id == student_id)
     if event_types:
         stmt = stmt.where(Event.event_type.in_(event_types))
+    if exclude_type:
+        stmt = stmt.where(Event.event_type != exclude_type)
     return list(db.scalars(stmt))

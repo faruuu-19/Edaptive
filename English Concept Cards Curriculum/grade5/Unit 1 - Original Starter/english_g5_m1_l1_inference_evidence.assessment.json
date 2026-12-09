@@ -1,0 +1,638 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 2,
+  "status": "draft",
+  "subject": "english",
+  "grade": 5,
+  "assessment_card_id": "english_g5_m1_l1_inference_evidence.assessment.v2",
+  "linked_concept": {
+    "id": "english_g5_m1_l1_inference_evidence",
+    "card_version": 1,
+    "sha256": "ced1c14e6965cc7880a37533f8234e67683062197104bad5593168798927ffde"
+  },
+  "checkpoint_id": "english_g5_m1_l1_inference_evidence_check",
+  "after_beat_id": "contrast",
+  "skill_type": "reading_comprehension",
+  "measures": "Which detail supports the first idea?",
+  "does_not_establish": [
+    "Oral fluency, independent written explanation, and retention.",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Read two short linked sentences.",
+      "if_unverified": "Read the model aloud before offering a fresh example. Leave access problems unscored."
+    }
+  ],
+  "evidence_coverage": "Oral fluency, independent written explanation, and retention.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [],
+    "access_conditions": [],
+    "mode_evidence": [
+      "selection"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example",
+      "threshold": "Two distinct independent signatures, including a diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "revision_example",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [
+    "Find a detail that supports an inference in a fresh short text."
+  ],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:01",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Nadia might be cold. She pulled on gloves and rubbed her hands.",
+        "options": [
+          "She pulled on gloves and rubbed her hands",
+          "Her coat was blue"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "She pulled on gloves and rubbed her hands",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "She pulled on gloves and rubbed her hands",
+          "speech": "The answer here is She pulled on gloves and rubbed her hands."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:02",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Omar seems ready for a race. He has running shoes and stands at the starting line.",
+        "options": [
+          "His water bottle is green",
+          "He stands at the starting line in running shoes"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "He stands at the starting line in running shoes",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "He stands at the starting line in running shoes",
+          "speech": "The answer here is He stands at the starting line in running shoes."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:03",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "A storm may be near. Dark clouds gather and thunder rumbles.",
+        "options": [
+          "Dark clouds gather and thunder rumbles",
+          "A fence stands beside the road"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Dark clouds gather and thunder rumbles",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Dark clouds gather and thunder rumbles",
+          "speech": "The answer here is Dark clouds gather and thunder rumbles."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:04",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "The library may be closed. The door is locked and the lights are off.",
+        "options": [
+          "A tree shades the entrance",
+          "The door is locked and the lights are off"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "The door is locked and the lights are off",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "The door is locked and the lights are off",
+          "speech": "The answer here is The door is locked and the lights are off."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:05",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Salma seems to enjoy drawing. She fills a sketchbook and asks for another.",
+        "options": [
+          "She fills a sketchbook and asks for another",
+          "Her pencil case is red"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "She fills a sketchbook and asks for another",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "She fills a sketchbook and asks for another",
+          "speech": "The answer here is She fills a sketchbook and asks for another."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:06",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "The plant may need water. Its soil is dry and its leaves droop.",
+        "options": [
+          "The pot has a stripe",
+          "Its soil is dry and its leaves droop"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Its soil is dry and its leaves droop",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Its soil is dry and its leaves droop",
+          "speech": "The answer here is Its soil is dry and its leaves droop."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:07",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Someone recently baked bread. A warm loaf sits on the cooling rack.",
+        "options": [
+          "A warm loaf sits on the cooling rack",
+          "The rack is beside a plate"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "A warm loaf sits on the cooling rack",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "A warm loaf sits on the cooling rack",
+          "speech": "The answer here is A warm loaf sits on the cooling rack."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:08",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "The room might be empty. The chairs are stacked and nobody answers a knock.",
+        "options": [
+          "The door is made of wood",
+          "Nobody answers a knock and the chairs are stacked"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Nobody answers a knock and the chairs are stacked",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Nobody answers a knock and the chairs are stacked",
+          "speech": "The answer here is Nobody answers a knock and the chairs are stacked."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:09",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Ali seems to be looking for a lost item. He checks each pocket and looks under his chair.",
+        "options": [
+          "He checks his pockets and looks under his chair",
+          "His chair has four legs"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "He checks his pockets and looks under his chair",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "He checks his pockets and looks under his chair",
+          "speech": "The answer here is He checks his pockets and looks under his chair."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g5_m1_l1_inference_evidence:situation:10",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "The bus may have just left. People run after it as it pulls away.",
+        "options": [
+          "The bus is blue",
+          "People run after it as it pulls away"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "People run after it as it pulls away",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "rephrase": {
+        "selection": "Which detail supports the first idea?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "People run after it as it pulls away",
+          "speech": "The answer here is People run after it as it pulls away."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ]
+}

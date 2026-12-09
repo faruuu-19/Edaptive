@@ -17,13 +17,14 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.consent import face_consent_version
 from app.core.db import DbSession, get_engine
 from app.core.household import get_active_profile
 from app.core.identity import CurrentActor, ParentActor, confirm_parent_pin, ensure_student_access
 from app.session_log import append
 from app.session_log.models import Event
 
-from . import runtime, turns
+from . import notifications, runtime, turns
 from .attention_summary import summarize as summarize_attention
 from .models import LearningProgress, SchoolRoutine, Timetable
 from .routines import refresh_routine, routine_snapshot
@@ -108,7 +109,7 @@ class QuestionInput(BaseModel):
     slot_id: str
     question: str = Field(min_length=1, max_length=500)
     conversation: list[ConversationTurn] = Field(default_factory=list, max_length=3)
-    purpose: Literal["question", "quiet_reminder"] = "question"
+    purpose: Literal["question", "quiet_reminder", "noise_reminder"] = "question"
 
 
 class SpeakAnswerInput(BaseModel):
@@ -444,6 +445,15 @@ def receipt(key: uuid.UUID, body: ReceiptInput, actor: CurrentActor, db: DbSessi
 @router.post("/{key}/respond")
 def respond(key: uuid.UUID, body: RespondInput, actor: CurrentActor, db: DbSession):
     student_only(actor)
+    if body.type == "submit" and isinstance(body.payload, str):
+        category, message = notifications.language_response(body.payload)
+        if message:
+            row = owned(db, actor, key)
+            slot = active_slot(row, body.slot_id)
+            if (slot.get("runtime") or {}).get("turn_id") == body.turn_id:
+                if category:
+                    notifications.record(db, row, slot, category)
+                return {**turns.public(row, slot), "result": {"clarify": message}}
     return lesson_step(
         db,
         actor,
@@ -462,13 +472,27 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
     rt = slot.get("runtime") or {}
     if not rt.get("state") or not rt.get("turn"):
         raise HTTPException(409, "The lesson has not started yet.")
-    if body.purpose == "quiet_reminder":
-        text = "Take your time. Turn off your microphone when you're ready for me to carry on."
+    if body.purpose != "question":
+        text = (
+            "It sounds noisy. Try a quieter spot so I can hear you, or type here."
+            if body.purpose == "noise_reminder"
+            else "Take your time. Turn off your microphone when you're ready for me to carry on."
+        )
         return {
             "kind": "reminder",
             "text": text,
             "check": False,
             "speech": speech_token(row.id, slot["id"], text),
+        }
+    category, message = notifications.language_response(body.question)
+    if message:
+        if category:
+            notifications.record(db, row, slot, category)
+        return {
+            "kind": "conversation",
+            "text": message,
+            "check": False,
+            "speech": speech_token(row.id, slot["id"], message),
         }
     request = {
         "concept_id": slot["concept_id"],
@@ -494,6 +518,8 @@ def ask_question(key: uuid.UUID, body: QuestionInput, actor: CurrentActor, db: D
     ):
         raise HTTPException(503, "The lesson service gave an unexpected answer.")
     text = " ".join(out["text"].split())[:600]
+    if out["kind"] == "grown_up" and out.get("parent_notice") == "safety_concern":
+        notifications.record(db, row, slot, "safety_concern")
     check = out["kind"] in CHECKS_UNDERSTANDING
     if check:
         text += " " + CHECK_UNDERSTANDING
@@ -579,6 +605,32 @@ def reviews(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
         )
     )
     return {"reviews": turns.pending_reviews(rows)}
+
+
+class IdentityCheckInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    consent_version: str = Field(min_length=1, max_length=64)
+
+
+@router.post("/{key}/identity-check/{slot_id}", status_code=204)
+def identity_check(
+    key: uuid.UUID, slot_id: str, body: IdentityCheckInput, actor: CurrentActor, db: DbSession
+):
+    student_only(actor)
+    row = owned(db, actor, key)
+    slot = active_slot(row, slot_id)
+    if face_consent_version(db, actor, row.student_id) != body.consent_version:
+        raise HTTPException(403, "Face verification is not allowed for this child.")
+    notifications.record(db, row, slot, "possible_identity_mismatch")
+    return Response(status_code=204)
+
+
+@router.get("/notifications/{student_id}")
+def parent_notifications(student_id: uuid.UUID, actor: ParentActor, db: DbSession):
+    ensure_student_access(actor, student_id)
+    if not get_active_profile(db, actor.household_id, student_id):
+        raise HTTPException(404, "Profile not found.")
+    return {"notifications": notifications.history(db, student_id)}
 
 
 @router.get("/participation/{student_id}")

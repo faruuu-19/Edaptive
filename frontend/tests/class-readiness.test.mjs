@@ -90,8 +90,15 @@ test('each subject path lists every unit of the grade, with the ones ahead locke
   assert.ok(maths.includes('GRADE 1 · MATHS') && maths.includes('Tens &amp; ones') && !maths.includes('Simple Machines'));
 });
 
+test('the path counter shows lessons taken, so progress shows before a whole unit is done', () => {
+  const science = draw('science', 1);
+  assert.ok(science.includes('1 lesson taken'), 'one Science lesson delivered');
+  assert.ok(science.includes('0 of 7 units complete'));
+  assert.ok(draw('english', 1).includes('0 lessons taken'));
+});
+
 test('a grade with no units of a subject says its path is coming', () => {
-  assert.ok(draw('english', 4).includes('will appear here'));
+  assert.ok(draw('english', 6).includes('will appear here'));
 });
 
 test('a subject page shows only that subject, even while another class is on', () => {
@@ -123,4 +130,11 @@ test('on the child\'s own device a grown-up can check the answer, and the PIN bo
   const html = renderToStaticMarkup(React.createElement(GrownUpCheck, { delivery: { timetableId: 't', slotId: 's' }, onDone() {} }));
   assert.ok(html.includes('Grown-up: check here') && !html.includes('type="password"'));
   assert.equal(calls.length, 0);
+});
+
+test('a Grade 4 or 5 English path shows Unit 1, and a grade with no unit list falls back to saved progress', () => {
+  assert.equal(roadmap.pathModules('english', 5, []).length, 1);
+  const saved = { grade: 6, subjects: { english: { modules: [{ module: 1 }, { module: 2 }] } } };
+  assert.equal(roadmap.pathModules('english', 6, [], saved).map(m => m.module).join(','), '1,2');
+  assert.equal(roadmap.pathModules('english', 6, [], { ...saved, grade: 5 }).length, 0);
 });

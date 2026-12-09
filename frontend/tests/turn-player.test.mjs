@@ -99,3 +99,24 @@ test('a turn shows no text until the teacher starts saying it, then stays in ful
   assert.equal(revealMode('sending', true), 'full');
   assert.equal(revealMode('idle', true), 'full');
 });
+
+test('speech while a question waits is the answer, unless it sounds like a question', () => {
+  const { spokenAnswer } = load('src/features/lesson-player/answers.ts');
+  assert.deepEqual(plain(spokenAnswer(['sequence_tiles'], '10, 20, 30, 40, 50')),
+    { method: 'sequence_tiles', payload: [10, 20, 30, 40, 50] });
+  assert.deepEqual(plain(spokenAnswer(['spoken_number_sequence'], '10 20 30 40 50')),
+    { method: 'spoken_number_sequence', payload: [10, 20, 30, 40, 50] });
+  assert.deepEqual(plain(spokenAnswer(['spoken_number_pair'], 'Twenty and thirty')),
+    { method: 'spoken_number_pair', payload: [20, 30] });
+  assert.equal(spokenAnswer(['spoken_or_typed_number'], 'what does count by tens mean?'), undefined);
+  assert.equal(spokenAnswer(['spoken_or_typed_number'], "I don't get it"), undefined);
+  assert.equal(spokenAnswer(['sequence_tiles'], 'hello'), undefined);
+  assert.equal(spokenAnswer(['spoken_or_typed_number'], 'Hi teacher'), undefined);
+  assert.equal(spokenAnswer(['spoken_number_sequence'], 'I won 10 medals today'), undefined);
+  assert.equal(spokenAnswer(['adult_observation'], 'I did it'), undefined);
+  assert.equal(spokenAnswer(['spoken_number_pair'], 'twenty'), undefined);
+  assert.deepEqual(plain(spokenAnswer(['sequence_tiles'], 'ten, twenty, thirty, forty, fifty')),
+    { method: 'sequence_tiles', payload: [10, 20, 30, 40, 50] });
+  assert.deepEqual(plain(spokenAnswer(['number_tiles'], 'seven', [{ id: 'take-seven', label: '7', audio_label: 'Seven' }])),
+    { method: 'number_tiles', payload: 'take-seven' });
+});

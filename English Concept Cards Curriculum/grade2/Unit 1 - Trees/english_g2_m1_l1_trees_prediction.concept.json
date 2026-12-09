@@ -1,0 +1,125 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g2_m1_l1_trees_prediction",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 2,
+  "title": "A title can give a clue",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g2_supplied_unit1",
+    "edition": "supplied-textbook-extract",
+    "outcome_id": "local_unit1_node_01"
+  },
+  "skill": {
+    "type": "reading_comprehension",
+    "outcome": "Predict words from the title Trees in an unfamiliar example.",
+    "evidence": "Which word fits the title?",
+    "evidence_modes": [
+      "selection"
+    ],
+    "out_of_scope": [
+      "Evidence is limited to the displayed choices.",
+      "Retention across lessons."
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Follow a familiar example with the declared response method.",
+      "if_unverified": "Model the action first. Leave missing access or uncertain responses unscored."
+    }
+  ],
+  "sources": [
+    {
+      "id": "unit1",
+      "reference": "Trees: poem reading and pre-reading (supplied Grade 2 Unit 1)",
+      "locator": "english_g2_curriculum.json, printed pages 2",
+      "status": "verified"
+    }
+  ],
+  "terms": [],
+  "examples": [
+    {
+      "id": "worked_example",
+      "text": "Trees",
+      "role": "model",
+      "explanation": "The word trees tells me what I might read about.",
+      "source_id": "unit1"
+    },
+    {
+      "id": "compare_example",
+      "text": "Title: A Picnic. A reader might guess sandwiches. Reading will tell us what the text says.",
+      "role": "model",
+      "explanation": "Picnic is a clue. Sandwiches could fit the title.",
+      "source_id": "unit1"
+    },
+    {
+      "id": "revision_example",
+      "text": "Title: The Vet. I might expect a pet.",
+      "role": "model",
+      "explanation": "Think of a word that fits the title. A pet might fit The Vet.",
+      "source_id": "unit1"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example"
+    }
+  ],
+  "assets": [],
+  "teaching_beats": [
+    {
+      "id": "model",
+      "action": "show_text",
+      "example_ids": [
+        "worked_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "The word trees tells me what I might read about.",
+        "I might read about branches. I must read to check my guess."
+      ],
+      "fallback_speech": [
+        "The word trees tells me what I might read about.",
+        "I might read about branches. I must read to check my guess."
+      ],
+      "protected_speech": [
+        "The word trees tells me what I might read about.",
+        "I might read about branches. I must read to check my guess."
+      ]
+    },
+    {
+      "id": "contrast",
+      "action": "show_text",
+      "example_ids": [
+        "compare_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "Picnic is a clue. Sandwiches could fit the title."
+      ],
+      "fallback_speech": [
+        "Picnic is a clue. Sandwiches could fit the title."
+      ],
+      "protected_speech": [
+        "Picnic is a clue. Sandwiches could fit the title."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g2_m1_l1_trees_prediction_check",
+    "after_beat_id": "contrast",
+    "skill_type": "reading_comprehension",
+    "required_term_ids": []
+  },
+  "recap": [
+    "I might read about branches. I must read to check my guess."
+  ]
+}

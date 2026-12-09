@@ -127,6 +127,20 @@ class Facts(unittest.TestCase):
 
 
 class FixedReplies(unittest.TestCase):
+    def test_greeting_achievement_and_dotted_line_help(self):
+        self.assertIn("How are you", ask("Hi!")["text"])
+        self.assertIn("Congratulations", ask("I won a medal")["text"])
+        self.assertIn("lesson", ask("I won a medal")["text"])
+        out = ask("I don't understand the activity",
+                  turn={"kind": "teaching", "lines": ["Trace the dotted line."], "has_picture": True})
+        self.assertIn("first dot", out["text"])
+        self.assertIn("one at a time", out["text"])
+        other = ask("What do I do in this activity?",
+                    turn={"kind": "teaching", "steps": ["Get some paper.", "Draw a circle."]})
+        self.assertEqual(other["text"], "Step 1. Get some paper. Step 2. Draw a circle.")
+        self.assertEqual(ask("I am scared, someone hurt me")["parent_notice"], "safety_concern")
+        self.assertNotIn("parent_notice", ask("What is bullying?"))
+
     def test_greetings_and_thinking_time_are_not_treated_as_off_topic_questions(self):
         for question in ("Hello teacher", "I have a question", "Please wait", "I'm thinking"):
             with self.subTest(question=question):
@@ -538,3 +552,19 @@ class InterruptionRelevanceRegression(unittest.TestCase):
         result = ask("how do I take 9 from 12", card=card, turn={})
         self.assertIn("break 12", result["text"])
         self.assertIn("1 plus 2", result["text"])
+
+
+class CountByTensTest(unittest.TestCase):
+    def test_how_to_count_by_tens_heard_as_10s_or_tense(self):
+        import json
+        from pathlib import Path
+        card = json.loads((Path(__file__).resolve().parents[1] / "ciriculam/grade1/lesson-wise/math_g1_m4_l1_group_tens_ones.json").read_text())
+        teaching = {"kind": "teaching", "lines": [], "prompt": ""}
+        for heard in ("How to count by tens?", "How to count by 10s?", "how to count by tense"):
+            out = answer_question(heard, subject="math", concept=card, title="Group tens ones", turn=teaching)
+            self.assertEqual(out["kind"], "answer", heard)
+            self.assertIn("Add 10 each time", out["text"])
+        hidden = {"kind": "question", "lines": ["Count by tens."], "prompt": "Count by tens."}
+        out = answer_question("How to count by tens?", subject="math", concept=card, title="Group tens ones",
+                              turn=hidden, secret_answers=["10, 20, 30, 40, 50"])
+        self.assertNotIn("40, 50", out["text"])

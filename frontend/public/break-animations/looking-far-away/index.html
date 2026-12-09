@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities · Looking Far Away</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #f5c48f; }
+    body { min-height: 100svh; display: grid; place-items: center; }
+    .scene { position: relative; width: min(100vw, 178.7846svh); aspect-ratio: 1677 / 938; overflow: hidden; }
+    .background { display: block; width: 100%; height: 100%; }
+    .window-opening { position: absolute; left: 35%; right: 39%; top: 12%; bottom: 24.5%; overflow: hidden; }
+    .girl { position: absolute; width: 355%; max-width: none; height: auto; left: 50%; bottom: -4%; transform: translateX(-50%); }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="A girl looking into the distance through an open sunny window">
+    <img class="background" src="assets/window.png" alt="Open window with white curtains and a blooming flower planter">
+    <div class="window-opening">
+      <img class="girl" src="assets/looking.gif" alt="Red-haired girl turning her head and blinking as she looks far away">
+    </div>
+  </main>
+</body>
+</html>

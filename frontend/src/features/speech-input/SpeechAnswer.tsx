@@ -26,7 +26,7 @@ export function SpeechAnswer({ studentId, micStream, onSubmit, label = 'Your ans
   const inputId = useId();
   const listening = speech.status === 'listening';
   const transcribing = speech.status === 'transcribing';
-  const problem = ['empty', 'service_unavailable', 'not_allowed', 'too_long', 'error'].includes(speech.status);
+  const problem = ['empty', 'service_unavailable', 'not_allowed', 'too_long', 'noisy', 'error'].includes(speech.status);
 
   const talk = async () => {
     const heard = await speech.listen();

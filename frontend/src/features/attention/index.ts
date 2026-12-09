@@ -7,3 +7,5 @@ export { AttentionChoice } from './AttentionChoice';
 export { AttentionCalibration } from './AttentionCalibration';
 export { AttentionCheck } from './AttentionCheck';
 export { loadCalibration, clearCalibration } from './calibration-store';
+export { FaceIdentitySettings } from './FaceIdentitySettings';
+export { useFaceVerification } from './useFaceVerification';

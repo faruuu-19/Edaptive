@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 
 from curriculum_authoring.build_grade1_science_assessments import validate
-from curriculum_authoring.validate_science_concept_cards import CARDS, PILOT, ROOT, read, validate_unit
+from curriculum_authoring.validate_science_concept_cards import CARDS, PILOT, ROOT, SOURCES, read, validate_unit
 from voice_module.english_speech import narration
 
 SCHEMA = "science-adaptive-script-1.0"
 AGENT = "science_script_agent"
 CUES = ("", "Look here.", "Watch this.")
 RENDERERS = {"two_sky_panels", "moon_day_belief", "lit_earth", "turning_earth", "daylight_bars", "fixed_view_sequence",
-             "star_visibility_pair", "repeated_sky_record"}
+             "star_visibility_pair", "repeated_sky_record", "evidence_card"}
 
 
 def fingerprint(value):
@@ -32,14 +32,17 @@ def implementation_key():
 
 def prepare_science(concept_path, assessment_path, model=None):
     concept, assessment = read(concept_path), read(assessment_path)
-    if (concept.get("subject"), concept.get("grade"), concept.get("unit")) != ("science", 1, 1):
-        raise ValueError("Science preparation currently supports Grade 1 Unit 1")
+    grade, unit = concept.get("grade"), concept.get("unit")
+    if concept.get("subject") != "science" or grade not in range(1, 6) or not isinstance(unit, int) or unit < 1:
+        raise ValueError("Expected a Science concept card for Grades 1-5")
     if (assessment.get("subject"), assessment.get("schema_version")) != ("science", "science-adaptive-assessment-1.0"):
         raise ValueError("Expected a Science adaptive assessment card")
     validate(assessment, concept_path)
     source_path = (ROOT / concept["source"]["path"]).resolve()
-    if source_path.parent.parent != PILOT.resolve() or concept != read(CARDS / concept_path.name):
-        raise ValueError("Expected a versioned pilot concept and its registered source")
+    sources = (SOURCES / f"grade{grade}" / f"unit{unit}").resolve()
+    cards = ROOT / "concept_cards" / f"grade{grade}" / f"unit{unit}"
+    if source_path.parent.parent != sources or concept != read(cards / concept_path.name):
+        raise ValueError("Expected a versioned concept and its registered source")
     source = read(source_path)
     if sha256(source_path.read_bytes()).hexdigest() != concept["source"]["sha256"]:
         raise ValueError("The Science source extract changed")

@@ -54,8 +54,8 @@ def prepare_english(concept_path, assessment_path, curriculum_path, model=None, 
     paths = [Path(p) for p in (concept_path, assessment_path, curriculum_path)]
     inputs = [p.read_bytes() for p in paths]
     concept, assessment, curriculum = map(json.loads, inputs)
-    if (concept.get("subject"), concept.get("grade")) != ("english", 1):
-        raise ValueError("English preparation currently supports Grade 1")
+    if concept.get("subject") != "english" or concept.get("grade") not in range(1, 6):
+        raise ValueError("Expected an English concept card for Grades 1-5")
     if assessment.get("schema_version") != "english-adaptive-assessment-1.0":
         raise ValueError("Expected an English adaptive assessment card")
     source = {"id": concept["concept_id"], "card_version": concept["card_version"],

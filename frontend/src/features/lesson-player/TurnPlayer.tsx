@@ -11,6 +11,7 @@ import {
   type Answer, type DeliveryContext, type LessonResponse, type PublicTurn, type TurnView,
 } from "@/lib/lesson-delivery-api";
 import { AnswerPanel } from "./AnswerPanel";
+import { spokenAnswer } from "./answers";
 import { LeaveClassDialog } from "./LeaveClassDialog";
 import { PlaceholderVisual } from "./PlaceholderVisual";
 import { revealMode, revealPlan } from "./word-reveal";
@@ -44,10 +45,54 @@ const Slot = ({ render, lesson }: { render: (lesson: LessonSlot) => ReactNode; l
  * The turn's spoken text, appearing word by word as the teacher speaks. Earlier words stay on screen and the
  * sentence being said is highlighted. Once the turn has been spoken (or there is no voice), everything shows.
  */
+/** The answer box, brought into view by itself: a seven-year-old should never have to scroll to find it. */
+function AnswerArea({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    ref.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, []);
+  return <div ref={ref} className={styles.answerArea}>{children}</div>;
+}
+
+function LessonStep({ compact, children }: { compact: boolean; children: ReactNode }) {
+  const pane = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState({ previous: false, next: false });
+  const measure = useCallback(() => {
+    const box = pane.current;
+    if (!box) return;
+    const next = { previous: box.scrollTop > 1, next: box.scrollTop + box.clientHeight < box.scrollHeight - 1 };
+    setPages(old => old.previous === next.previous && old.next === next.next ? old : next);
+  }, []);
+  useEffect(() => {
+    if (!pane.current || !body.current) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(pane.current);
+    observer.observe(body.current);
+    measure();
+    return () => observer.disconnect();
+  }, [measure]);
+  function move(direction: number) {
+    const box = pane.current;
+    if (box) box.scrollBy({ top: direction * (box.clientHeight - 36) });
+  }
+  return <>
+    <section ref={pane} onScroll={measure} tabIndex={0} className={`card ${styles.lessonCard} ${compact ? styles.answering : ""}`} aria-label="Current lesson step">
+      <div ref={body}>{children}</div>
+    </section>
+    {(pages.previous || pages.next) && <div className="row" role="group" aria-label="Lesson text pages">
+      <button type="button" className="btn" disabled={!pages.previous} onClick={() => move(-1)}>Earlier text</button>
+      <button type="button" className="btn" disabled={!pages.next} onClick={() => move(1)}>More text</button>
+    </div>}
+  </>;
+}
+
 function Lines({ turn, caption, status, presented }: { turn: PublicTurn; caption: number; status: TurnStatus; presented: boolean }) {
   const speaking = status === "speaking";
   const mode = revealMode(status, presented);
   const [clock, setClock] = useState({ caption: -1, elapsed: 0 });
+  const activeText = useRef<HTMLSpanElement>(null);
   const elapsed = clock.caption === caption ? clock.elapsed : 0;
   useEffect(() => {
     if (!speaking || caption < 0) return;
@@ -59,9 +104,16 @@ function Lines({ turn, caption, status, presented }: { turn: PublicTurn; caption
     }, 80);
     return () => clearInterval(id);
   }, [speaking, caption]);
-  if (!turn.lines.length) return null;
   const captions = turn.lines.map(line => line.caption);
   const plan = mode === "hidden" ? { full: 0, partialWords: 0 } : revealPlan(captions, caption, elapsed, mode === "full");
+  useEffect(() => {
+    const active = activeText.current;
+    const panel = active?.closest('section');
+    if (!speaking || !active || !panel) return;
+    const overflow = active.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+    if (overflow > -12) panel.scrollTop += overflow + 24;
+  }, [speaking, plan.full, plan.partialWords]);
+  if (!turn.lines.length) return null;
   return <div className={styles.lessonText} aria-live="off">
     <span className={styles.srOnly}>{captions.join(" ")}</span>
     <span aria-hidden="true">
@@ -69,7 +121,7 @@ function Lines({ turn, caption, status, presented }: { turn: PublicTurn; caption
         if (i < plan.full) return <span key={`${turn.turn_id}-${i}`}>{text} </span>;
         if (i > plan.full || plan.partialWords === 0) return null;
         const words = text.split(/\s+/).filter(Boolean).slice(0, plan.partialWords).join(" ");
-        return <span key={`${turn.turn_id}-${i}`} className={styles.activeSentence}>{words}</span>;
+        return <span ref={activeText} key={`${turn.turn_id}-${i}`} className={styles.activeSentence}>{words}</span>;
       })}
     </span>
   </div>;
@@ -125,7 +177,10 @@ export function TurnPlayer({ delivery: given, studentId, autoStart = false, onFi
     if (next.turn && next.turn.turn_id === presented.current) setStatus(next.turn.control ? "answering" : "idle");
   }, []);
 
-  const fail = useCallback((e: unknown) => { setError(childMessage(e)); setStatus(s => (s === "sending" || s === "preparing" ? "idle" : s)); }, []);
+  const fail = useCallback((e: unknown, retryStatus: TurnStatus = "idle") => {
+    setError(childMessage(e));
+    setStatus(s => (s === "sending" || s === "preparing" ? retryStatus : s));
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -214,7 +269,7 @@ export function TurnPlayer({ delivery: given, studentId, autoStart = false, onFi
       if (replay && next.turn && next.turn.turn_id === presented.current && next.phase === "active") { setView(next); present(next.turn); return; }
       if (response.type === "resume") presented.current = null;
       settle(next);
-    } catch (e) { fail(e); }
+    } catch (e) { fail(e, status === "answering" ? "answering" : "idle"); }
   }
 
   const answer = (method: string, payload: Answer) => void act({ type: "submit", capture_method: method, payload, submitted: true });
@@ -315,7 +370,7 @@ export function TurnPlayer({ delivery: given, studentId, autoStart = false, onFi
         </div>
       </div>
       <div className={styles.main}>
-        <section className={`card ${styles.lessonCard}`} aria-label="Current lesson step">
+        <LessonStep key={turn?.turn_id} compact={!!turn?.control && status === "answering"}>
           {status === "finished" ? <>
             <div className={styles.partLabel}>Practice finished</div>
             <p className={styles.lessonText}>{view.completion === "practice_again" ? "We’ll practise some of this again next time." : "You have finished this lesson."}</p>
@@ -333,18 +388,24 @@ export function TurnPlayer({ delivery: given, studentId, autoStart = false, onFi
             <Lines turn={turn} caption={caption} status={status} presented={turn.turn_id === presentedId} />
             <PlaceholderVisual turn={turn} delivery={delivery} activeStep={caption} />
           </> : <p>Getting the next part ready…</p>}
-        </section>
+        </LessonStep>
         {turn?.control && status === "answering" && typeof view.result?.clarify === "string" &&
           <p className="notice" role="status">{view.result.clarify}</p>}
         {status === "waiting" && <GrownUpCheck delivery={delivery} onDone={settle} />}
-        {turn?.control && status === "answering" && !held && <AnswerPanel key={turn.turn_id} control={turn.control} studentId={studentId} busy={busy}
-          onAnswer={answer} onBusy={value => { childBusy.current = value; }} />}
+        {turn?.control && status === "answering" && !held && <AnswerArea key={turn.turn_id}><AnswerPanel control={turn.control} studentId={studentId} busy={busy}
+          onAnswer={answer} onBusy={value => { childBusy.current = value; }} /></AnswerArea>}
         {error && <p className="error" role="alert">{error}</p>}
       </div>
     </div>
     <nav className={styles.dock} aria-label="Lesson controls">
     {interruption && turn && <Slot render={interruption} lesson={{
       phase: avatarPhase, partId: turn.turn_id, partKind: turn.kind, lessonTitle: view.title, leaving,
+      spokenAnswer: turn.control && status === "answering" ? said => {
+        const control = turn.control!;
+        const methods = [control.capture_method, ...control.methods.filter(method => method !== control.capture_method)];
+        const found = spokenAnswer(methods, said, control.options);
+        return found ? () => answer(found.method, found.payload) : undefined;
+      } : undefined,
       controls: {
         isPlaying: () => statusRef.current === "speaking" || statusRef.current === "preparing",
         // Hold the lesson for a question: the teacher stops and no new turn starts until it is closed.

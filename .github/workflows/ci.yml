@@ -58,9 +58,7 @@ jobs:
             command: python -m unittest discover -s tests -v
           - name: English concept validation
             directory: .
-            command: |
-              module='English Concept Cards Curriculum/grade1/Module 1 - Time to Recall'
-              python curriculum_authoring/validate_english_concept_cards.py --curriculum "$module/curriculum-outcomes.json" "$module"/*.concept.json
+            command: python -m unittest discover -s tests -p test_concept_card_validation.py -v
           - name: English assessment bindings and routes
             directory: .
             command: python curriculum_authoring/build_grade1_english_assessments.py

@@ -32,6 +32,11 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(clean("how do I add nine plus for"), "how do I add nine plus four")
         self.assertEqual(clean("what is five minus to"), "what is five minus two")
         self.assertEqual(clean("um what is uh a line???"), "what is a line?")
+        self.assertEqual(clean("How to count by 10s?"), "How to count by tens?")
+        self.assertEqual(clean("How to count by tense?"), "How to count by tens?")
+        self.assertEqual(clean("What are 10s?"), "What are tens?")
+        self.assertEqual(clean("what are tense and ones"), "what are tens and ones")
+        self.assertEqual(clean("I used the past tense"), "I used the past tense")
         self.assertEqual(clean("why do we see light in day time?"), "why do we see light in day?")
         self.assertEqual(clean("is it dark at night-time"), "is it dark at night")
 

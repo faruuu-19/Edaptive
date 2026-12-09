@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudentParentAttentionV1",
+  "description": "A lesson incident for parent review. Contains no recordings, transcripts or biometric data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["timetable_id", "slot_id", "concept_id", "card_version", "category"],
+  "properties": {
+    "timetable_id": { "type": "string", "format": "uuid" },
+    "slot_id": { "type": "string", "format": "uuid" },
+    "concept_id": { "$ref": "../../common/ids.schema.json#/$defs/ConceptId" },
+    "card_version": { "$ref": "../../common/ids.schema.json#/$defs/CardVersion" },
+    "category": { "enum": ["abusive_language", "safety_concern", "possible_identity_mismatch"] }
+  }
+}

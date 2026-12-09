@@ -2,9 +2,9 @@
 
 export type SpeechStatus =
   | 'idle' | 'listening' | 'transcribing' | 'done' | 'empty'
-  | 'service_unavailable' | 'not_allowed' | 'too_long' | 'error';
+  | 'service_unavailable' | 'not_allowed' | 'too_long' | 'noisy' | 'error';
 export type SpeechState = { status: SpeechStatus; text: string };
-export type SpeechFailure = Extract<SpeechStatus, 'service_unavailable' | 'not_allowed' | 'too_long' | 'error'>;
+export type SpeechFailure = Extract<SpeechStatus, 'service_unavailable' | 'not_allowed' | 'too_long' | 'noisy' | 'error'>;
 
 export type SpeechEvent =
   | { type: 'listen' }
@@ -43,11 +43,13 @@ export const LISTEN_LIMITS = { maxMs: 20_000, silenceMs: 1_500, threshold: 0.015
 export function createEndpointer(sampleRate: number, limits = LISTEN_LIMITS) {
   let total = 0;
   let quiet = 0;
+  let audible = 0;
   let heardSpeech = false;
   return {
     push(samples: number, loudness: number): 'continue' | 'silence' | 'limit' {
       total += samples;
       if (loudness >= limits.threshold) {
+        audible += samples;
         heardSpeech = true;
         quiet = 0;
       } else {
@@ -58,6 +60,7 @@ export function createEndpointer(sampleRate: number, limits = LISTEN_LIMITS) {
       return 'continue';
     },
     get heardSpeech() { return heardSpeech; },
+    get sustainedSound() { return total >= sampleRate * 4 && audible / total >= 0.85; },
   };
 }
 
@@ -82,6 +85,7 @@ export function speechMessage(status: SpeechStatus): string {
     case 'service_unavailable': return 'Talking is not working right now. Please type your answer.';
     case 'not_allowed': return 'The microphone is not allowed. Please type your answer.';
     case 'too_long': return 'That was a bit long. Try a shorter answer, or type it.';
+    case 'noisy': return 'It sounds noisy. Try a quieter spot so I can hear you, or type here.';
     case 'error': return 'Something went wrong. Try again, or type your answer.';
   }
 }

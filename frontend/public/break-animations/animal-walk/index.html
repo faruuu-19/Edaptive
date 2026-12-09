@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities · Animal Walk</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #a7b1e0; }
+    body { min-height: 100svh; display: grid; place-items: center; }
+    .scene { position: relative; width: min(100vw, 177.6833svh); aspect-ratio: 1672 / 941; overflow: hidden; }
+    .background { display: block; width: 100%; height: 100%; }
+    .boy { position: absolute; bottom: 3%; height: auto; }
+    .frog { width: 34%; left: 24%; }
+    .crawl { width: 29%; left: 49%; }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="Animal walk exercises on a bedroom rug">
+    <img class="background" src="assets/bedroom.png" alt="Colorful bedroom with a blue circular rug">
+    <img class="boy frog" src="assets/frog-hop.gif" alt="Boy doing frog hops on the left side of the rug">
+    <img class="boy crawl" src="assets/crawling.gif" alt="Boy crawling on the right side of the rug">
+  </main>
+</body>
+</html>

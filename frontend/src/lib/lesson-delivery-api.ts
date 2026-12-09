@@ -68,9 +68,10 @@ export const sendReceipt = (context: DeliveryContext, turnId: string, flags: { a
 export const respond = (context: DeliveryContext, turnId: string, response: LessonResponse) =>
   request<TurnView>(`${base(context)}/respond`, { method: 'POST', body: JSON.stringify({ slot_id: context.slotId, turn_id: turnId, ...response }) });
 /** A mid-lesson question, answered from the running lesson's own cards. The question is not stored. */
+export type LessonQuestionPurpose = 'question' | 'quiet_reminder' | 'noise_reminder';
 export const askLessonQuestion = (
   context: DeliveryContext, question: string, signal?: AbortSignal,
-  conversation: { question: string; answer: string }[] = [], purpose: 'question' | 'quiet_reminder' = 'question',
+  conversation: { question: string; answer: string }[] = [], purpose: LessonQuestionPurpose = 'question',
 ) =>
   request<{ kind: string; text: string; check: boolean; speech: string }>(`${base(context)}/question`, {
     method: 'POST', body: JSON.stringify({ slot_id: context.slotId, question, conversation, purpose }), signal,
@@ -83,6 +84,13 @@ export type PendingReview = {
   review: { turn_id: string; item_id: string; review_method: string; prompt: string; criteria: string[]; error_signature?: string | null; allowed_outcomes: string[] };
 };
 export const getReviews = (studentId: string) => request<{ reviews: PendingReview[] }>(`/api/lesson_delivery/reviews/${studentId}`);
+export type ParentNotification = {
+  id: string;
+  occurred_at: string;
+  category: 'safety_concern' | 'abusive_language' | 'possible_identity_mismatch';
+};
+export const getParentNotifications = (studentId: string, signal?: AbortSignal) =>
+  request<{ notifications: ParentNotification[] }>(`/api/lesson_delivery/notifications/${studentId}`, { signal });
 export const recordReview = (review: PendingReview, outcome: string, signatureObserved = false) =>
   request<TurnView>(`/api/lesson_delivery/${review.timetable_id}/review`, { method: 'POST', body: JSON.stringify({ slot_id: review.slot_id, turn_id: review.review.turn_id, outcome, signature_observed: signatureObserved }) });
 /** One device: a grown-up checks the answer in class with the parent PIN; the child stays signed in. */

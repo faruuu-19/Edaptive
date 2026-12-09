@@ -1,5 +1,5 @@
 import { LiveNarrator } from "@/features/voice";
-import { askLessonQuestion, type DeliveryContext } from "@/lib/lesson-delivery-api";
+import { askLessonQuestion, type DeliveryContext, type LessonQuestionPurpose } from "@/lib/lesson-delivery-api";
 import { streamAnswerSpeech } from "@/lib/voice-preview-api";
 
 /**
@@ -9,7 +9,7 @@ import { streamAnswerSpeech } from "@/lib/voice-preview-api";
  */
 export async function askAndSpeak(
   delivery: DeliveryContext, question: string, signal: AbortSignal,
-  conversation: { question: string; answer: string }[] = [], purpose: 'question' | 'quiet_reminder' = 'question',
+  conversation: { question: string; answer: string }[] = [], purpose: LessonQuestionPurpose = 'question',
 ) {
   const reply = await askLessonQuestion(delivery, question, signal, conversation, purpose);
   if (reply.speech && !signal.aborted) {

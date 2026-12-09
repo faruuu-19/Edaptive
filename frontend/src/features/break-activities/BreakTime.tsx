@@ -5,6 +5,7 @@ import { LiveNarrator } from '@/features/voice';
 import { SelfView, useDeviceInput } from '@/features/device-input';
 import { getBreakPlan, recordBreak, type BreakPlan } from '@/lib/break-activities-api';
 import { streamBreakSpeech } from '@/lib/voice-preview-api';
+import { BreakAnimation } from './BreakAnimation';
 import {
   breakWindow, initialBreak, minutesLeft, recordFor, reduce, screen, visibleOffers,
   type BreakEvent, type Camera, type Speak,
@@ -86,12 +87,16 @@ export function BreakTime({ studentId, schedule, busy = false, onJoin }: Props) 
     {nextReady && <div className={styles.actions}><button className="btn btn-primary" disabled={busy} onClick={onJoin}>Join class</button></div>}
   </section>;
 
+  const animatedActivity = nextReady ? null : state.phase === 'offer' ? offers[state.index]
+    : state.phase === 'doing' ? state.activity : null;
+
   return <section className={`card stack ${styles.card}`} aria-label="Break time">
     <p className="eyebrow">Break time{nextTitle && !nextReady ? ` · ${nextTitle} next` : ''}</p>
     <h2 className={styles.title}>{view.title}</h2>
     <p className={styles.line} role="status">{view.line}</p>
     {state.phase === 'offer' && view.steps.length > 0 && <ul className={styles.details} aria-label="About this activity">{view.steps.map(s => <li key={s}>{s}</li>)}</ul>}
     {state.phase === 'doing' && !nextReady && <ol className={styles.steps}>{view.steps.map(s => <li key={s}>{s}</li>)}</ol>}
+    {animatedActivity && <BreakAnimation key={animatedActivity.id} activity={animatedActivity} />}
     {view.showCamera && <div className={styles.camera}><SelfView state={camera} onRetry={camera.retry} /></div>}
     {view.reminder && <p className="notice" role="alert">{view.reminder}</p>}
     {view.actions.length > 0 && <div className={styles.actions}>

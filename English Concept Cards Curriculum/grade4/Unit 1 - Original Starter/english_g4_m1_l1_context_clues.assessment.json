@@ -1,0 +1,638 @@
+{
+  "schema_version": "english-adaptive-assessment-1.0",
+  "card_version": 2,
+  "status": "draft",
+  "subject": "english",
+  "grade": 4,
+  "assessment_card_id": "english_g4_m1_l1_context_clues.assessment.v2",
+  "linked_concept": {
+    "id": "english_g4_m1_l1_context_clues",
+    "card_version": 1,
+    "sha256": "81098026bf54ec412499f6dd9c59d446bda79e49416c0a287c6fe69533dcc1c7"
+  },
+  "checkpoint_id": "english_g4_m1_l1_context_clues_check",
+  "after_beat_id": "contrast",
+  "skill_type": "vocabulary_recognition",
+  "measures": "Which meaning fits the sentence?",
+  "does_not_establish": [
+    "Oral fluency, independent written explanation, and retention.",
+    "Retention across sessions",
+    "Skills or targets absent from the observed items"
+  ],
+  "learner_readiness": [
+    {
+      "skill": "Read two short linked sentences.",
+      "if_unverified": "Read the model aloud before offering a fresh example. Leave access problems unscored."
+    }
+  ],
+  "evidence_coverage": "Oral fluency, independent written explanation, and retention.",
+  "policy": {
+    "id": "english-adaptive-assessment-1.0",
+    "max_presentations": 18,
+    "max_presentations_per_skill": 6,
+    "max_worked_support_per_skill": 1,
+    "independent_successes_required": 2,
+    "clarifications_before_options": 2,
+    "break_offer_active_seconds": 480,
+    "offer_options": [
+      "a different equivalent method",
+      "more time",
+      "help",
+      "skip for now",
+      "a break"
+    ],
+    "model_calls_during_assessment": 0,
+    "non_scoring_events": [
+      "silence",
+      "unclear",
+      "skip",
+      "pause",
+      "missing_asset",
+      "pending_review",
+      "reviewer_unavailable",
+      "language_help"
+    ]
+  },
+  "control_routes": {
+    "wait_without_score": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "clarify_without_score": {
+      "next": "active_item",
+      "offer_choices_after": 2,
+      "new_presentation": false
+    },
+    "wait_for_review": {
+      "next": "active_item",
+      "new_presentation": false
+    },
+    "support_if_unused": {
+      "unused": "support",
+      "used": "needs_revision"
+    },
+    "reveal_active_and_support_if_unused": {
+      "show": "active_item_worked_solution",
+      "independence": "assisted",
+      "then": "support_if_unused"
+    },
+    "save_and_pause": {
+      "next": "active_item_on_resume",
+      "preserve_evidence": true
+    }
+  },
+  "interaction": {
+    "waits_for_stimulus_receipt": true,
+    "one_response_per_turn": true,
+    "silence_message": null,
+    "gentle_retry": "Take your time. You can try again.",
+    "after_error": "Let’s try one more.",
+    "break_offer": "Would you like a little break?"
+  },
+  "required_resources": {
+    "audio": [],
+    "access_conditions": [],
+    "mode_evidence": [
+      "selection"
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example",
+      "threshold": "Two distinct independent signatures, including a diagnostic."
+    }
+  ],
+  "revision": {
+    "source_concept_example_id": "revision_example",
+    "supported_item": "support",
+    "independent_recheck_purposes": [
+      "transfer",
+      "verify_after_support"
+    ],
+    "fresh_selection": {
+      "exclude": "previously_seen_freshness_keys",
+      "ordinary_session": "main_items_only",
+      "revision_session": "main_then_same_purpose_reserve",
+      "on_exhausted": "insufficient_evidence"
+    },
+    "carry_open_targets_forward": true,
+    "max_immediate_targets": 2,
+    "outcomes": {
+      "needs_revision": "Reteach the evidence-backed target and run two eligible fresh checks.",
+      "insufficient_evidence": "Request fresh evidence. Carry the precise uncovered targets.",
+      "defer_access": "Carry the blocked skill and required asset or input mode.",
+      "defer_review": "Carry the blocked skill and required reviewer.",
+      "independent_session_evidence": "Plan later retrieval of the observed targets.",
+      "independent_after_review": "Plan later retrieval before judging retention."
+    }
+  },
+  "verdict_contract": {
+    "required": [
+      "student_id",
+      "final_or_paused",
+      "versioned_source_pair",
+      "checkpoint_id",
+      "independent_item_ids",
+      "assisted_item_ids",
+      "capture_modes",
+      "review_provenance",
+      "independent_accuracy_by_mode",
+      "covered_targets",
+      "unassessed_targets",
+      "misconception_evidence",
+      "blocked_dependencies",
+      "next_revision_targets"
+    ],
+    "no_independent_evidence": "Use null accuracy and zero denominator.",
+    "misconception_without_threshold": "Record an observed error or candidate only."
+  },
+  "entry_item": "entry",
+  "target_inventory": [
+    "Use context clues to work out a word in a fresh short text."
+  ],
+  "items": [
+    {
+      "id": "entry",
+      "purpose": "entry",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:01",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: scorching. The soup was scorching. It was too hot to sip.",
+        "options": [
+          "Very hot",
+          "Very salty"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Very hot",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Very hot",
+          "speech": "The answer here is Very hot."
+        }
+      ],
+      "routes": {
+        "correct": "verify",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify",
+      "purpose": "verify",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:02",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: minuscule. The tiny seed was minuscule. It was smaller than a grain of rice.",
+        "options": [
+          "Very heavy",
+          "Very small"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Very small",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Very small",
+          "speech": "The answer here is Very small."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:03",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: silent. The room was silent. We could not hear a sound.",
+        "options": [
+          "Quiet",
+          "Dark"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Quiet",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Quiet",
+          "speech": "The answer here is Quiet."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "support",
+      "purpose": "support",
+      "revision_reserve": false,
+      "assisted": true,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:04",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: steep. The hill was steep. We had to climb sharply upwards.",
+        "options": [
+          "Feels slippery",
+          "Rises sharply"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Rises sharply",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Rises sharply",
+          "speech": "The answer here is Rises sharply."
+        }
+      ],
+      "routes": {
+        "correct": "transfer",
+        "observed_error": "needs_revision",
+        "help_requested": "needs_revision",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "transfer",
+      "purpose": "transfer",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:05",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: narrow. The path was narrow. Only one person could pass at a time.",
+        "options": [
+          "Has little space across",
+          "Is very long"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Has little space across",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Has little space across",
+          "speech": "The answer here is Has little space across."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": false,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:06",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: sturdy. The rope was sturdy. It held the heavy bag without breaking.",
+        "options": [
+          "Stretchy",
+          "Strong"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Strong",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Strong",
+          "speech": "The answer here is Strong."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_diagnostic",
+      "purpose": "diagnostic",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:07",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: weary. The crowd was weary. People sat down after the long walk.",
+        "options": [
+          "Tired",
+          "Excited"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Tired",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Tired",
+          "speech": "The answer here is Tired."
+        }
+      ],
+      "routes": {
+        "correct": "support",
+        "observed_error": "support",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify",
+      "purpose": "verify",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:08",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: shabby. The old coat was shabby. Its sleeves were torn and worn.",
+        "options": [
+          "Made for winter",
+          "In poor condition"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "In poor condition",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "In poor condition",
+          "speech": "The answer here is In poor condition."
+        }
+      ],
+      "routes": {
+        "correct": "independent_session_evidence",
+        "observed_error": "diagnostic",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_transfer",
+      "purpose": "transfer",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:09",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: parched. The field was parched. The soil had not had rain for weeks.",
+        "options": [
+          "Very dry",
+          "Very rocky"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Very dry",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Very dry",
+          "speech": "The answer here is Very dry."
+        }
+      ],
+      "routes": {
+        "correct": "verify_after_support",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    },
+    {
+      "id": "reserve_verify_after_support",
+      "purpose": "verify_after_support",
+      "revision_reserve": true,
+      "assisted": false,
+      "freshness_key": "english_g4_m1_l1_context_clues:situation:10",
+      "stimulus": {
+        "kind": "english_text_choice",
+        "text": "Word: fragile. The jar was fragile. It could break if we dropped it.",
+        "options": [
+          "Hard to open",
+          "Easy to break"
+        ]
+      },
+      "private_rubric": {
+        "kind": "exact",
+        "expected": "Easy to break",
+        "normalization": "trim_only_case_sensitive",
+        "misconception_values": []
+      },
+      "prompts": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "rephrase": {
+        "selection": "Which meaning fits the sentence?"
+      },
+      "correct_feedback": "That fits this example.",
+      "worked_solution": [
+        {
+          "action": "show_correct_choice",
+          "text": "Easy to break",
+          "speech": "The answer here is Easy to break."
+        }
+      ],
+      "routes": {
+        "correct": "independent_after_review",
+        "observed_error": "needs_revision",
+        "help_requested": "support_if_unused",
+        "answer_requested": "reveal_active_and_support_if_unused",
+        "silence": "wait_without_score",
+        "unclear": "clarify_without_score",
+        "missing_asset": "defer_access",
+        "reviewer_unavailable": "defer_review",
+        "pending_review": "wait_for_review",
+        "skip": "insufficient_evidence",
+        "pause": "save_and_pause"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 4,
+  "unit": 1,
+  "lesson": 1,
+  "concept_id": "science_g4_u1_l01",
+  "title": "Energy Causes Change",
+  "learning_target": "Identify an observable change as evidence of an energy transfer.",
+  "scope_boundary": "Assess this chapter's selected outcome only. Do not generalize beyond the model and stated conditions.",
+  "approved_claims": [
+    "A change in motion, temperature, sound or light can provide evidence that energy was transferred."
+  ],
+  "prerequisites": [],
+  "source": {
+    "path": "science_output_v2/grade4/unit1/lesson_01/lesson_01.json",
+    "sha256": "b52ed6b216a796efe728fa9dbd22fb29b2e2fc0e946e61ecd02e7f212b9861c4",
+    "pdf_title": "CKSci_G4Energy_SR.pdf",
+    "pdf_pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "title": "Energy Causes Change",
+    "review_required": false,
+    "warnings": []
+  },
+  "teaching_beats": [
+    {
+      "id": "observe",
+      "action": "Show the same torch and wall before and after the switch. Label the spot only in the second panel.",
+      "notice": "The torch is off. The wall is dark.",
+      "speech": [
+        "The torch is off. The wall is dark."
+      ],
+      "media": []
+    },
+    {
+      "id": "explain",
+      "action": "Point to each part of the displayed comparison as it is described.",
+      "notice": "New light on the wall is evidence that energy was transferred.",
+      "speech": [
+        "Switch on the torch in the drawing. A bright spot appears on the wall.",
+        "New light on the wall is evidence that energy was transferred."
+      ],
+      "media": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "Energy can only be inferred when something moves.",
+      "evidence": "The learner repeatedly selects the opposing explanation on distinct cases.",
+      "reteach": "Compare a silent bell with the same bell ringing. The new sound is evidence of an energy transfer."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "explain",
+    "evidence": "Identify an observable change as evidence of an energy transfer. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use the new written situations. Keep the teaching and revision examples out of scored checks.",
+    "taught_beat_ids": [
+      "observe",
+      "explain"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Teacher-drawn or on-screen model"
+    ],
+    "actions": [
+      "Show the model and compare the evidence.",
+      "Invite the learner to point or select."
+    ],
+    "limits": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked.",
+      "Use drawings or records for heat, electricity, tools, magnets or moving equipment."
+    ]
+  }
+}

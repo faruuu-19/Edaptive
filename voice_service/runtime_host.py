@@ -378,10 +378,15 @@ class RuntimeHost:
         if item["subject"] == "english":
             from script_agent.english import prepare_english
 
-            return prepare_english(concept, assessment, self.catalog.english_curriculum)
+            # Each grade's unit has its own outcomes file; Grade 1 falls back to the catalog-wide one.
+            curriculum = self._path_for(item.get("curriculum")) or self.catalog.english_curriculum
+            return prepare_english(concept, assessment, curriculum)
         from script_agent.science import prepare_science
 
         return prepare_science(concept, assessment)
+
+    def _path_for(self, value):
+        return self.catalog._path(value) if value else None
 
     def _register_media(self, concept_id, pkg):
         subject = self.subject_of(pkg)

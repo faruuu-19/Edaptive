@@ -899,7 +899,12 @@ def answer_question(question, *, subject, concept, title, turn, secret_answers=(
     started = time.monotonic()
     cleaned = clean(question)
     if worry := safety(cleaned):
-        return reply("grown_up", safety_reply(worry), "fixed")
+        out = reply("grown_up", safety_reply(worry), "fixed")
+        if re.search(r"\b(?:i|me|my|we|us)\b", cleaned, re.IGNORECASE) and not re.search(
+            r"\b(?:in (?:the|a) (?:story|book)|what (?:does|is) .* mean)\b", cleaned, re.IGNORECASE
+        ):
+            out["parent_notice"] = "safety_concern"
+        return out
     question = TOPIC_LEAD_IN.sub("", cleaned[:MAX_QUESTION])
     secret_answers = set(secret_answers) if (turn or {}).get("kind") == "question" else set()
     prompt = (turn or {}).get("prompt", "")
@@ -908,7 +913,7 @@ def answer_question(question, *, subject, concept, title, turn, secret_answers=(
     if not tokens(question):
         return reply("conversation", NOT_CAUGHT, "fixed")
     conversational = " ".join(tokens(question))
-    if conversational in {"hi", "hello", "hello teacher", "hi teacher", "i have a question", "can i ask a question"}:
+    if conversational in {"i have a question", "can i ask a question"}:
         return reply("conversation", "I'm listening. What would you like to ask?", "fixed")
     if conversational in {"wait", "please wait", "i am thinking", "i'm thinking", "i need time", "give me time"}:
         return reply("conversation", "Take your time. Turn off your microphone when you're ready to carry on.", "fixed")
@@ -917,6 +922,24 @@ def answer_question(question, *, subject, concept, title, turn, secret_answers=(
     if chat := chat_reply(question):
         return reply("conversation", chat, "fixed")
     kind = question_kind(question)
+    asks_about_activity = bool(re.search(
+        r"\b(?:this|the) (?:activity|task|exercise|step)\b|\bwhat (?:do|should) i do\b|\bwhere do i start\b",
+        question, re.IGNORECASE,
+    ))
+    if kind == "explain_again" or asks_about_activity or (HOW_Q.match(question) and "trace" in tokens(question)):
+        part = turn or {}
+        authored_steps = part.get("steps", [])
+        instruction = " ".join([part.get("prompt", ""), *part.get("lines", []), *authored_steps])
+        if re.search(r"\btrace\b[^.!?]*\b(?:dotted line|dots)\b", instruction, re.IGNORECASE):
+            start = "Find the dotted line on your screen." if part.get("has_picture") else "Make a row of dots on paper if you can't see one."
+            steps = f"{start} Put your finger on the first dot. Move to the next dot, one at a time, until you reach the last one."
+            if not leaks(steps, secret_answers, prompt):
+                return reply("answer", steps, "fixed")
+        if asks_about_activity and authored_steps:
+            steps = [sentence for step in authored_steps if (sentence := first_sentences(step, 1))]
+            numbered = " ".join(f"Step {i}. {step}" for i, step in enumerate(steps[:3], 1))
+            if numbered and len(numbered.split()) <= 60 and not leaks(numbered, secret_answers, prompt):
+                return reply("answer", numbered, "card")
     if classify(question, turn) == "answer_request":
         return clue(concept, turn, secret_answers)
     if kind == "repeat":
@@ -959,6 +982,9 @@ def answer_question(question, *, subject, concept, title, turn, secret_answers=(
         if verdict is not None:
             return safe(reply("answer", ("Yes. " if verdict else "No. ") + a["meaning"], "fixed"))
 
+    # A how-to the reviewed dictionary spells out ("how do I count by tens") beats a loosely matching card line.
+    if HOW_Q.match(question) and (how := next((e["how"] for _, e in terms if e.get("how")), None)):
+        return safe(reply("answer", how, "fixed"))
     if subject == "math" and HOW_Q.match(question) and (worked := worked_steps(question, facts, grade)):
         return safe(reply("answer", worked, "card"))
     meanings = []
@@ -1191,8 +1217,12 @@ def prepare(host, request):
     turn = request.get("turn") if isinstance(request.get("turn"), dict) else {}
     lines = [line.get("caption") if isinstance(line, dict) else line for line in turn.get("lines", []) or []]
     control = turn.get("control") if isinstance(turn.get("control"), dict) else {}
+    visual = turn.get("visual") if isinstance(turn.get("visual"), dict) else {}
+    steps = visual.get("steps")
     view = {"kind": turn.get("kind"), "lines": [line for line in lines if isinstance(line, str)][:12],
-            "prompt": control.get("prompt") or ""}
+            "prompt": control.get("prompt") or "", "steps": [step for step in steps if isinstance(step, str)][:12]
+            if isinstance(steps, list) else [],
+            "has_picture": bool(visual.get("images"))}
     concept_id = request["concept_id"]
     player = host._restore(concept_id, request["state"], request["session_id"], request["student_ref"])
     subject = host.subject_of(player.package)

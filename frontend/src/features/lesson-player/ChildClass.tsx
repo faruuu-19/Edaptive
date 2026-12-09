@@ -126,7 +126,7 @@ export function ChildClass({ subjectFilter, grade, mathsModules, progress, loade
     <h1>A day of learning</h1>
     {body}
     {/* The path of this class's own subject; between classes, the Maths path. */}
-    {grade && <ModuleRoadmap key={pathSubject} subject={pathSubject} grade={grade} modules={pathModules(pathSubject, grade, mathsModules[grade] ?? [])} progress={progress} currentModule={slot?.subject === pathSubject ? slot.module : undefined} />}
+    {grade && <ModuleRoadmap key={pathSubject} subject={pathSubject} grade={grade} modules={pathModules(pathSubject, grade, mathsModules[grade] ?? [], progress)} progress={progress} currentModule={slot?.subject === pathSubject ? slot.module : undefined} />}
     {error && <p className="error" role="alert">{error}</p>}
   </div>;
 }

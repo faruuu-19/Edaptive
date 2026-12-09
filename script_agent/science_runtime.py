@@ -18,6 +18,8 @@ PUBLIC_STIMULI = {
     "fixed_view_sequence": ("landmark", "moon_shape", "positions", "labels", "example_data"),
     "star_visibility_pair": ("star_positions", "setting", "backgrounds", "illustration"),
     "repeated_sky_record": ("landmark", "example_data", "earlier_records", "current_record", "position_labels"),
+    # A written situation to reason about (Grades 2-5); shown as text until pictures exist.
+    "evidence_card": ("scenario",),
 }
 SUCCESS = {"independent_evidence", "evidence_after_support"}
 CAPTURE_METHODS = {"selection", "visual_selection"}

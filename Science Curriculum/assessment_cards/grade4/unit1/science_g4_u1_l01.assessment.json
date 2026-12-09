@@ -1,0 +1,338 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g4_u1_l01.assessment.v2",
+  "subject": "science",
+  "grade": 4,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g4_u1_l01",
+    "version": 2,
+    "sha256": "abd10b81fe1d12170eee2f99113a05fa97fa4ffad9b32c7c18866a0f0e0c4769"
+  },
+  "checkpoint": "explain",
+  "target": {
+    "id": "science_g4_u1_l01:target",
+    "outcome": "Identify an observable change as evidence of an energy transfer.",
+    "evidence": "Identify an observable change as evidence of an energy transfer. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use an unfamiliar example. Keep the tested condition explicit.",
+    "exclude_taught_beats": [
+      "observe",
+      "explain"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g4_u1_l01:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A wind-up toy is released and begins to roll."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The toy starts moving"
+        },
+        {
+          "id": "choice_1",
+          "label": "The wheel stays the same colour"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "The toy starts moving.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g4_u1_l01:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A toy speaker is switched on."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Its case keeps the same color"
+        },
+        {
+          "id": "choice_1",
+          "label": "You can now hear a sound"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. You can now hear a sound.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g4_u1_l01:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A cool object sits in sunlight."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Its temperature rises"
+        },
+        {
+          "id": "choice_1",
+          "label": "Its name stays the same"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. Its temperature rises.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g4_u1_l01:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A moving cart strikes a resting cart."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The resting cart starts moving"
+        },
+        {
+          "id": "choice_1",
+          "label": "The track keeps its color"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. The resting cart starts moving.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g4_u1_l01:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A switched-off buzzer stops ringing."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The box still has the same shape"
+        },
+        {
+          "id": "choice_1",
+          "label": "The sound stops"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. The sound stops.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g4_u1_l01:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A dark display switches on."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The display gives off light"
+        },
+        {
+          "id": "choice_1",
+          "label": "Its frame stays in place"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. The display gives off light.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g4_u1_l01:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Which observation is evidence of a change?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A warm object touches a cooler one."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Its label has the same letters"
+        },
+        {
+          "id": "choice_1",
+          "label": "The cooler object warms"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. The cooler object warms.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "A change in motion, temperature, sound or light can provide evidence that energy was transferred.",
+      "teacher_action": "Compare the same lamp before and after it is switched on. Point to the change from dark to lit.",
+      "speech": [
+        "Compare a silent bell with the same bell ringing. The new sound is evidence of an energy transfer."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "A change in motion, temperature, sound or light can provide evidence that energy was transferred.",
+    "worked_model": "Compare a silent bell with the same bell ringing. The new sound is evidence of an energy transfer.",
+    "revision_speech": [
+      "Compare a silent bell with the same bell ringing. The new sound is evidence of an energy transfer."
+    ],
+    "seen_stimulus_ids_required": true
+  },
+  "readiness": {
+    "status": "authoring_draft",
+    "requirements": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked."
+    ],
+    "inspection": "Structured evidence card renderer and age-appropriate narration.",
+    "misconception_rule": "The choices do not isolate the named misconception everywhere. Keep difficulty unlabelled."
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "schema_version": "science-adaptive-assessment-1.0",
+  "status": "pilot_draft",
+  "card_version": 2,
+  "assessment_id": "science_g2_u1_l01.assessment.v2",
+  "subject": "science",
+  "grade": 2,
+  "unit": 1,
+  "linked_concept": {
+    "id": "science_g2_u1_l01",
+    "version": 2,
+    "sha256": "d1bd3186b4544594ee038304b938c4e9a4116b2a54a3f8dcc3cbbe760f545cee"
+  },
+  "checkpoint": "explain",
+  "target": {
+    "id": "science_g2_u1_l01:target",
+    "outcome": "Tell whether salt is still present after it dissolves.",
+    "evidence": "Tell whether salt is still present after it dissolves. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use an unfamiliar example. Keep the tested condition explicit.",
+    "exclude_taught_beats": [
+      "observe",
+      "explain"
+    ]
+  },
+  "entry": "entry",
+  "max_scored_presentations": 6,
+  "max_worked_examples": 1,
+  "max_neutral_rephrases_per_item": 1,
+  "controls": {
+    "silence": "wait_without_scoring",
+    "unclear": "gentle_retry_without_scoring",
+    "language_help": "neutral_rephrase_without_scoring",
+    "visual_unavailable": "deferred_access",
+    "skip": "insufficient_evidence",
+    "break": "paused",
+    "help_requested": "worked_if_unused_else_insufficient_evidence"
+  },
+  "feedback": {
+    "correct": "You found it.",
+    "retry": "Let’s look at another one.",
+    "unclear": "Take your time. You can try again.",
+    "pause": "We can stop here for a bit."
+  },
+  "items": {
+    "entry": {
+      "id": "entry",
+      "stimulus_id": "science_g2_u1_l01:entry",
+      "purpose": "entry",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where is the salt now?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "Salt stirred into a glass until clear."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "In the water"
+        },
+        {
+          "id": "choice_1",
+          "label": "Gone completely"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. In the water.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "verify",
+        "observed_error": "diagnostic"
+      }
+    },
+    "verify": {
+      "id": "verify",
+      "stimulus_id": "science_g2_u1_l01:verify",
+      "purpose": "verify",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happened to the salt?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "Salty water dries in a shallow dish. Grains are left behind."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The dish made new salt"
+        },
+        {
+          "id": "choice_1",
+          "label": "The salt had been dissolved in the water"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "The salt had been dissolved in the water.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "diagnostic"
+      }
+    },
+    "diagnostic": {
+      "id": "diagnostic",
+      "stimulus_id": "science_g2_u1_l01:diagnostic",
+      "purpose": "diagnostic",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where is the salt now?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "Salt dissolves in a jar. The lid is on and no water spills."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The salt is still inside the jar"
+        },
+        {
+          "id": "choice_1",
+          "label": "The salt vanished when the grains disappeared"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "The salt is still inside the jar.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_1",
+        "observed_error": "worked"
+      }
+    },
+    "recheck_1": {
+      "id": "recheck_1",
+      "stimulus_id": "science_g2_u1_l01:recheck_1",
+      "purpose": "recheck_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "What happened to the salt?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "Clear salty water is poured from a cup into a jug."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "The dissolved salt moves with the water"
+        },
+        {
+          "id": "choice_1",
+          "label": "The salt stays in the empty cup"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "The dissolved salt moves with the water.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "recheck_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "recheck_2": {
+      "id": "recheck_2",
+      "stimulus_id": "science_g2_u1_l01:recheck_2",
+      "purpose": "recheck_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where is the salt now?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "Salt dissolves in a bowl and none spills."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Outside the bowl"
+        },
+        {
+          "id": "choice_1",
+          "label": "Still in the bowl"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. Still in the bowl.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_1": {
+      "id": "revision_1",
+      "stimulus_id": "science_g2_u1_l01:revision_1",
+      "purpose": "revision_1",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where is the salt now?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A farmer lets salty water dry in a shallow tray."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Salt remains"
+        },
+        {
+          "id": "choice_1",
+          "label": "The salt always leaves with water"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_0",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. Salt remains.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "revision_2",
+        "observed_error": "needs_revision"
+      }
+    },
+    "revision_2": {
+      "id": "revision_2",
+      "stimulus_id": "science_g2_u1_l01:revision_2",
+      "purpose": "revision_2",
+      "mode": "visual_selection",
+      "independent": true,
+      "prompt": "Where is the salt now?",
+      "stimulus": {
+        "kind": "evidence_card",
+        "scenario": "A sealed clear bottle contains dissolved salt."
+      },
+      "choices": [
+        {
+          "id": "choice_0",
+          "label": "Clear means there is no salt"
+        },
+        {
+          "id": "choice_1",
+          "label": "The salt is inside"
+        }
+      ],
+      "rubric": {
+        "correct": "choice_1",
+        "signatures": {}
+      },
+      "correct_feedback": "Yes. The salt is inside.",
+      "rephrase": "Take another look. Tap one answer.",
+      "branches": {
+        "correct": "evidence_ready",
+        "observed_error": "needs_revision"
+      }
+    },
+    "worked": {
+      "id": "worked",
+      "mode": "worked_visual",
+      "independent": false,
+      "claim": "Salt can dissolve in water. The salt is still in the water when the grains disappear.",
+      "teacher_action": "Show a sketch of salt grains going into a cup. Then show a clear salt solution. Mark the dissolved salt with a label outside the cup.",
+      "speech": [
+        "Salt was dissolved in the water. When the water dried, solid grains were left."
+      ],
+      "branches": {
+        "delivered": "recheck_1"
+      }
+    }
+  },
+  "handoff": {
+    "verdict_schema": "science-learning-verdict-1.0",
+    "required_fields": [
+      "learner_id",
+      "concept_ref",
+      "assessment_ref",
+      "checkpoint",
+      "target_id",
+      "status",
+      "observations",
+      "seen_stimulus_ids",
+      "resolved_misconceptions",
+      "open_misconceptions",
+      "access_blocker",
+      "next_action"
+    ],
+    "next_action_by_status": {
+      "independent_evidence": "proceed",
+      "evidence_after_support": "proceed_with_short_recap",
+      "needs_revision": "reteach_then_fresh_checks",
+      "insufficient_evidence": "fresh_checks_without_misconception_label",
+      "deferred_access": "retry_missing_resource",
+      "paused": "resume_saved_step"
+    },
+    "independent_successes_required": 2,
+    "independent_phases": [
+      "initial",
+      "after_support",
+      "later_revision"
+    ],
+    "misconception_confirmation": {
+      "distinct_matching_signatures": 2,
+      "diagnostic_required": true,
+      "evidence_kinds_by_signature": {}
+    },
+    "revision_checks": [
+      "revision_1",
+      "revision_2"
+    ],
+    "claim": "Salt can dissolve in water. The salt is still in the water when the grains disappear.",
+    "worked_model": "The water in a dish dries. Salt grains are left. The salt was there before the water dried.",
+    "revision_speech": [
+      "Salt was dissolved in the water. When the water dried, solid grains were left."
+    ],
+    "seen_stimulus_ids_required": true
+  },
+  "readiness": {
+    "status": "authoring_draft",
+    "requirements": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked."
+    ],
+    "inspection": "Structured evidence card renderer and age-appropriate narration.",
+    "misconception_rule": "The choices do not isolate the named misconception everywhere. Keep difficulty unlabelled."
+  }
+}

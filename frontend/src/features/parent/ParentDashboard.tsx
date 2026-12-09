@@ -10,12 +10,12 @@ import { lessonAlarm } from '@/features/voice';
 import { getProfile, signOut, type Profile } from '@/lib/api';
 import { getSchoolRoutine, saveSchoolStartTime, type SchoolRoutine } from '@/lib/lesson-delivery-api';
 import { getPermissions, setPermission, type PermissionKind, type Permissions } from '@/lib/parent-api';
-import { AttentionChoice, type AttentionMode } from '@/features/attention';
+import { AttentionChoice, FaceIdentitySettings, type AttentionMode } from '@/features/attention';
 import { AttendanceLog } from './AttendanceLog';
 import { ClassStatus } from './ClassStatus';
 import { LessonEvaluations } from './LessonEvaluations';
+import { Notifications } from './Notifications';
 import { Reviews } from './Reviews';
-import { ProgressCard } from './ProgressCard';
 import styles from './parent.module.css';
 
 const DEVICES = ['camera', 'microphone'] as const;
@@ -124,6 +124,11 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
     <section className={styles.group} aria-labelledby="today-title">
       <h2 id="today-title" className={styles.groupTitle}>Today</h2>
       <ClassStatus studentId={studentId} name={name} />
+    </section>
+
+    <section className={styles.group} aria-labelledby="notifications-title">
+      <h2 id="notifications-title" className={styles.groupTitle}>Notifications</h2>
+      <Notifications key={studentId} studentId={studentId} name={name} />
       <Reviews studentId={studentId} name={name} />
     </section>
 
@@ -146,7 +151,6 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
 
     <section className={styles.group} aria-labelledby="progress-title">
       <h2 id="progress-title" className={styles.groupTitle}>Progress</h2>
-      <ProgressCard studentId={studentId} name={name} />
       <details className={styles.fold}>
         <summary><strong>Attendance</strong></summary>
         <AttendanceLog studentId={studentId} name={name} />
@@ -180,6 +184,11 @@ export function ParentDashboard({ studentId }: { studentId: string }) {
         <div className={`card ${styles.permissionBox}`}>
           <AttentionChoice childName={name} studentId={studentId} mode={attentionMode} cameraAllowed={granted('camera')}
             saving={savingPermission !== null} onChoose={choice => void decideAttention(choice)} />
+        </div>
+        <div className={`card ${styles.permissionBox}`}>
+          <FaceIdentitySettings key={studentId} studentId={studentId} cameraAllowed={granted('camera')}
+            version={permissions.permissions.find(p => p.kind === 'face_verification' && p.granted)?.decided_at ?? null}
+            saving={savingPermission !== null} onChoose={choice => void decide('face_verification', choice)} />
         </div>
       </div>
     </section>

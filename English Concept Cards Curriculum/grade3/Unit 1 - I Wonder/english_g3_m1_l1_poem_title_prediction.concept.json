@@ -1,0 +1,125 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g3_m1_l1_poem_title_prediction",
+  "card_version": 2,
+  "subject": "english",
+  "grade": 3,
+  "title": "Predict a topic from a title",
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g3_supplied_unit1",
+    "edition": "supplied-textbook-extract",
+    "outcome_id": "local_unit1_node_01"
+  },
+  "skill": {
+    "type": "reading_comprehension",
+    "outcome": "Predict a likely detail from a title in an unfamiliar example.",
+    "evidence": "Which detail fits the title as a prediction?",
+    "evidence_modes": [
+      "selection"
+    ],
+    "out_of_scope": [
+      "Evidence is limited to the displayed choices.",
+      "Retention across lessons."
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Follow a familiar example with the declared response method.",
+      "if_unverified": "Model the action first. Leave missing access or uncertain responses unscored."
+    }
+  ],
+  "sources": [
+    {
+      "id": "unit1",
+      "reference": "I Wonder: poem reading and pre-reading (supplied Grade 3 Unit 1)",
+      "locator": "english_g3_curriculum.json, printed pages 2",
+      "status": "verified"
+    }
+  ],
+  "terms": [],
+  "examples": [
+    {
+      "id": "worked_example",
+      "text": "I Wonder",
+      "role": "model",
+      "explanation": "The word wonder tells me the writer may have questions.",
+      "source_id": "unit1"
+    },
+    {
+      "id": "compare_example",
+      "text": "Title: On the Mountain. I might expect a climb, but the text could be about weather.",
+      "role": "model",
+      "explanation": "Mountain makes a climb possible. The title cannot tell us what actually happened.",
+      "source_id": "unit1"
+    },
+    {
+      "id": "revision_example",
+      "text": "Title: At the Aquarium. I might expect to read about fish.",
+      "role": "model",
+      "explanation": "The word aquarium is a clue. Fish is a sensible guess.",
+      "source_id": "unit1"
+    }
+  ],
+  "likely_confusions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example"
+    }
+  ],
+  "assets": [],
+  "teaching_beats": [
+    {
+      "id": "model",
+      "action": "show_text",
+      "example_ids": [
+        "worked_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "The word wonder tells me the writer may have questions.",
+        "I can guess what the writer might ask. I need the poem to check."
+      ],
+      "fallback_speech": [
+        "The word wonder tells me the writer may have questions.",
+        "I can guess what the writer might ask. I need the poem to check."
+      ],
+      "protected_speech": [
+        "The word wonder tells me the writer may have questions.",
+        "I can guess what the writer might ask. I need the poem to check."
+      ]
+    },
+    {
+      "id": "contrast",
+      "action": "show_text",
+      "example_ids": [
+        "compare_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "Mountain makes a climb possible. The title cannot tell us what actually happened."
+      ],
+      "fallback_speech": [
+        "Mountain makes a climb possible. The title cannot tell us what actually happened."
+      ],
+      "protected_speech": [
+        "Mountain makes a climb possible. The title cannot tell us what actually happened."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g3_m1_l1_poem_title_prediction_check",
+    "after_beat_id": "contrast",
+    "skill_type": "reading_comprehension",
+    "required_term_ids": []
+  },
+  "recap": [
+    "I can guess what the writer might ask. I need the poem to check."
+  ]
+}

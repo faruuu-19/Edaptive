@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities · Puzzle Solving</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #f3bbb5; }
+    body { min-height: 100svh; display: grid; place-items: center; }
+    .scene { position: relative; width: min(100vw, 177.6833svh); aspect-ratio: 1672 / 941; overflow: hidden; }
+    .background { display: block; width: 100%; height: 100%; }
+    .puzzle { position: absolute; width: 36%; height: auto; left: 50%; bottom: 15%; transform: translateX(-50%); }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="A girl solving a puzzle at a desk in a cozy study room">
+    <img class="background" src="assets/study-room.png" alt="Cozy pastel study room with a desk and a purple chair">
+    <img class="puzzle" src="assets/puzzle.gif" alt="Girl solving a colorful jigsaw puzzle">
+  </main>
+</body>
+</html>

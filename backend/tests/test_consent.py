@@ -25,7 +25,31 @@ def test_permissions_default_off(parent_client, child):
             {"kind": kind, "granted": False, "decided_at": None, "policy_version": "attention-v1"}
             for kind in ("attention_monitoring", "attention_calibration")
         ),
+        {
+            "kind": "face_verification",
+            "granted": False,
+            "decided_at": None,
+            "policy_version": "face-verification-v1",
+        },
     ]
+
+
+def test_face_verification_requires_separate_permission_and_revokes_with_camera(
+    parent_client, student_client, child
+):
+    endpoint = path(child, "/face-verification")
+    choice = path(child, "/face_verification")
+    assert student_client.get(endpoint).json() == {"granted": False, "version": None}
+    assert student_client.put(choice, json={"granted": True}).status_code == 403
+    assert parent_client.put(choice, json={"granted": True}).status_code == 409
+    assert parent_client.put(path(child, "/camera"), json={"granted": True}).status_code == 200
+    assert student_client.get(endpoint).json()["version"] is None
+    assert parent_client.put(choice, json={"granted": True}).status_code == 200
+    version = student_client.get(endpoint).json()["version"]
+    assert version
+    assert parent_client.put(path(child, "/camera"), json={"granted": False}).status_code == 200
+    assert parent_client.put(path(child, "/camera"), json={"granted": True}).status_code == 200
+    assert student_client.get(endpoint).json() == {"granted": False, "version": None}
 
 
 def test_grant_and_revoke_persist_separately_without_overwriting_history(parent_client, child, db):

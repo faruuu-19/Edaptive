@@ -23,6 +23,22 @@ const state = load('src/features/attention/attention-state.ts', { './gaze-math':
 const store = load('src/features/attention/calibration-store.ts', { './gaze-math': math });
 const run = load('src/features/attention/calibration-run.ts', { './gaze-math': math });
 const marker = load('src/features/attention/landmarker.ts', { './gaze-math': math, '@mediapipe/tasks-vision': {} });
+const identity = load('src/features/attention/face-verification.ts', {
+  '@/features/device-input': {}, './landmarker': marker, './gaze-math': math,
+});
+
+test('identity mismatch requires clear, sustained evidence and clears on an uncertain frame', () => {
+  const reference = { samples: [[1, 0], [1, 0], [1, 0]] };
+  let streak = 0;
+  for (let i = 0; i < 4; i++) streak = identity.mismatchCount(streak, { embedding: [0, 1] }, reference);
+  assert.equal(streak, 4);
+  for (const issue of ['no_face', 'several_faces', 'unclear']) {
+    assert.equal(identity.mismatchCount(3, { issue }, reference), 0);
+  }
+  assert.equal(identity.mismatchCount(3, { embedding: [0.22, 0.98] }, reference), 0);
+  assert.equal(identity.mismatchCount(3, { embedding: [1, 0] }, reference), 0);
+  assert.equal(identity.isConsistentEnrolment([[1, 0], [1, 0], [0, 1]]), false);
+});
 
 // --- head pose -------------------------------------------------------------------------
 
@@ -237,9 +253,10 @@ test('the attention feature never records, uploads or stores pictures', () => {
   const files = fs.readdirSync(dir).filter(f => /\.(ts|tsx)$/.test(f));
   for (const file of files) {
     const text = fs.readFileSync(new URL(file, dir), 'utf8');
-    for (const banned of ['MediaRecorder', 'RTCPeerConnection', 'toDataURL', 'toBlob', 'getImageData', 'WebSocket', 'indexedDB']) {
+    for (const banned of ['MediaRecorder', 'RTCPeerConnection', 'toDataURL', 'toBlob', 'WebSocket', 'indexedDB']) {
       assert.ok(!text.includes(banned), `${file} uses ${banned}`);
     }
     assert.ok(!/\bfetch\(/.test(text), `${file} calls fetch directly; use src/lib`);
+    if (file !== 'face-verification.ts') assert.ok(!text.includes('getImageData'), `${file} reads pixels`);
   }
 });

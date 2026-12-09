@@ -23,6 +23,12 @@ SPEECH_FIXES = (
     (re.compile(r"\b(plus|minus|times|add|take away) won\b", re.IGNORECASE), r"\1 one"),
     (re.compile(r"\b(?:to|too) (plus|minus|times)\b", re.IGNORECASE), r"two \1"),
     (re.compile(r"\bfor (plus|minus|times)\b", re.IGNORECASE), r"four \1"),
+    # Place-value plurals: speech-to-text writes "10s", "100s" and "by tense" for tens and hundreds.
+    (re.compile(r"\b10'?s\b", re.IGNORECASE), "tens"),
+    (re.compile(r"\b100'?s\b", re.IGNORECASE), "hundreds"),
+    (re.compile(r"\b1'?s\b(?= place| and tens|$|[?.!])", re.IGNORECASE), "ones"),
+    (re.compile(r"\b(by|in|of|are|the|count|make|group|groups|many) tense\b", re.IGNORECASE), r"\1 tens"),
+    (re.compile(r"\btense (and|or|place|first)\b", re.IGNORECASE), r"tens \1"),
     # "day time" and "night time" mean day and night.
     (re.compile(r"\b(day|night)[ -]?times?\b", re.IGNORECASE), r"\1"),
 )
@@ -93,6 +99,13 @@ def safety_reply(kind):
 # ------------------------------------------------------------------ chat, feelings and class actions
 CARRY_ON = "Great! Let's carry on with our lesson."
 CHAT = (
+    (r"^(?:hi|hey|hello|good morning|good afternoon)(?:[ ,]+teacher)?[.!?]*$",
+     "Hi! How are you today?"),
+    (r"^i(?:'m| am) (?:doing |feeling )?(?:good|great|fine|happy|okay|ok|excited)[.!]?$",
+     "I'm glad to hear it! Let's get back to our lesson."),
+    (r"^i (?:just |finally |really )?(?:won\b|got (?:a |an )?(?:medal|prize|award|certificate)\b|"
+     r"came (?:first|second|third)\b|made it to\b|learned how to\b|managed to\b|did it[.!]?$)",
+     "Congratulations! You can be proud of yourself. Let's get back to our lesson."),
     (r"^(?:thank you|thanks|thank you teacher|thanks teacher|thank you so much|thank u|thanks a lot)\b",
      "You're welcome! Let's carry on."),
     ((r"^(?:ok(?:ay)?|yes|yeah|yep|got it|i got it|i understand|i understand now|now i get it|i see|that makes sense|"

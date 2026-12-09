@@ -1,0 +1,83 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 2,
+  "unit": 1,
+  "lesson": 1,
+  "concept_id": "science_g2_u1_l01",
+  "title": "Where Did the Salt Go?",
+  "learning_target": "Tell whether salt is still present after it dissolves.",
+  "scope_boundary": "Assess this chapter's selected outcome only. Do not generalize beyond the model and stated conditions.",
+  "approved_claims": [
+    "Salt can dissolve in water. The salt is still in the water when the grains disappear."
+  ],
+  "prerequisites": [],
+  "source": {
+    "path": "science_output_v2/grade2/unit1/lesson_01/lesson_01.json",
+    "sha256": "0af839d98a809bb6f9d6b53dbd14a2b608709193eee0342d9844d6d4b83fbebb",
+    "pdf_title": "CKSci_G2U1_Propertief of Matter_SR.pdf",
+    "pdf_pages": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "title": "Where Did the Salt Go?",
+    "review_required": false,
+    "warnings": []
+  },
+  "teaching_beats": [
+    {
+      "id": "observe",
+      "action": "Show a before and after sketch of the same labelled cup. Draw grains only in the first panel. Show a separate drying dish with solid salt left.",
+      "notice": "Sam stirs salt into a cup. Soon he cannot see any grains.",
+      "speech": [
+        "Sam stirs salt into a cup. Soon he cannot see any grains."
+      ],
+      "media": []
+    },
+    {
+      "id": "explain",
+      "action": "Point to each part of the displayed comparison as it is described.",
+      "notice": "When the water dries, the salt can be left behind.",
+      "speech": [
+        "The salt has dissolved. It is spread through the water.",
+        "When the water dries, the salt can be left behind."
+      ],
+      "media": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "If the grains are gone, there is no salt left.",
+      "evidence": "The learner repeatedly selects the opposing explanation on distinct cases.",
+      "reteach": "The water in a dish dries. Salt grains are left. The salt was there before the water dried."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "explain",
+    "evidence": "Tell whether salt is still present after it dissolves. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use the new written situations. Keep the teaching and revision examples out of scored checks.",
+    "taught_beat_ids": [
+      "observe",
+      "explain"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Teacher-drawn or on-screen model"
+    ],
+    "actions": [
+      "Show the model and compare the evidence.",
+      "Invite the learner to point or select."
+    ],
+    "limits": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked.",
+      "Use drawings or records for heat, electricity, tools, magnets or moving equipment."
+    ]
+  }
+}

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { statusMessage, useDeviceInput } from "@/features/device-input";
 import { SpeechAnswer } from "@/features/speech-input";
 import type { Answer, TurnControl } from "@/lib/lesson-delivery-api";
-import { answerFor } from "./answers";
+import { answerFor, spokenAnswer } from "./answers";
 import styles from "./lesson-player.module.css";
 
 /** Answers a grown-up judges: the child answers out loud or on paper and nothing is recorded here. */
@@ -67,7 +67,11 @@ export function AnswerPanel({ control, studentId, busy, onAnswer, onBusy }: Prop
     <p className={styles.answerPrompt}>{INSTRUCTIONS[method] ?? "Type your answer."}</p>
     {SPOKEN.has(method) && studentId && usingMic && mic.status === "active"
       ? <SpeechAnswer studentId={studentId} micStream={mic.stream} label="Your answer" submitLabel="Send answer"
-        onSubmit={heard => { const spoken = answerFor(method, heard); if (spoken !== undefined) onAnswer(method, spoken); setUsingMic(false); }} />
+        onSubmit={heard => {
+          const spoken = spokenAnswer([method], heard, control.options)?.payload ?? answerFor(method, heard);
+          if (spoken !== undefined) onAnswer(method, spoken);
+          setUsingMic(false);
+        }} />
       : <form className="stack" onSubmit={send}>
         <label className="field">{method === "enter_repeated_addition" ? "Numbers you add" : "Your answer"}
           <input className="input" value={text} autoComplete="off" disabled={busy}

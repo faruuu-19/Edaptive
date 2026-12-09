@@ -12,14 +12,17 @@ import styles from './lesson-interruption.module.css';
 
 type Props = {
   studentId: string; lesson: LessonSlot; answer?: QuestionAnswerer;
-  notice?: (signal: AbortSignal) => Promise<{ playback?: Promise<void> }>;
+  notice?: (signal: AbortSignal, reason: 'quiet_reminder' | 'noise_reminder') => Promise<{ playback?: Promise<void> }>;
 };
 
 export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
   const { interruption, ...state } = useInterruption(lesson, answer);
   const mic = useDeviceInput('microphone', studentId);
   const [text, setText] = useState('');
+  const [heard, setHeard] = useState<{ partId: string; text: string } | null>(null);
+  const transcript = heard?.partId === lesson.partId ? heard : null;
   const quiet = useRef<AbortController | null>(null);
+  const confirming = useRef(false);
   const shown = state.status !== 'idle' && state.status !== 'closing';
   const waiting = state.status === 'asking' || state.status === 'answered';
   const micOn = ['checking_consent', 'requesting', 'active'].includes(mic.status);
@@ -35,6 +38,7 @@ export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
   async function mute() {
     quiet.current?.abort();
     stop();
+    setHeard(null);
     await interruption.close('resume');
   }
   async function toggleMic() {
@@ -44,9 +48,11 @@ export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
   }
   async function submit(said: string) {
     quiet.current?.abort();
-    if (state.status === 'answered') {
-      if (replyIntent(said) === 'yes') { await mute(); return; }
-      if (replyIntent(said) === 'no') {
+    const current = interruption.getState();
+    setHeard(null);
+    if (current.status === 'answered') {
+      if (current.checking && replyIntent(said) === 'yes') { await mute(); return; }
+      if (current.checking && replyIntent(said) === 'no') {
         interruption.again(true);
         await interruption.submit('Please explain that another way.');
         return;
@@ -55,13 +61,35 @@ export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
     }
     await interruption.submit(said);
   }
-  async function remind() {
+  async function hear(said: string) {
+    const current = interruption.getState();
+    const answersCheck = current.status === 'answered' && current.checking && replyIntent(said) !== 'other';
+    if ((current.status === 'asking' || current.status === 'answered') && !answersCheck && lesson.spokenAnswer?.(said)) {
+      quiet.current?.abort();
+      setHeard({ partId: lesson.partId, text: said });
+      return;
+    }
+    await submit(said);
+  }
+  async function confirmAnswer(said: string) {
+    if (confirming.current) return;
+    const send = lesson.spokenAnswer?.(said);
+    if (!send) return;
+    confirming.current = true;
+    try {
+      await mute();
+      send();
+    } finally {
+      confirming.current = false;
+    }
+  }
+  async function remind(reason: 'quiet_reminder' | 'noise_reminder') {
     quiet.current?.abort();
     const controller = new AbortController();
     quiet.current = controller;
     if (notice) {
       try {
-        const reply = await notice(controller.signal);
+        const reply = await notice(controller.signal, reason);
         await reply.playback;
       } catch { /* The written reminder is still available. */ }
     }
@@ -79,14 +107,28 @@ export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
       {state.pauseFailed && <p className={styles.hint} role="status">The teacher could not stop. Try again.</p>}
       {shown && <div className={`stack ${styles.panel}`}>
         <div className={styles.panelHead}>
-          <p role="status">{interruptionMessage(state)}</p>
+          <p role="status">{state.status === 'asking' && lesson.spokenAnswer && !state.notYet
+            ? 'Say your answer, or ask me for help.' : interruptionMessage(state)}</p>
           <IconButton icon="close" label="Back to the lesson" bare onClick={() => void mute()} />
         </div>
+        {state.question && <p className={styles.asked}>You said: {state.question}</p>}
         {state.answer && <p className={styles.answer}>{state.answer}</p>}
-        {waiting && mic.status === 'active' && mic.stream &&
+        {waiting && !transcript && mic.status === 'active' && mic.stream &&
           <ConversationListener key={state.status + state.question} studentId={studentId} stream={mic.stream}
-            onSpeech={submit} onQuiet={remind} />}
-        {waiting && <form className={styles.typeRow} onSubmit={event => {
+            onSpeech={hear} onQuiet={remind} />}
+        {waiting && transcript && <div className="stack">
+          <label className="field">I heard this. Is it what you said?
+            <input className="input" value={transcript.text} maxLength={500}
+              onChange={event => setHeard({ partId: lesson.partId, text: event.target.value })} />
+          </label>
+          <div className={styles.actions}>
+            <button className="btn btn-primary" disabled={!lesson.spokenAnswer?.(transcript.text)}
+              onClick={() => void confirmAnswer(transcript.text)}>Send answer</button>
+            <button className="btn" disabled={!transcript.text.trim()} onClick={() => void submit(transcript.text)}>Ask teacher</button>
+            <button className="btn" onClick={() => setHeard(null)}>Say it again</button>
+          </div>
+        </div>}
+        {waiting && !transcript && <form className={styles.typeRow} onSubmit={event => {
           event.preventDefault();
           if (text.trim()) { const said = text.trim(); setText(''); void submit(said); }
         }}>
@@ -95,7 +137,7 @@ export function AskQuestion({ studentId, lesson, answer, notice }: Props) {
           <IconButton type="submit" icon="send" label="Send" bare disabled={!text.trim()} />
         </form>}
         <div className={styles.actions}>
-          <IconButton icon="again" label="Hear again" onClick={() => { stop(); quiet.current?.abort(); void interruption.close('replay'); }} />
+          <IconButton icon="again" label="Hear again" onClick={() => { setHeard(null); stop(); quiet.current?.abort(); void interruption.close('replay'); }} />
         </div>
       </div>}
     </div>}

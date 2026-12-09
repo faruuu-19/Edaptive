@@ -86,6 +86,10 @@ export class SpeechToText {
     try {
       const { text } = await this.deps.transcribe(this.studentId, pcm, request.signal);
       if (attempt !== this.attempt) return null;
+      if (!text.trim() && endpointer.sustainedSound) {
+        this.dispatch({ type: 'failed', status: 'noisy' });
+        return '';
+      }
       this.dispatch({ type: 'result', text });
       return this.state.text;
     } catch (error) {

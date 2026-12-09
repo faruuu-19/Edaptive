@@ -1,0 +1,124 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g5_m1_l1_inference_evidence",
+  "card_version": 1,
+  "subject": "english",
+  "grade": 5,
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g5_original_starter",
+    "edition": "original-local-starter",
+    "outcome_id": "local_g5_u1_l1"
+  },
+  "skill": {
+    "type": "reading_comprehension",
+    "outcome": "Find a detail that supports an inference in a fresh short text.",
+    "evidence": "Which detail supports the first idea?",
+    "evidence_modes": [
+      "selection"
+    ],
+    "out_of_scope": [
+      "Oral fluency, independent written explanation, and retention."
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Read two short linked sentences.",
+      "if_unverified": "Read the model aloud before offering a fresh example. Leave access problems unscored."
+    }
+  ],
+  "sources": [
+    {
+      "id": "original",
+      "reference": "Original authored practice text. Official Unit 1 outcome mapping awaits curriculum review.",
+      "locator": "Original worked, contrast and revision excerpts in this card.",
+      "status": "verified"
+    }
+  ],
+  "terms": [],
+  "assets": [],
+  "title": "Find a detail that supports an inference",
+  "examples": [
+    {
+      "id": "worked_example",
+      "text": "Mina put her wet boots by the door. Water dripped onto the mat.",
+      "role": "model",
+      "explanation": "The wet boots and dripping water suggest Mina walked somewhere wet.",
+      "source_id": "original"
+    },
+    {
+      "id": "compare_example",
+      "text": "The dog might want to go out. It waits by the door with its lead in its mouth.",
+      "role": "model",
+      "explanation": "The dog is by the door with its lead. Those details support the idea.",
+      "source_id": "original"
+    },
+    {
+      "id": "revision_example",
+      "text": "The wind is probably strong. It bends the branches and lifts dry leaves.",
+      "role": "model",
+      "explanation": "The bent branches and moving leaves are clues. They suggest strong wind.",
+      "source_id": "original"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "model",
+      "action": "show_text",
+      "example_ids": [
+        "worked_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "The wet boots and dripping water suggest Mina walked somewhere wet.",
+        "An inference is an idea we work out from clues. Point to the words that support it."
+      ],
+      "fallback_speech": [
+        "The wet boots and dripping water suggest Mina walked somewhere wet.",
+        "An inference is an idea we work out from clues. Point to the words that support it."
+      ],
+      "protected_speech": [
+        "The wet boots and dripping water suggest Mina walked somewhere wet.",
+        "An inference is an idea we work out from clues. Point to the words that support it."
+      ]
+    },
+    {
+      "id": "contrast",
+      "action": "show_text",
+      "example_ids": [
+        "compare_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "The dog is by the door with its lead. Those details support the idea."
+      ],
+      "fallback_speech": [
+        "The dog is by the door with its lead. Those details support the idea."
+      ],
+      "protected_speech": [
+        "The dog is by the door with its lead. Those details support the idea."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g5_m1_l1_inference_evidence_check",
+    "skill_type": "reading_comprehension",
+    "required_term_ids": [],
+    "after_beat_id": "contrast"
+  },
+  "likely_confusions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example"
+    }
+  ],
+  "recap": [
+    "An inference is an idea we work out from clues. Point to the words that support it."
+  ]
+}

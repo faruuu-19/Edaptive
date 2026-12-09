@@ -1,0 +1,85 @@
+{
+  "schema_version": "science-concept-1.0",
+  "card_version": 2,
+  "status": "pilot_draft",
+  "subject": "science",
+  "grade": 3,
+  "unit": 1,
+  "lesson": 1,
+  "concept_id": "science_g3_u1_l01",
+  "title": "A Force Is a Push or a Pull",
+  "learning_target": "Predict what happens when two opposite pushes balance or one is stronger.",
+  "scope_boundary": "Assess this chapter's selected outcome only. Do not generalize beyond the model and stated conditions.",
+  "approved_claims": [
+    "Equal opposite pushes balance. A stationary object can start moving toward the stronger push when it is unbalanced."
+  ],
+  "prerequisites": [],
+  "source": {
+    "path": "science_output_v2/grade3/unit1/lesson_01/lesson_01.json",
+    "sha256": "055d6b861d8a274520eb36effd944243deaddad4f2cd97305d6d37459beb550a",
+    "pdf_title": "CKSci_G3_U1_InvestigatingForces_SR.pdf",
+    "pdf_pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "title": "A Force Is a Push or a Pull",
+    "review_required": false,
+    "warnings": []
+  },
+  "teaching_beats": [
+    {
+      "id": "observe",
+      "action": "Draw a cart at rest with one arrow left and one right. Compare equal lengths, then replace the right arrow with a longer one. Label both directions.",
+      "notice": "The toy cart is still. Two equal pushes act in opposite directions.",
+      "speech": [
+        "The toy cart is still. Two equal pushes act in opposite directions."
+      ],
+      "media": []
+    },
+    {
+      "id": "explain",
+      "action": "Point to each part of the displayed comparison as it is described.",
+      "notice": "Make the right push stronger. The cart starts moving to the right.",
+      "speech": [
+        "The pushes balance, so the cart stays still.",
+        "Make the right push stronger. The cart starts moving to the right."
+      ],
+      "media": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "belief": "Two opposing pushes always cancel, even when one is stronger.",
+      "evidence": "The learner repeatedly selects the opposing explanation on distinct cases.",
+      "reteach": "Look at the arrows on a stationary trolley. A longer left arrow means the left push is stronger."
+    }
+  ],
+  "assessment_handoff": {
+    "after_beat_id": "explain",
+    "evidence": "Predict what happens when two opposite pushes balance or one is stronger. Use distinct cases. Selection shows the chosen explanation or prediction.",
+    "fresh_context": "Use the new written situations. Keep the teaching and revision examples out of scored checks.",
+    "taught_beat_ids": [
+      "observe",
+      "explain"
+    ]
+  },
+  "activity": {
+    "mode": "watch_only",
+    "materials": [
+      "Teacher-drawn or on-screen model"
+    ],
+    "actions": [
+      "Show the model and compare the evidence.",
+      "Invite the learner to point or select."
+    ],
+    "limits": [
+      "Show the approved model or render the supplied evidence statements.",
+      "Do not rely on textbook photos that have not been restored and checked.",
+      "Use drawings or records for heat, electricity, tools, magnets or moving equipment."
+    ]
+  }
+}

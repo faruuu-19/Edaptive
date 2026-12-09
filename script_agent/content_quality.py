@@ -4,7 +4,9 @@ POLICY='young-learners-eal-1.0'
 PROFILE={'policy_id':POLICY,'supported_grade':1,'language':'English','sentence_word_review_threshold':18,'not_a_developmental_norm':True}
 GRADE2_PROFILE={**PROFILE,'supported_grade':2,'sentence_word_review_threshold':18,'profile_id':'grade2-math-eal-1.0'}
 GRADE3_PROFILE={**PROFILE,'supported_grade':3,'sentence_word_review_threshold':20,'profile_id':'grade3-math-eal-1.0'}
-MATH_PROFILES={2:GRADE2_PROFILE,3:GRADE3_PROFILE}
+GRADE4_PROFILE={**PROFILE,'supported_grade':4,'sentence_word_review_threshold':20,'profile_id':'grade4-math-eal-1.0'}
+GRADE5_PROFILE={**PROFILE,'supported_grade':5,'sentence_word_review_threshold':20,'profile_id':'grade5-math-eal-1.0'}
+MATH_PROFILES={2:GRADE2_PROFILE,3:GRADE3_PROFILE,4:GRADE4_PROFILE,5:GRADE5_PROFILE}
 UNHELPFUL=re.compile(r'what (?:did|do) you learn|next 1 numbers|keep the parts you finished|that helps me choose|\btwo here\b',re.I)
 
 def review_pair(c,a):

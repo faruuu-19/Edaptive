@@ -1,0 +1,124 @@
+{
+  "schema_version": "english-concept-card-1.0",
+  "concept_id": "english_g4_m1_l1_context_clues",
+  "card_version": 1,
+  "subject": "english",
+  "grade": 4,
+  "status": "draft",
+  "curriculum": {
+    "id": "english_g4_original_starter",
+    "edition": "original-local-starter",
+    "outcome_id": "local_g4_u1_l1"
+  },
+  "skill": {
+    "type": "vocabulary_recognition",
+    "outcome": "Use context clues to work out a word in a fresh short text.",
+    "evidence": "Which meaning fits the sentence?",
+    "evidence_modes": [
+      "selection"
+    ],
+    "out_of_scope": [
+      "Oral fluency, independent written explanation, and retention."
+    ]
+  },
+  "prerequisites": [
+    {
+      "skill": "Read two short linked sentences.",
+      "if_unverified": "Read the model aloud before offering a fresh example. Leave access problems unscored."
+    }
+  ],
+  "sources": [
+    {
+      "id": "original",
+      "reference": "Original authored practice text. Official Unit 1 outcome mapping awaits curriculum review.",
+      "locator": "Original worked, contrast and revision excerpts in this card.",
+      "status": "verified"
+    }
+  ],
+  "terms": [],
+  "assets": [],
+  "title": "Use context clues to work out a word",
+  "examples": [
+    {
+      "id": "worked_example",
+      "text": "The towel was damp. It felt a little wet.",
+      "role": "model",
+      "explanation": "The words a little wet tell us what damp means.",
+      "source_id": "original"
+    },
+    {
+      "id": "compare_example",
+      "text": "The rabbit darted across the path. It ran past us very quickly.",
+      "role": "model",
+      "explanation": "Ran very quickly is a clue. Here darted means moved quickly.",
+      "source_id": "original"
+    },
+    {
+      "id": "revision_example",
+      "text": "The glass was transparent. We could see through it.",
+      "role": "model",
+      "explanation": "See through it tells us what transparent means.",
+      "source_id": "original"
+    }
+  ],
+  "teaching_beats": [
+    {
+      "id": "model",
+      "action": "show_text",
+      "example_ids": [
+        "worked_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "The words a little wet tell us what damp means.",
+        "Read the words around a new word. Choose the meaning that fits the whole sentence."
+      ],
+      "fallback_speech": [
+        "The words a little wet tell us what damp means.",
+        "Read the words around a new word. Choose the meaning that fits the whole sentence."
+      ],
+      "protected_speech": [
+        "The words a little wet tell us what damp means.",
+        "Read the words around a new word. Choose the meaning that fits the whole sentence."
+      ]
+    },
+    {
+      "id": "contrast",
+      "action": "show_text",
+      "example_ids": [
+        "compare_example"
+      ],
+      "asset_ids": [],
+      "introduces_terms": [],
+      "uses_terms": [],
+      "speech": [
+        "Ran very quickly is a clue. Here darted means moved quickly."
+      ],
+      "fallback_speech": [
+        "Ran very quickly is a clue. Here darted means moved quickly."
+      ],
+      "protected_speech": [
+        "Ran very quickly is a clue. Here darted means moved quickly."
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "english_g4_m1_l1_context_clues_check",
+    "skill_type": "vocabulary_recognition",
+    "required_term_ids": [],
+    "after_beat_id": "contrast"
+  },
+  "likely_confusions": [
+    {
+      "id": "observed_uncertainty",
+      "observed_response_pattern": "The learner chooses a detail or meaning that lacks support in the given words.",
+      "possible_explanation": "The child may be guessing from one word or choosing a related detail without checking its meaning.",
+      "reteach_example_id": "revision_example"
+    }
+  ],
+  "recap": [
+    "Read the words around a new word. Choose the meaning that fits the whole sentence."
+  ]
+}

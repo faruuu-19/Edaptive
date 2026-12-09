@@ -171,6 +171,25 @@ export interface SessionStartedV1 {
   card_version?: number;
 }
 /**
+ * A lesson incident for parent review. Contains no recordings, transcripts or biometric data.
+ *
+ * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "StudentParentAttentionV1".
+ */
+export interface StudentParentAttentionV1 {
+  timetable_id: string;
+  slot_id: string;
+  /**
+   * One lesson's concept card: <subject>_g<grade>_m<module>_l<lesson>_<short_name>, e.g. math_g1_m1_l1_embedded_numbers. Science cards are numbered by unit instead: science_g<grade>_u<unit>_l<two-digit lesson>, e.g. science_g1_u1_l01
+   */
+  concept_id: string;
+  /**
+   * Version of a concept or assessment card. Events record the exact version a child saw.
+   */
+  card_version: number;
+  category: "abusive_language" | "safety_concern" | "possible_identity_mismatch";
+}
+/**
  * A child asked the teacher a question in the middle of a lesson and got an answer. The question's words are never recorded, only what kind of answer was given and where it came from.
  *
  * This interface was referenced by `Contracts`'s JSON-Schema

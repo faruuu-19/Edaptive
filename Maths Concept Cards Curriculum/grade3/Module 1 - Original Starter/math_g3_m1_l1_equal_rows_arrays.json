@@ -1,0 +1,295 @@
+{
+  "schema_version": "0.1-draft",
+  "concept_id": "math_g3_m1_l1_equal_rows_arrays",
+  "subject": "math",
+  "grade": 3,
+  "card_version": 1,
+  "source_refs": [
+    {
+      "id": "local",
+      "title": "Original equal-rows starter",
+      "type": "original"
+    }
+  ],
+  "standards": [],
+  "objective": {
+    "id": "obj_1",
+    "text": "Find how many dots are in an array of equal rows.",
+    "origin": "authored",
+    "source_ref": {
+      "src": "local",
+      "page": "n/a",
+      "section": "Original Module 1 starter. Official source alignment pending."
+    },
+    "recap_text": "Every row has the same number of dots. Add that number for each row to find the total."
+  },
+  "prerequisite_ids": [],
+  "explanations": [
+    {
+      "id": "exp_equal_rows",
+      "text": "Every row has the same number of dots.",
+      "source_ref": {
+        "src": "local",
+        "page": "n/a",
+        "section": "Original Module 1 starter. Official source alignment pending."
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "ex_two_rows",
+      "text": "Two rows of four dots have eight dots altogether.",
+      "source_ref": {
+        "src": "local",
+        "page": "n/a",
+        "section": "Original Module 1 starter. Official source alignment pending."
+      }
+    }
+  ],
+  "questions": [],
+  "rubrics": [],
+  "hints": [],
+  "misconceptions": [],
+  "assets_required": [
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 3 model for Find the total in an array of equal rows.",
+      "model_contract": "grade3-math-model-1.0",
+      "used_by": [
+        "array_total"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_array_total",
+      "model": {
+        "contract": "grade3-math-model-1.0",
+        "type": "read_array_dimensions",
+        "rows": 2,
+        "columns": 4
+      }
+    },
+    {
+      "status": "not_available",
+      "kind": "interactive",
+      "recommended_method": "deterministic_widget",
+      "diffusion_suitable": "no",
+      "description": "Exact worked Grade 3 model for Find the total in an array of equal rows.",
+      "model_contract": "grade3-math-model-1.0",
+      "used_by": [
+        "array_total"
+      ],
+      "must_show_exactly": [
+        "Render the numeric model without changing counts or units.",
+        "Reveal worked steps in order and only on their own beat."
+      ],
+      "asset_id": "adaptive_model_array_total_support",
+      "model": {
+        "contract": "grade3-math-model-1.0",
+        "type": "read_array_dimensions",
+        "rows": 5,
+        "columns": 2
+      }
+    }
+  ],
+  "review_status": "draft",
+  "language_profile": {
+    "policy_id": "young-learners-eal-1.0",
+    "supported_grade": 3,
+    "language": "English",
+    "sentence_word_review_threshold": 20,
+    "not_a_developmental_norm": true,
+    "profile_id": "grade3-math-eal-1.0"
+  },
+  "prior_learning": [
+    {
+      "id": "readiness_1",
+      "description": "Count equal groups.",
+      "evidence_status": "external_unassessed"
+    },
+    {
+      "id": "readiness_2",
+      "description": "Add small whole numbers.",
+      "evidence_status": "external_unassessed"
+    }
+  ],
+  "lesson_boundaries": {
+    "number_and_content_scope": "Rectangular arrays with up to 30 dots.",
+    "assumed_skills": [
+      "Count equal groups.",
+      "Add small whole numbers."
+    ],
+    "if_readiness_missing": "Record external readiness as unassessed. Use the approved lesson demonstrations and checkpoints.",
+    "out_of_scope": [
+      "Do not infer an unshown strategy, retained learning, or English comprehension from a final number."
+    ]
+  },
+  "vocabulary": [
+    {
+      "term": "array",
+      "child_friendly_meaning": "Objects in straight rows and columns."
+    }
+  ],
+  "script_agent_brief": {
+    "format_version": "math-adaptive-teaching-1.0",
+    "main_focus": "Find how many dots are in an array of equal rows.",
+    "opening_invitation": "Line up the dots in rows. Can we find the total without counting each dot?",
+    "read_order": [
+      "lesson_boundaries",
+      "learning_outcomes",
+      "vocabulary",
+      "essential_math",
+      "teaching_sequence",
+      "assessment_checkpoints",
+      "objective.recap_text"
+    ],
+    "delivery_rules": [
+      "Use the ordered visual beats and their protected lines. Introduce maths words with the visible example.",
+      "Prepare all teaching and all authored branches before play. Let the runtime choose the active branch.",
+      "Ask only the matching assessment card's active response slot after its checkpoint. Never invent a question or score.",
+      "Use child-paced waiting. Keep the visual model stable and wait for actual display and action receipts."
+    ]
+  },
+  "essential_math": {
+    "statements_to_preserve": [
+      "Each of the 2 rows has 4 dots.",
+      "Add 4 for every row. There are 8 dots."
+    ],
+    "rewrite_rule": "Keep each mathematical line unchanged. Preserve the numbers, units and order of the worked steps."
+  },
+  "learning_outcomes": [
+    {
+      "id": "lo_array_total",
+      "description": "Find the total in an array of equal rows.",
+      "required": true,
+      "evidence_needed": "Two fresh independent checks after this teaching. Interpret only the recorded response slots."
+    }
+  ],
+  "teaching_sequence": [
+    {
+      "id": "array_total",
+      "learning_outcome_ref": "lo_array_total",
+      "learning_target": "Find the total in an array of equal rows.",
+      "teaching_refs": [
+        "exp_equal_rows",
+        "ex_two_rows"
+      ],
+      "visual_states": [
+        {
+          "asset_id": "adaptive_model_array_total",
+          "required_state": "Show the exact starting model with 0 completed worked steps.",
+          "model": {
+            "contract": "grade3-math-model-1.0",
+            "type": "read_array_dimensions",
+            "rows": 2,
+            "columns": 4
+          },
+          "completed_actions": []
+        }
+      ],
+      "demonstration_actions": [
+        {
+          "op": "highlight_array_axis",
+          "axis": "rows",
+          "count": 2
+        },
+        {
+          "op": "show_total",
+          "value": 8
+        }
+      ],
+      "suggested_child_facing_lines": [
+        "Each of the 2 rows has 4 dots.",
+        "Add 4 for every row. There are 8 dots."
+      ],
+      "presentation_beats": [
+        {
+          "id": "array_total_beat_1",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_array_total",
+              "required_state": "Show the exact starting model with 0 completed worked steps.",
+              "model": {
+                "contract": "grade3-math-model-1.0",
+                "type": "read_array_dimensions",
+                "rows": 2,
+                "columns": 4
+              },
+              "completed_actions": []
+            }
+          ],
+          "actions": [
+            {
+              "op": "highlight_array_axis",
+              "axis": "rows",
+              "count": 2
+            }
+          ],
+          "speech": [
+            "Each of the 2 rows has 4 dots."
+          ],
+          "terms_introduced": []
+        },
+        {
+          "id": "array_total_beat_2",
+          "visual_states": [
+            {
+              "asset_id": "adaptive_model_array_total",
+              "required_state": "Show the exact starting model with 1 completed worked steps.",
+              "model": {
+                "contract": "grade3-math-model-1.0",
+                "type": "read_array_dimensions",
+                "rows": 2,
+                "columns": 4
+              },
+              "completed_actions": [
+                {
+                  "op": "highlight_array_axis",
+                  "axis": "rows",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "op": "show_total",
+              "value": 8
+            }
+          ],
+          "speech": [
+            "Add 4 for every row. There are 8 dots."
+          ],
+          "terms_introduced": []
+        }
+      ],
+      "essential_connection": "Find the total in an array of equal rows.",
+      "prevent_confusion": "The learner may add the row count and the number in each row.",
+      "optional_extension": false,
+      "completion_rule": "Wait for the last ordered beat to be delivered before assessment."
+    }
+  ],
+  "assessment_checkpoints": [
+    {
+      "id": "after_array_total",
+      "after_step_id": "array_total",
+      "taught_outcome_refs": [
+        "lo_array_total"
+      ],
+      "assessment_question_ids": [
+        "aq_array_total_entry"
+      ],
+      "handoff_rule": "Ask only the runtime-selected active slot."
+    }
+  ],
+  "teaching_review": {
+    "revision_date": "2026-12-09",
+    "status": "editorially_revised_draft",
+    "source_fidelity": "Source teaching references and original question, rubric and hint banks retained.",
+    "educational_review": "Teacher review and learner usability pending."
+  }
+}

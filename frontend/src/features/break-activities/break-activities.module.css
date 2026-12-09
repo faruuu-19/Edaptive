@@ -7,6 +7,8 @@
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .actions :global(.btn) { min-height: 48px; }
 .camera { max-width: 320px; }
+.animation { display: grid; justify-items: start; gap: 0.75rem; }
+.scene { display: block; width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: var(--radius); }
 .quiet { color: var(--muted); margin: 0; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 2px dashed var(--rule); vertical-align: top; }
